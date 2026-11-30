@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     await p.click("button:has-text('¡VERIFICAR!')"); await p.waitForTimeout(4400);
 
     await p.waitForSelector('[data-qa="hueco"]');
-    h.R3.push(await p.textContent("[data-ficha]"));
+    h.R3.push(await p.textContent('[data-qa="cabeza"]'));
   }
 
   let mal = 0;

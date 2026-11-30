@@ -23,6 +23,10 @@ const VIEWPORTS = [[1280, 800], [1024, 640], [1440, 900], [900, 560], [1600, 100
 const CIUDADANOS = ["Don Ramón", "Don Tomás", "Capitán Vargas", "Padre Ignacio"];
 
 async function medir(p, etiqueta, fallos) {
+  // ⚠ Las TIPOGRAFIAS primero: si se mide antes de que carguen, el texto va en la
+  //   fuente de respaldo y su caja sale con otro tamanio -> solapes fantasma que no se
+  //   reproducen (paso el 2026-11-30 con el rotulo GUAYAQUIL del Tema 1).
+  await p.evaluate(() => document.fonts.ready);
   const r = await p.evaluate(() => {
     const stage = Array.from(document.querySelectorAll("div")).find((d) => d.style && d.style.width === "900px" && d.style.height === "540px");
     if (!stage) return { err: "no se encontró el lienzo 900x540" };

@@ -13,6 +13,10 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
 const VIEWPORTS = [[900, 560], [1280, 800], [1920, 1080]];
 
 async function medir(p, etiqueta, fallos) {
+  // ⚠ Las TIPOGRAFIAS primero: si se mide antes de que carguen, el texto va en la
+  //   fuente de respaldo y su caja sale con otro tamanio -> solapes fantasma que no se
+  //   reproducen (paso el 2026-11-30 con el rotulo GUAYAQUIL del Tema 1).
+  await p.evaluate(() => document.fonts.ready);
   const r = await p.evaluate(() => {
     const stage = Array.from(document.querySelectorAll("div")).find((d) => d.style && d.style.width === "900px" && d.style.height === "540px");
     if (!stage) return { err: "no se encontró el lienzo 900x540" };
@@ -90,12 +94,16 @@ async function medir(p, etiqueta, fallos) {
     // ── R1 · el mapa ──
     await p.waitForSelector('[data-qa="pedido"]');
     console.log(await medir(p, et + "R1 sin pintar", fallos));
-    // ⚠ Los SEIS pintados es el estado más cargado: todos los rótulos encendidos a la vez.
-    for (const id of ["ven", "col", "ecu", "per", "bol", "chl"]) {
+    // ⚠ Se intenta pintar el continente entero: la ronda corta en el número que pide el
+    //   enunciado, así que esto deja el estado más cargado posible —el tope alcanzado,
+    //   con el rótulo largo "YA ESTÁN LOS QUE PIDE..." en la banda—. Los países se leen
+    //   de la pantalla, no van escritos.
+    const pintables = await p.$$eval("[data-pais]", (es) => Array.from(new Set(es.map((e) => e.dataset.pais))));
+    for (const id of pintables) {
       const c = await p.evaluate((q) => { const e = document.querySelectorAll('[data-pais="' + q + '"]'); const r = e[e.length - 1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
       await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(40);
     }
-    console.log(await medir(p, et + "R1 los SEIS pintados", fallos));
+    console.log(await medir(p, et + "R1 con el tope de pintados", fallos));
     await p.click("button:has-text('¡VERIFICAR!')"); await p.waitForTimeout(900);
     console.log(await medir(p, et + "R1 revelada", fallos));
     await p.waitForTimeout(3600);

@@ -70,13 +70,13 @@ async function r1(p, bien) {
     const d = await p.evaluate(() => {
       const el = document.querySelector('[data-qa="dial"]');
       const r = el.getBoundingClientRect();
-      const txt = el.parentElement.firstElementChild.lastElementChild.textContent;
+      const txt = document.querySelector('[data-qa="hecho"]').textContent;
       return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, rad: r.width / 2, txt: txt };
     });
     let i = ANIOS.indexOf(clave(HECHOS, d.txt));
     if (!bien) i = (i + 1) % ANIOS.length;      // ⚠ desplazar 1 mantiene los 3 anios DISTINTOS
     const a = ((-90 + (i * 360) / ANIOS.length) * Math.PI) / 180;
-    const rr = d.rad * (76 / 93);               // radio de las muescas sobre el radio del dial
+    const rr = d.rad * (92 / 108);              // radio de las muescas sobre el radio del dial
     await p.mouse.click(d.cx + rr * Math.cos(a), d.cy + rr * Math.sin(a));
     await p.waitForTimeout(200);
   }
@@ -100,9 +100,20 @@ async function r2(p, bien) {
   const orden = CADENA.map((t) => cajas.filter((c) => c.t.indexOf(t) >= 0)[0]).filter(Boolean);
   if (orden.length !== 5) throw new Error("R2: no reconocí las 5 casillas");
   const ruta = bien ? orden : [orden[0]].concat(orden.slice(1).reverse());
+  // ⚠ El dedo viaja por el PASILLO entre las dos filas y entra en cada casilla en
+  //   vertical. En linea recta de una casilla a otra se cruza la del medio y se engancha
+  //   sola: el test medía entonces una ruta que nadie trazó (salían estrellas de más en
+  //   la partida fallada). El pasillo es el punto medio entre los centros de las dos filas.
+  const ys = Array.from(new Set(cajas.map((c) => Math.round(c.y)))).sort((u, v) => u - v);
+  const pasillo = (ys[0] + ys[ys.length - 1]) / 2;
   await p.mouse.move(ruta[0].x, ruta[0].y);
   await p.mouse.down();
-  for (let i = 1; i < ruta.length; i++) { await p.mouse.move(ruta[i].x, ruta[i].y, { steps: 8 }); await p.waitForTimeout(90); }
+  for (let i = 1; i < ruta.length; i++) {
+    await p.mouse.move(ruta[i - 1].x, pasillo, { steps: 4 });
+    await p.mouse.move(ruta[i].x, pasillo, { steps: 6 });
+    await p.mouse.move(ruta[i].x, ruta[i].y, { steps: 4 });
+    await p.waitForTimeout(90);
+  }
   await p.mouse.up();
   const falta = await p.$("text=/faltan? \\d* ?casilla/");
   if (falta) throw new Error("R2: la línea no enganchó las 5 casillas");

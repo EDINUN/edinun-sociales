@@ -1362,8 +1362,9 @@ cajas* y *encender y apagar* (T3).
   - **Tres ejercicios** (los cinco de 1969 · el que entró y el que salió · los cuatro de
     la CAN de hoy), los tres textuales de la p. 75. **Cap 1 sobre banco de 3**: deja dos
     libres, así que no repite el anterior y tampoco es un carrusel.
-- **R2 · la rejilla se genera ENTERA en cada partida** (recorrido aleatorio por una malla
-  de 4×5), así que **no hay banco ni FIFO**: medido, 8 rejillas distintas de 8 partidas.
+- **R2 · SOLO EL RECORRIDO LLEVA TUBOS** (8-11 casillas de una malla de 4×5); las demás
+  quedan vacías. La tubería se ve y lo único que se pide es orientarla. Se sortea entera
+  en cada partida, con la firma de la anterior guardada para no repetirla.
   - ⚠ **Ninguna casilla nace resuelta**: el giro inicial siempre se desvía de la solución,
     o la rejilla se vería medio armada al entrar.
   - ⭐ **Los 4 solo se ganan LLEGANDO** a la refinería; si el petróleo se queda a medias,
@@ -1412,6 +1413,9 @@ node juegos/juego-12/.planning/e2e-l7t4.js        # perfecta 12 ⭐ · fallada 0
 node juegos/juego-12/.planning/espacios-l7t4.js   # solapes, 3 viewports, 9 estados
 node juegos/juego-12/.planning/variedad-l7t4.js 8
 node juegos/juego-12/.planning/shot-l7t4.js <carpeta>
+node juegos/juego-12/.planning/rotulos-l7t4.js      # los 10 nombres del mapa, que no se tocan
+node juegos/juego-12/.planning/orden-libre-l7t4.js  # la linea de tiempo se arma en cualquier orden
+node juegos/juego-12/.planning/arrastre-l7t4.js     # 27 arrastres: 3 agarres x 3 punterias x 3 escalones
 ```
 
 **Verificado el 2026-11-24:** e2e perfecta **3/3 · 12 ⭐** y fallada **0/3 · 0 ⭐** con
@@ -1442,6 +1446,242 @@ los asideros `data-ok` (R1), `data-sol`/`data-rot`/`data-tipo` (R2) y `data-siti
   sello ✓/✗ y la pastilla salían siempre como "superpuestos". Lo cazó `espacios-l7t4.js`.
 - **El rojo del revelado de la R1 salía MARRÓN** sobre el verde del tablero: al 60 % de
   opacidad el fondo se mezclaba. Subió a 0,85 y al tono #e74c3c.
+
+### Segunda tanda de la autora jugando el Tema 4 (2026-11-30)
+
+*"Quiero que el mapa se note más, y además que también se muestren países que no tengan
+nada que ver, como Brasil, Argentina, etc., para que los chicos se confundan."* Dos cosas,
+y la segunda cambia la ronda de verdad.
+
+**El continente ENTERO se pinta: los vecinos son distractores.** Antes solo se podían
+tocar los seis del bloque andino —el chico elegía entre seis y el resto era decorado—, así
+que la respuesta ya venía medio dada. Ahora se pintan **los doce países**, y pintar Brasil
+o Argentina **resta** igual que pintar un andino de más.
+
+- **Diez llevan nombre** (los seis andinos + Brasil, Argentina, Paraguay y Uruguay).
+  **Guyana y Surinam se pintan pero no se rotulan**: son dos astillas de pocos píxeles.
+  Dejarlas muertas abría un **agujero oscuro** en el noreste, como si faltara un trozo de
+  mapa, y un país que no reacciona al dedo se siente roto.
+- ⚠ **Los diez se dibujan y se rotulan EXACTAMENTE IGUAL.** Si los que no son la respuesta
+  fueran más apagados, el chico aprendería *"los que se ven bien son los correctos"* y
+  dejaría de pensar: un distractor solo sirve si no se distingue.
+- La zona de agarre ancha vale ahora también para **Uruguay**, que es pequeño.
+
+**El mapa se nota, y no por tamaño.** Ya ocupaba todo el alto bajo el enunciado, así que
+el margen estaba en el contraste: un relleno al 12 % con un trazo de 1,4 px era un
+contorno fantasma sobre el verde del tablero.
+
+- **Un "mar" detrás del continente**: una copia de los contornos en azul casi negro con
+  `feDropShadow`. Es lo que hace que la tierra salte; el relleno claro solo no bastaba.
+- Relleno al **24 %** y trazo dorado de **2 px**; lo pintado sube a 0,78 con el borde casi
+  blanco. Rótulos de 11 a **12** y más sombra, que ahora hay diez.
+
+⚠ **Los rótulos del mapa NO los ve `espacios-l7t4.js`**, ni ningún detector de solapes del
+repo: descartan todo lo que esté dentro de un `<svg>`, y son `<text>` de SVG. Con el mapa
+entero pintado seguía diciendo "8 elementos OK". Para eso está
+**`.planning/rotulos-l7t4.js`**, que mide los diez nombres en los tres ejercicios y falla
+si dos se tocan. Es el mismo hueco que ya se conocía con lo decorativo (la viga de la
+balanza del Tema 1, el fondo de la caja de banano del Tema 3): **lo que no es texto hoja
+del DOM hay que medirlo aparte.**
+
+### Tercera tanda: la R2 era imposible (2026-11-30)
+
+*"¿Segura que esta ronda tiene solución? Es que no encuentro la solución."* La autora
+estuvo **32 minutos** en el oleoducto y no lo sacó. Sí tenía solución —el e2e la resuelve
+en todas las partidas leyendo `data-sol`—, pero eso no es defensa: **medido, 20 casillas y
+entre 36 y 48 toques por partida**. Era un rompecabezas de adulto.
+
+**El fallo de diseño, para no repetirlo:** la rejilla se llenaba ENTERA, y las casillas
+que no eran del recorrido se rellenaban con tramos al azar. Eso obliga a **buscar por
+dónde va la tubería** antes de poder orientarla, y buscar a ciegas entre 20 casillas nunca
+fue el verbo de la ronda — el verbo es *girar*. Es el mismo error de fondo que hundió a la
+imprenta del Tema 2: la mecánica pedía resolver algo que no estaba en pantalla.
+
+**Ahora solo el recorrido lleva tubos.** Las demás casillas quedan vacías, así que la
+tubería **se ve** y lo único que se pide es orientarla.
+
+- El recorrido se acota a **entre 8 y 11 casillas** (8 es el mínimo posible de esquina a
+  esquina; un paseo al azar por la malla daba 17 y 18). Se sortea hasta caer en el rango.
+- Medido después: **8-10 casillas y 16-23 toques**. Menos de la mitad.
+- ⚠ **Anti-repetición nueva.** Con la rejilla llena había tantas combinaciones que no hacía
+  falta; al acotar el recorrido el abanico se estrechó y en 8 partidas salió una repetida
+  seguida. Ahora se guarda la **firma** de la tubería anterior (`edinun_j12_l7t4_r2_v1`) y
+  se vuelve a sortear si sale la misma. Medido otra vez: **8/8 distintas**.
+
+### La ficha de cabecera no se arrastra, y ahora se nota
+
+*"Aquí no se diferencia de las fichas que arrastramos."* La cabeza de la cadena tenía el
+mismo tamaño, el mismo borde y la misma sombra que las de la bandeja, así que parecía una
+más y se intentaba mover. Ahora es una **placa**, no una ficha:
+
+- **sin sombra** — lo que no se puede levantar no proyecta sombra;
+- más estrecha (**408** contra 448) y con una **pestaña celeste** a la izquierda;
+- con el rótulo **"ASÍ EMPIEZA"** encima.
+
+⚠ **Y eso rompió dos scripts**, que identificaban la cadena por *"la primera `[data-ficha]`
+de la pantalla"*. Al dejar la placa de ser una `[data-ficha]`, pasaron a leer la primera de
+la **bandeja**, que está barajada: el medidor de variedad denunciaba repeticiones que no
+existían. La placa lleva ahora su propio asidero `data-qa="cabeza"`. **Una huella de
+prueba no puede depender de una posición.**
+
+📌 **La autora estaba probando una compilación vieja.** Su captura de la R3 enseñaba **un
+solo hueco** y un hueco muerto abajo; reproducida en su mismo tamaño de pantalla
+(1919×971) salen **los tres** y sobran 6 px. Cuando algo no cuadre con lo medido, antes de
+tocar nada: **que recargue con Ctrl+F5**.
+
+### Cuarta tanda: el juego mentía en pantalla (2026-11-30)
+
+🐛 **EL CODO SE DIBUJABA AL REVÉS DE COMO SE CALCULABA.** `J7T4_BOCAS.codo` dice que un
+codo sin girar se abre al **norte y al este**, pero el trazo iba de **abajo** al centro y
+de ahí a la derecha: sur y este. Como el sorteo de la solución y el cálculo del caudal
+usan los dos la misma tabla, el juego era **coherente consigo mismo** —el e2e lo resolvía
+en todas las partidas— pero la tubería **que se veía unida no era la que el juego daba por
+unida**. La autora lo cazó con dos capturas seguidas: el camino completo a la vista y
+¡UPS! a continuación.
+
+- 📌 **Lección:** un test que mide con la misma tabla que el código **no puede ver este
+  fallo**. El e2e leía `data-sol` y confirmaba que el caudal llegaba; nunca comprobó que el
+  dibujo dijera lo mismo. Lo único que lo destapa es **mirar la captura y seguir la línea
+  con el dedo** — o que lo juegue una persona.
+- ⚠ Si algún día se cambia `J7T4_BOCAS`, hay que cambiar el trazo de `J7T4Tubo` **en el
+  mismo gesto**.
+
+🐛 **EL PRIMER HUECO DE LA R3 NO ACEPTABA NADA.** El destino se elegía recorriendo los
+huecos y quedándose con **el último** cuyo rectángulo —ensanchado 30×26 para perdonar—
+contuviera el centro de la ficha. Pero las fichas miden 38 y van separadas 4: ensanchados
+26 arriba y abajo, los tres rectángulos se solapan casi del todo y **siempre ganaba el de
+más abajo**. Soltar sobre el 1.º metía la ficha en el 2.º. Ahora gana el hueco cuyo
+**centro** está más cerca del centro de la ficha, que es lo que se ve.
+
+**Lo colocado se distingue de lo que falta.** *"Sigue sin notarse cuáles son las fichas que
+están arrastradas y cuáles faltan."* Tenían las dos el mismo violeta. La colocada pasa a
+**ámbar** —que en este juego es el acuse, nunca el veredicto— y cada escalón lleva **su
+número (1, 2, 3)**.
+
+- ⚠ **Un solo distintivo por escalón.** El número y el sello ✓/✗ convivían y se pisaban
+  (lo cazó `espacios-l7t4` en dos viewports); uno al lado del otro tampoco caben en 38 px
+  de alto. Ahora es **el mismo círculo**: número mientras se juega, ✓/✗ al verificar.
+
+**El enunciado nombra la mecánica.** *"Ese enunciado de qué trajo cada cosa no está claro;
+si es algo así como línea de tiempo, debes decirlo."* Ahora: **"Arma la línea de tiempo:
+ordena los tres hechos como fueron pasando."** La cadena es a la vez causal y cronológica,
+y "línea de tiempo" es la palabra que el chico ya conoce de clase.
+
+**El bocadillo de la R1 no dice "arrastra" ni nombra el dedo.** *"Debería ser algo así como
+toca o haz clic, no arrastra."* Un toque suelto ya pinta un país —arrastrar solo encadena
+varios, que es un extra que se descubre solo— y *"el dedo"* deja fuera a quien juega con
+ratón (la misma regla que corrigió los bocadillos del Libro 6). Ahora: **"Toca un país y se
+pinta. Tócalo otra vez y se borra."**
+
+**No se puede pintar más de lo que pide el enunciado.** *"Si dice que son solo 2, solo debe
+dejarme pintar dos."* El enunciado dice cuántos son, así que dejar pintar nueve contradice
+lo que se acaba de leer. Al llegar al tope **se avisa** —un toque que no hace nada se
+siente roto—: lo dice el rótulo de la banda (*"YA ESTÁN LOS QUE PIDE · TOCA UNO PINTADO
+PARA CAMBIARLO"*) y los que siguen sin pintar se apagan, **todos por igual**, así que no se
+chiva ninguna respuesta.
+
+### Quinta tanda de la autora (2026-11-30)
+
+**R1 · al revelar, VERDE = ESTA ERA**, la hayas pintado o no. *"No se nota cuál era la
+respuesta correcta."* Antes el país que había que pintar y no se pintó salía con un ámbar
+clarito sobre tierra oscura y se perdía. Ahora la regla es una sola y no admite doble
+lectura; lo que distingue es el **borde** y el **sello**, no el relleno:
+
+| | relleno | borde | sello |
+|---|---|---|---|
+| acertada | verde | continuo verde | **✓ verde** |
+| **era y se escapó** | verde | **dorado a rayas** | **✓ dorado** |
+| pintada de más | rojo | continuo rojo | **✗ rojo** |
+
+- ⚠ El sello va **pegado al nombre**, no al centro del país: Chile y Ecuador no tienen
+  centro donde quepa, y sus nombres ya van desplazados con guía.
+- 📌 Un chico que no pinte nada verá todo verde: se lo dicen el ¡UPS!, las 0 ⭐ y el borde
+  a rayas. Se prefiere eso a que la respuesta no se distinga, que es lo que pasaba.
+
+**R2 · fuera el rótulo "EL PETRÓLEO, DESDE 1972"** (el año no se juega en esta ronda) y
+**anti-repetición de las últimas CUATRO tuberías**, no solo de la anterior: la autora pidió
+garantía de que no sale siempre el mismo camino. Medido en 10 partidas: **10/10 distintas**.
+
+**R3 · la línea de tiempo y la bandeja se ven como dos cosas.** Pegadas, el ámbar y el
+violeta parecían una sola lista. Entre medias va una separación de verdad: aire, una raya
+y el rótulo **"POR COLOCAR"**. Fuera también el rótulo de la cadena con sus puntos.
+
+**R3 · se arma en el orden que uno quiera** (empezar por el 2, seguir por el 3, acabar por
+el 1). Ya funcionaba desde que se arregló el destino del arrastre, pero no había nada que
+lo vigilara: ahora lo comprueba **`.planning/orden-libre-l7t4.js`**, que llena los
+escalones en el orden 2 → 3 → 1 y verifica que cada ficha se queda donde se soltó. Es la
+prueba que habría cazado el fallo del hueco.
+
+📌 **De dónde viene el recuadro del enunciado**, que preguntó la autora: dentro de este
+juego nació en la **ronda del mapa del Libro 6 · Tema 2**, y lo pidió ella — el pedido
+estaba en una columna a la izquierda y dejaba un hueco grande entre el cartel y el mapa,
+así que pasó a una **banda centrada encima**. De ahí se extendió a los demás temas. No es
+exclusivo de este juego: contando esa misma caja con marco, `juego-6` la usa 7 veces,
+`juego-10` 2, `juego-8` y `juego-15` 1 cada uno, y `juego-12` 11.
+
+### Sexta tanda: el arrastre de la R3, por fin (2026-11-30)
+
+🐛 **LA FICHA SE IBA AL ESCALÓN DE AL LADO.** La autora lo dijo tres veces y las dos
+primeras "correcciones" no lo tocaron, porque la prueba que las respaldaba agarraba y
+soltaba siempre **por el centro**, y así el fallo no se reproduce.
+
+`.planning/arrastre-l7t4.js` prueba las **dos** cosas a la vez, que es lo que hace una
+persona: por dónde **agarra** la ficha (borde de arriba / centro / borde de abajo) y en
+qué punto del escalón **apunta** al soltar. 3 × 3 × 3 escalones = **27 arrastres**. Con
+eso salieron los 4 que fallaban: agarrar por un borde y soltar sobre el borde CONTRARIO,
+porque los dos desvíos se suman.
+
+Se probaron tres reglas y solo la tercera pasa las 27:
+
+| regla | fallos |
+|---|:--:|
+| el escalón con el centro más cerca del centro de la ficha | 4/27 |
+| el escalón que la ficha más **tapa** | 4/27 |
+| **manda dónde APUNTA el puntero** (y, si cae en el aire entre dos, el que más tapa) | **0/27** |
+
+- 📌 **Esto NO contradice la regla del Tema 1** (*"se mide por el centro de la tarjeta"*).
+  Allí las tarjetas eran mucho más altas que el paso de la lista y era el dedo el que se
+  iba del destino que se veía. Aquí las fichas miden casi lo mismo que los escalones, así
+  que medio agarre vale un escalón entero. Lo que vale en los dos casos: **gana lo que la
+  persona está mirando**.
+- Y además el **escalón de destino se ENCIENDE** mientras se arrastra (marco celeste con
+  halo), como el hueco de la vía del Tema 1: así no hay que adivinarlo.
+- 🐛 De paso, un fallo propio del parche: `onUp` ponía `di.current = null` **antes** de
+  calcular el destino, y `destinoDe` lo necesita — devolvía siempre −1 y la ficha se
+  volvía a la bandeja pasara lo que pasara. El destino se calcula primero.
+
+**R2 · la refinería y el pozo, más grandes** (26 → **42 px**, con el rótulo a 9,5). A 26
+eran un sello y se perdían al lado de la rejilla. Caben porque la banda del enunciado
+perdió una línea al quitarle el rótulo del año.
+
+**R3 · los dos rótulos, con palabras de chico**: *"ASÍ EMPIEZA"* → **"ESTO PASÓ PRIMERO"**
+y *"POR COLOCAR"* → **"ELIGE DE AQUÍ"**.
+
+### ☠ Un parche por texto se comió 4 200 líneas
+
+Al sustituir `onUp` se cortó el archivo entre `indexOf("  function onUp(e) {")` y
+`indexOf("  function sacar(k) {")`. **Las dos cadenas existen en varias rondas**: el
+primer `onUp` está en una ronda muy anterior y el `sacar` solo en la R3, así que el corte
+se llevó por delante todo lo que había en medio — Libros 6 y 7 casi enteros.
+
+**Se recuperó de `index.html`**, que todavía tenía el empaquetado anterior (3 minutos de
+antigüedad): el bundle es literalmente `logo + "\n" + characters + "\n" + screens + "\n" +
+game-screens + "\n" + app`, así que basta cortar por las cabeceras de los dos vecinos.
+Comprobado antes de pisar nada: tamaño, llaves balanceadas y presencia de los símbolos de
+todos los temas. **`index.html` es la copia de seguridad de los `.jsx`** mientras no haya
+commit.
+
+⚠ **Regla para no repetirlo: al tocar UNA ronda, acotar siempre al rango de SU función**
+(buscar primero `function L7T4R3Domino` y trabajar entre esa línea y la siguiente función
+de nivel superior). Nunca `indexOf` de un nombre genérico — `onUp`, `onMove`, `verificar`,
+`destinoDe` se repiten en casi todas las rondas. Es el mismo tropiezo del Tema 1, cuando
+un reemplazo por texto aplicó el hueco del arrastre al Libro 6 en vez de al 7; entonces
+costó una corrección, esta vez casi cuesta el archivo.
+
+
+
+
+
 
 ## Libro 7 · Tema 5 — "Transformaciones en los siglos XX y XXI" (11 años)
 
@@ -1549,3 +1789,161 @@ consola · e2e de los Temas 1, 3 y 4 en verde después del cambio.
 ⚠ **Trampa del e2e, apuntada:** `text=ERA` en Playwright casa por **subcadena y sin
 distinguir mayúsculas**, así que lo encontraba dentro de *primera*, *considera* o
 *gobernaron*. El año revelado lleva su propio asidero `data-qa="era"`.
+
+### Rediseño del 2026-11-30 (las tres capturas de la autora)
+
+Sobre el tema ya terminado, la autora mandó una captura de cada ronda: *"hay mucho
+espacio... bajo el juego hay mucho más espacio desperdiciado"*, *"mejora como se muestra
+las respuestas correctas porque está medio feo"*, *"no se entiende cómo se juega, yo
+encontré cómo se juega pero no es tan claro"*, *"la respuesta correcta está media
+confusa"* y *"que solo se vea de un solo presidente, no de 3"*. Lo que cambió:
+
+- **El carril se llena.** Las tres rondas pasaron de `justifyContent: "center"` (un bloque
+  corto centrado, con franja muerta arriba y abajo) a **`space-between` sobre el alto
+  completo** del carril (470×462), con `paddingTop: 16` para no pisar el bloque RONDA. Y
+  cada pieza creció: la rueda **186 → 216**, su foto **128 → 164**, las casillas de la R2
+  **120×86 → 132×96**, el teclado de la R3 **32×30 → 46×44** y su pantalla **84 → 116**.
+- **El revelado es una banda dorada** (`J7T5Banda`), igual en las tres rondas, con su alto
+  **reservado** mientras se juega: antes era texto suelto flotando. En la R1 el año del
+  chico va **tachado** y el del libro en una **pastilla dorada "ERA 1948"** legible, no en
+  letra de 9 px.
+- **La R2 enseña que se construye un ORDEN.** Debajo del tablero va una **tira de cinco
+  casillas numeradas** (`data-qa="paso"`): mientras se juega se llama *TU RUTA* y se va
+  llenando con lo que el dedo engancha; al verificar se llama *LA CADENA DEL LIBRO* y
+  muestra el orden correcto con su rótulo corto (`c:` de cada ficha) y las flechas en
+  verde o rojo según el chico hiciera o no ese enlace. Los números de las casillas pasan
+  al **orden del libro, en dorado**, al verificar (dejar el del chico contradecía a la
+  tira).
+- **En la R2 manda la ruta buena, no el error.** Antes los tramos equivocados iban gordos
+  en rojo y la cadena del libro finita y punteada por debajo. Ahora la ruta del libro se
+  pinta **entera y continua** —verde donde el chico acertó, dorada donde no— y sus desvíos
+  quedan en una **raya roja fina punteada**.
+- **La R3 enseña UN solo presidente.** Se fueron los tres cuadritos de abajo; el avance se
+  lee en **"CASO 1 DE 3" + tres puntos** (`data-qa="caso"`). Los tres resultados aparecen
+  **juntos al verificar**, en una lista dentro de la pantalla antigua (✓/✗, lo tecleado
+  tachado, la pastilla dorada *ERA …* y el nombre con su período), que es cuando hacen
+  falta. La barra de direcciones pasa a enseñar el **apellido bueno en dorado**: dejar ahí
+  lo que tecleó el chico, y encima en verde, decía "correcto" de un error. La banda regala
+  la **otra pista del libro** sobre ese presidente (dos por cabeza; una se juega y la otra
+  se cuenta al final) — dato del libro, no inventado.
+
+⚠ **Dos arreglos de mecánica que salieron de este rediseño:**
+
+- **Rozar una casilla ya no la engancha.** `bajo()` solo acepta el **centro** de la casilla
+  (60 % del ancho × 64 % del alto). Con el rect entero, ir en diagonal de una casilla a
+  otra cruzaba la de en medio y la metía en la ruta: el chico perdía estrellas por un
+  gesto que ni vio. Las casillas, además, dejan **28 px de aire** entre sí.
+- **El e2e de la R2 viaja por el pasillo** entre las dos filas y entra en cada casilla en
+  vertical, en vez de ir en línea recta de centro a centro. En recta cruzaba casillas que
+  no tocaba y la partida fallada salía con 1 ⭐ de vez en cuando: el test medía una ruta
+  que nadie trazó. `.planning/shot-l7t5.js` hace lo mismo.
+
+⚠ **Las capturas del tema** se sacan con `node .planning/shot-l7t5.js <carpeta>` (10 PNG).
+El cartel *¡EXCELENTE!* tapa la pantalla a los **1200 ms** si la ronda se acertó y a los
+**2600 ms** si se falló (en la R2, que va en `lento`); el script dispara antes.
+
+### Segunda vuelta del 2026-11-30 — las franjas vacías, el gesto y el caso único
+
+La autora volvió con tres capturas: un **recuadro rojo** sobre la franja muerta al pie de
+la R1, *"sigue sin estar claro cómo hacer la actividad porque si un niño entra no va a
+entender qué debe hacer"* (R2) y, por segunda vez, *"quiero que haya un solo caso, no así
+como se muestran 3 casos"* (R3).
+
+⚠ **Lección: una banda de revelado con el alto RESERVADO al pie del carril ES la franja
+vacía.** No hay forma de reservarle sitio y que no se vea un rectángulo muerto mientras se
+juega. En este tema **ninguna ronda tiene ya banda al pie**; el dato del libro se metió
+donde no cuesta espacio y donde además no mueve nada al aparecer:
+
+| Ronda | Dónde vive ahora el revelado |
+|---|---|
+| R1 | La **columna izquierda** cambia al hecho **fallado**: su foto, su título y su dato. |
+| R2 | El **renglón bajo el enunciado** (alto fijo 56): subtítulo al jugar, dato al verificar. |
+| R3 | **Dentro de la pantalla antigua**, debajo de la lista de resultados. |
+
+Y el carril se llena de verdad: la rueda de la R1 está en **238** y sus fichas en 96 de
+alto; el tablero de la R2 mide **452×294** (casillas 132×112, pasillo de **70 px** entre
+filas) con la tira en 70; y la pantalla de la R3 va con **`flex: 1`**, comiéndose todo lo
+que queda bajo el enunciado (teclas 50×48, monitor 132).
+
+- **Un dedo fantasma enseña el gesto de la R2.** Sale un 👆 de la casilla de inicio, se
+  desliza hacia la **casilla más cercana** y vuelve, en bucle, y **se apaga en cuanto el
+  chico engancha la segunda casilla**. Va con `element.animate()` (la transición CSS no
+  arranca con React) y lleva **`zIndex: 50`**, que es como el detector de solapes marca lo
+  que flota sobre el tablero **a propósito** — si no, lo cuenta como solape con la casilla
+  que está señalando. La tira, además, cuenta por dónde va: *TU RUTA · 3 DE 5*.
+- **La R3 no enseña ni tres cuadritos ni tres puntos.** En pantalla hay **una sola
+  búsqueda**. Que falten apellidos ya lo canta el aviso del botón VERIFICAR (*"Te faltan 2
+  apellidos"*), y los tres resultados salen **juntos al verificar**, dentro de la pantalla.
+  ⚠ Siguen siendo **tres presidentes por partida** (3 ⭐ de las 10 del tema): lo que cambió
+  es que se juegan **de uno en uno**. Si alguna vez se quiere un único presidente por
+  ronda hay que rehacer el reparto de estrellas del tema entero.
+
+**Verificado otra vez el 2026-11-30:** format-lint 15/15 · e2e perfecta **10 ⭐** y fallada
+**0 ⭐** · solapes limpios en 27 estados y 3 viewports · variedad sin repetir · e2e de los
+Temas 3 y 4 en verde. Capturas en `.planning/qa-screenshots/l7t5-v3/`.
+
+### Séptima tanda: la ficha se despegaba del cursor (2026-11-30)
+
+🐛 **LA FICHA CORRÍA CASI EL DOBLE QUE EL DEDO.** *"La opción está muy arriba cuando el
+cursor ya está en la opción 1."* El desplazamiento del arrastre se guardaba en píxeles de
+**pantalla** y se aplicaba como `translate` **dentro del lienzo**, que va escalado con
+`transform: scale()`. A pantalla completa la escala ronda 1,8, así que la ficha se iba casi
+el doble de lejos y se despegaba hacia arriba.
+
+- Se divide por la **escala real**, medida comparando el ancho pintado con el de maqueta
+  (`rect.width / offsetWidth`) al empezar el gesto.
+- Es el mismo tropiezo que el eje de años del Tema 3: **todo lo que se mida en píxeles de
+  pantalla y se use dentro del lienzo hay que dividirlo por la escala.**
+- Lo vigila ahora `arrastre-l7t4.js`, que **antes de soltar** comprueba que el punto por el
+  que se agarró sigue debajo del puntero (6 px de margen). Es lo que convierte "se ve
+  raro" en un número.
+
+**El bloque se CENTRA en lo que queda del carril y la bandeja ya no reserva sitio.** Con la
+bandeja de alto fijo (5 fichas), al colocar las tres quedaba un vacío de dos filas pegado
+abajo, que la autora marcó en rojo. Reservar el hueco servía para que la cadena no se
+moviera, pero **la cadena está encima de la bandeja**: si la bandeja encoge, la cadena ni
+se entera. Centrando, lo que sobra se reparte arriba y abajo — la misma solución que ya se
+tomó en la Carta del Libro 6 y en la vía del Tema 1.
+
+**El bocadillo dice una sola cosa:** *"Arrastra una ficha hasta el lugar correcto."* Se cae
+de ahí el aviso de que tocando una ficha colocada vuelve a la bandeja; sigue funcionando, y
+además se puede sacar arrastrándola fuera, que es el gesto que ya se está usando.
+
+### El año repetido de la R1 (2026-11-30)
+
+La autora puso 2008 y 1945, y al volver a elegir 1945 para el tercer hecho **la segunda
+ficha se quedó en rayitas**. Era a propósito —un año no podía estar en dos hechos— pero
+en pantalla parece un fallo del juego: se borra algo que el chico no tocó. Peor: delata
+que ese año no era de ese hecho **antes de VERIFICAR**.
+
+Ahora **un año se puede repetir**. Cada ficha conserva lo que se puso en ella; si dos
+coinciden, una saldrá mal al verificar, que es donde toca decirlo. El e2e del tema sigue
+usando muescas distintas, así que no cambió nada ahí.
+
+### Octava tanda: la línea de tiempo se numera 1-2-3-4 (2026-11-30)
+
+*"Lo que dice ESTO PASÓ PRIMERO casi no se nota; ¿qué te parece si en 1973 aparece como 1
+y las siguientes como 2, 3 y 4?"* Es mejor que el rótulo y lo sustituye entero:
+
+- La **placa de cabecera lleva su círculo "1"** y los huecos pasan a **2, 3 y 4**. El
+  rótulo *"ESTO PASÓ PRIMERO"* desaparece: el número ya dice que es el primero, y era un
+  `ed-label` de 8 px que se perdía contra el tablero.
+- ⚠ **El círculo de la placa va en CELESTE** (`#4fd8ff`, el color de su pestaña), no en
+  ámbar: el ámbar de los huecos significa *"esto lo colocaste tú"* y la placa viene puesta.
+  Es el mismo distintivo que ya dice que no se arrastra.
+- ⚠ **El círculo del hueco sigue siendo UNO SOLO**: número mientras se juega, ✓/✗ al
+  verificar. Con el desplazamiento, lo que cambia es que ahora empieza en 2.
+- La placa pasa a `padding: "4px 30px"` (antes `4px 12px 4px 16px`) para que el texto
+  centrado no se meta debajo del círculo.
+
+### El solape fantasma de GUAYAQUIL (2026-11-30)
+
+`espacios-l7t1` marcó una vez el enunciado de la R1 tocando el rótulo **GUAYAQUIL** de la
+vía, 13×13 px, en los tres estados de esa ronda. No se reprodujo en nueve pasadas más, y
+una sonda midió la separación real entre los dos: **131 px en el peor tamaño de ventana**
+(900×560). No se rozan.
+
+La culpa era del detector: medía **sin esperar a `document.fonts.ready`**. Si mide antes
+del intercambio de fuentes, el texto va en la de respaldo, su caja tiene otro tamaño y
+salen solapes que no existen. Los ocho detectores `espacios-*.js` esperan ya a las
+tipografías dentro de `medir()`. Si alguno vuelve a marcar algo, va en serio.

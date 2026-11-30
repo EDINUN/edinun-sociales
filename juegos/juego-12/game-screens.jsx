@@ -4016,17 +4016,18 @@ const J7T4_D = {
 const J7T4_C = {
   ven: [87.8, 32.8], col: [47.9, 52.6], ecu: [17.1, 85.6], per: [40.3, 133.2],
   bol: [96.5, 179.8], chl: [58.1, 297.2], bra: [163.6, 143.6], arg: [93.8, 293.7],
+  pry: [133.0, 220.0], ury: [146.8, 279.0],
 };
 // Los seis que se pueden pintar son los que el libro nombra (p. 75). El resto del
 // continente se dibuja apagado, solo para que el niño sepa dónde está parado.
-const J7T4_JUEGAN = ["ven", "col", "ecu", "per", "bol", "chl"];
+const J7T4_JUEGAN = ["ven", "col", "ecu", "per", "bol", "chl", "bra", "arg", "pry", "ury", "guy", "sur"];
 const J7T4_NOMBRE = {
   ven: "Venezuela", col: "Colombia", ecu: "Ecuador", per: "Perú", bol: "Bolivia",
-  chl: "Chile", bra: "Brasil", arg: "Argentina",
+  chl: "Chile", bra: "Brasil", arg: "Argentina", pry: "Paraguay", ury: "Uruguay",
 };
 // Ecuador y Chile son angostos: su rótulo no cabe encima y va al lado, con una guía.
 // (El SVG tiene overflow visible y al carril le sobran ~100 px por lado.)
-const J7T4_ROTULO = { ecu: [-30, 88], chl: [14, 302] };
+const J7T4_ROTULO = { ecu: [-30, 88], chl: [14, 302], ury: [185, 286] };
 
 // Los tres ejercicios salen de la página 75 del libro, literal:
 // «En 1969 se creó el Pacto Andino [...] formado por Colombia, Ecuador, Perú, Bolivia
@@ -4076,11 +4077,17 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
     return undefined;
   }, [pintados.length]);
 
+  // ⚠ NO SE PUEDE PINTAR MÁS DE LO QUE PIDE EL ENUNCIADO. Lo pidió la autora el
+  // 2026-11-30: *"si dice que son solo 2, solo debe dejarme pintar dos"*. Tenía razón: el
+  // enunciado dice cuántos son, así que dejar pintar nueve contradice lo que se acaba de
+  // leer. Y al llegar al tope HAY QUE AVISARLO —un toque que no hace nada se siente
+  // roto—: lo dice el rótulo de la banda y se nota porque los que siguen sin pintar se
+  // apagan, todos por igual, así que no se chiva ninguna respuesta.
   function aplicar(id) {
     if (!id || J7T4_JUEGAN.indexOf(id) === -1) return;
     setPintados((p) => {
       const hay = p.indexOf(id) !== -1;
-      if (modo.current === "pintar") return hay ? p : p.concat([id]);
+      if (modo.current === "pintar") return (hay || p.length >= ej.ok.length) ? p : p.concat([id]);
       return hay ? p.filter((x) => x !== id) : p;
     });
   }
@@ -4133,6 +4140,7 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
   }
   verifyRef.current = verificar;
 
+  const lleno = pintados.length >= ej.ok.length;
   // El mapa ocupa todo el alto que queda bajo la banda del enunciado.
   const ALTO = 392, ESC = ALTO / J7T4_MAPA_H;
   const MW = J7T4_MAPA_W * ESC;
@@ -4143,7 +4151,7 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
           alto reservado: así no salta nada al pulsar ¡VERIFICAR! */}
       <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: `2.5px solid ${verified ? "#f2c260" : "#4fd8ff"}`, background: "rgba(0,0,0,0.45)", padding: "6px 12px", flexShrink: 0, minHeight: 52, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         {!verified ? (<>
-          <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>EL PACTO ANDINO<J12Puntos total={ej.ok.length} hechos={Math.min(pintados.length, ej.ok.length)} /></span>
+          <span className="ed-label" style={{ color: lleno ? "#fce9a8" : "#9fe9ff", fontSize: 8.5 }}>{lleno ? "YA ESTÁN LOS QUE PIDE · TOCA UNO PINTADO PARA CAMBIARLO" : "EL PACTO ANDINO"}<J12Puntos total={ej.ok.length} hechos={Math.min(pintados.length, ej.ok.length)} /></span>
           <span data-qa="pedido" data-ok={ej.ok.join(" ")} style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>{ej.pide}</span>
         </>) : (
           <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12.5, lineHeight: 1.25, color: "#fce9a8", textAlign: "center" }}>{ej.dice}</span>
@@ -4153,16 +4161,22 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
       <div ref={caja} style={{ position: "relative", marginTop: 8, width: MW, height: ALTO, flexShrink: 0, touchAction: "none" }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <svg width={MW} height={ALTO} viewBox={`0 0 ${J7T4_MAPA_W} ${J7T4_MAPA_H}`} style={{ overflow: "visible", display: "block" }}>
-          {/* El resto del continente: se ve, sitúa, y no se puede tocar. */}
-          {["bra", "arg", "pry", "ury", "guy", "sur"].map((id) => (
-            <path key={id} d={J7T4_D[id]} fill="rgba(255,253,246,0.055)" stroke="rgba(255,253,246,0.2)" strokeWidth="1" strokeLinejoin="round" style={{ pointerEvents: "none" }} />
-          ))}
-          {["bra", "arg"].map((id) => (
-            <text key={"t" + id} x={J7T4_C[id][0]} y={J7T4_C[id][1]} textAnchor="middle" fontFamily="var(--ed-font-ui)" fontWeight="700" fontSize="9" fill="rgba(255,255,255,0.3)" style={{ pointerEvents: "none" }}>{J7T4_NOMBRE[id]}</text>
-          ))}
+          {/* EL MAR. Un velo oscuro con la forma del continente, desplazado y difuminado:
+              hace de sombra y despega la tierra del verde del tablero. */}
+          <defs>
+            <filter id="j7t4mar" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="5" floodColor="#02121a" floodOpacity="0.85" />
+            </filter>
+          </defs>
+          <g filter="url(#j7t4mar)">
+            {J7T4_JUEGAN.map((id) => (
+              <path key={"s" + id} d={J7T4_D[id]} fill="rgba(3,26,38,0.75)" style={{ pointerEvents: "none" }} />
+            ))}
+          </g>
+
 
           {/* ⚠ Zona de agarre ancha para los dos países angostos. Ver nota arriba. */}
-          {["chl", "ecu"].map((id) => (
+          {["chl", "ecu", "ury"].map((id) => (
             <path key={"g" + id} data-pais={id} d={J7T4_D[id]} fill="none" stroke="transparent" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round"
               onPointerDown={(e) => onDown(id, e)} style={{ cursor: verified ? "default" : "pointer" }} />
           ))}
@@ -4171,15 +4185,16 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
           {J7T4_JUEGAN.map((id) => {
             const pin = pintados.indexOf(id) !== -1;
             const debia = ej.ok.indexOf(id) !== -1;
-            let fill = "rgba(255,253,246,0.12)", stroke = "rgba(242,194,96,0.8)", sw = 1.4;
+            let fill = "rgba(255,253,246,0.24)", stroke = "rgba(242,194,96,0.95)", sw = 2;
             if (verified) {
-              if (pin && debia) { fill = "rgba(46,204,143,0.78)"; stroke = "#8cf0c0"; sw = 2; }
-              else if (pin && !debia) { fill = "rgba(231,76,60,0.85)"; stroke = "#ffc9c9"; sw = 2; }
-              else if (!pin && debia) { fill = "rgba(242,194,96,0.3)"; stroke = "#ffd980"; sw = 2.6; }
-            } else if (pin) { fill = "rgba(79,216,255,0.62)"; stroke = "#bdefff"; sw = 2; }
+              if (debia) { fill = "rgba(46,204,143,0.82)"; stroke = pin ? "#8cf0c0" : "#ffd980"; sw = pin ? 2 : 3; }
+              else if (pin) { fill = "rgba(231,76,60,0.85)"; stroke = "#ffc9c9"; sw = 2; }
+              else { fill = "rgba(255,253,246,0.08)"; stroke = "rgba(242,194,96,0.3)"; sw = 1.2; }
+            } else if (pin) { fill = "rgba(79,216,255,0.78)"; stroke = "#eafbff"; sw = 2.4; }
+            else if (lleno) { fill = "rgba(255,253,246,0.12)"; stroke = "rgba(242,194,96,0.45)"; }
             return (
               <path key={id} data-pais={id} d={J7T4_D[id]} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round"
-                strokeDasharray={verified && !pin && debia ? "5 4" : undefined}
+                strokeDasharray={verified && !pin && debia ? "6 5" : undefined}
                 onPointerDown={(e) => onDown(id, e)}
                 style={{ cursor: verified ? "default" : "pointer", transition: "fill 140ms ease" }} />
             );
@@ -4193,15 +4208,24 @@ function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
           )}
 
           {/* Rótulos de los seis, encima de todo */}
-          {J7T4_JUEGAN.map((id) => {
+          {J7T4_JUEGAN.filter((id) => J7T4_NOMBRE[id]).map((id) => {
             const r = J7T4_ROTULO[id], c = J7T4_C[id];
             const x = r ? r[0] : c[0], y = r ? r[1] : c[1];
             const pin = pintados.indexOf(id) !== -1;
-            const col = verified ? (pin && ej.ok.indexOf(id) !== -1 ? "#d6ffe9" : (pin ? "#ffd6d6" : "#fce9a8")) : (pin ? "#fff" : "rgba(255,255,255,0.82)");
+            const debia = ej.ok.indexOf(id) !== -1;
+            const col = verified ? (debia ? "#d6ffe9" : (pin ? "#ffd6d6" : "rgba(255,255,255,0.55)")) : (pin ? "#fff" : "rgba(255,255,255,0.82)");
+            // ⚠ El SELLO es lo que se mira primero: ✓ verde la que acertaste, ✓ ámbar la
+            // que era y se te escapó, ✗ rojo la que pintaste de más. Va pegado al nombre,
+            // no al centro del país, porque Chile y Ecuador no tienen centro donde quepa.
+            const sello = verified && (debia || pin) ? (debia ? (pin ? ["✓", "#1f8a54"] : ["✓", "#b57d12"]) : ["✗", "#c0392b"]) : null;
             return (
               <g key={"n" + id} style={{ pointerEvents: "none" }}>
-                {r && <line x1={x + 4} y1={y - 3} x2={c[0]} y2={c[1]} stroke="rgba(255,255,255,0.4)" strokeWidth="1" />}
-                <text x={x} y={y} textAnchor={r ? "end" : "middle"} fontFamily="var(--ed-font-display)" fontWeight="800" fontSize="11" fill={col} stroke="rgba(0,0,0,0.7)" strokeWidth="2.6" paintOrder="stroke">{J7T4_NOMBRE[id]}</text>
+                {sello && (<>
+                  <circle cx={r ? x + 11 : x} cy={r ? y - 4 : y - 13} r="7.5" fill={sello[1]} stroke="rgba(0,0,0,0.5)" strokeWidth="1" />
+                  <text x={r ? x + 11 : x} y={r ? y - 0.5 : y - 9.5} textAnchor="middle" fontFamily="var(--ed-font-display)" fontWeight="900" fontSize="10" fill="#fff">{sello[0]}</text>
+                </>)}
+                {r && <line x1={x + 4} y1={y - 3} x2={c[0]} y2={c[1]} stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" />}
+                <text x={x} y={y} textAnchor={r ? "end" : "middle"} fontFamily="var(--ed-font-display)" fontWeight="800" fontSize="12" fill={col} stroke="rgba(0,0,0,0.8)" strokeWidth="3" paintOrder="stroke">{J7T4_NOMBRE[id]}</text>
               </g>
             );
           })}
@@ -4243,6 +4267,7 @@ const J7T4_OBRAS = [
 ];
 
 function j7t4Bocas(t) {
+  if (!t.tipo) return [];          // casilla vacía: no hay tubo que conectar
   return J7T4_BOCAS[t.tipo].map((b) => (b + t.rot) % 4);
 }
 // Sortea un camino simple desde la celda del pozo hasta la de la refinería y deduce qué
@@ -4251,20 +4276,31 @@ function j7t4Bocas(t) {
 function j7t4Rejilla() {
   const F = J7T4_FILAS, C = J7T4_COLS;
   const ini = [F - 1, C - 1], fin = [0, 0];
-  let camino = null;
-  const visto = {};
-  (function anda(r, c, ruta) {
-    if (camino) return;
-    if (r === fin[0] && c === fin[1]) { camino = ruta.slice(); return; }
-    visto[r + "," + c] = true;
-    for (const d of j12Shuffle([0, 1, 2, 3])) {
-      const nr = r + J7T4_DD[d][0], nc = c + J7T4_DD[d][1];
-      if (nr < 0 || nr >= F || nc < 0 || nc >= C || visto[nr + "," + nc]) continue;
-      anda(nr, nc, ruta.concat([[nr, nc]]));
-      if (camino) return;
-    }
-    delete visto[r + "," + c];
-  })(ini[0], ini[1], [ini]);
+  // ⚠ El recorrido se acota a entre 8 y 11 casillas. El mínimo posible de esquina a
+  //   esquina es 8; un paseo al azar por la malla puede dar 17 o 18, y una tubería de ese
+  //   largo vuelve a ser una tarea de media hora. Se sortea hasta que cae en el rango, y
+  //   si no cayera, se queda con el más corto visto.
+  let camino = null, mejor = null;
+  for (let intento = 0; intento < 300 && !camino; intento++) {
+    const visto = {};
+    let hallado = null;
+    (function anda(r, c, ruta) {
+      if (hallado) return;
+      if (r === fin[0] && c === fin[1]) { hallado = ruta.slice(); return; }
+      visto[r + "," + c] = true;
+      for (const d of j12Shuffle([0, 1, 2, 3])) {
+        const nr = r + J7T4_DD[d][0], nc = c + J7T4_DD[d][1];
+        if (nr < 0 || nr >= F || nc < 0 || nc >= C || visto[nr + "," + nc]) continue;
+        anda(nr, nc, ruta.concat([[nr, nc]]));
+        if (hallado) return;
+      }
+      delete visto[r + "," + c];
+    })(ini[0], ini[1], [ini]);
+    if (!hallado) continue;
+    if (!mejor || hallado.length < mejor.length) mejor = hallado;
+    if (hallado.length >= 8 && hallado.length <= 11) camino = hallado;
+  }
+  if (!camino) camino = mejor;
 
   const celdas = [];
   for (let r = 0; r < F; r++) for (let c = 0; c < C; c++) celdas.push({ r: r, c: c, tipo: null, rot: 0, sol: 0 });
@@ -4282,10 +4318,12 @@ function j7t4Rejilla() {
     else { const base = dif === 1 ? dA : dB; cel.tipo = "codo"; cel.sol = base; }
     cel.enRuta = true;
   }
+  // ⚠ Lo que no es del recorrido se queda SIN TUBO. Rellenarlo con tramos al azar era lo
+  // que hacía imposible la ronda: obligaba a buscar el camino a ciegas entre 20 casillas.
   for (const cel of celdas) {
-    if (!cel.tipo) { cel.tipo = Math.random() < 0.5 ? "recta" : "codo"; cel.sol = Math.floor(Math.random() * 4); }
-    // ⚠ Arranca SIEMPRE torcido: si una casilla del camino naciera ya resuelta, parte del
-    // trabajo vendría hecho y la rejilla se vería medio armada.
+    if (!cel.tipo) continue;
+    // ⚠ Arranca SIEMPRE torcido: si una casilla naciera ya resuelta, parte del trabajo
+    // vendría hecho y la tubería se vería medio armada.
     const giro = 1 + Math.floor(Math.random() * 3);
     cel.rot = (cel.sol + giro) % 4;
   }
@@ -4316,6 +4354,15 @@ function j7t4Fluye(celdas) {
   return { mojadas: mojadas, llega: llega };
 }
 
+// 🐛 EL CODO SE DIBUJABA AL REVÉS DE COMO SE CALCULABA. `J7T4_BOCAS.codo` dice que un
+// codo sin girar se abre al NORTE y al ESTE, pero el trazo iba de ABAJO al centro y de
+// ahí a la derecha: sur y este. Como el sorteo de la solución y el cálculo del caudal
+// usan los dos la misma tabla, el juego era coherente consigo mismo —el e2e lo resolvía
+// siempre— pero **mentía en pantalla**: la tubería que se veía unida no era la que el
+// juego daba por unida. La autora lo cazó con dos capturas el 2026-11-30: una con el
+// camino completo a la vista y la siguiente con ¡UPS!. Tenía toda la razón.
+//
+// ⚠ Si algún día se cambia `J7T4_BOCAS`, hay que cambiar ESTE trazo en el mismo gesto.
 function J7T4Tubo({ tipo, rot, mojado }) {
   const L = J7T4_LADO, M = L / 2;
   const col = mojado ? "#1a1a1a" : "rgba(255,253,246,0.3)";
@@ -4323,17 +4370,29 @@ function J7T4Tubo({ tipo, rot, mojado }) {
   return (
     <svg width={L} height={L} viewBox={`0 0 ${L} ${L}`} style={{ display: "block", transform: `rotate(${rot * 90}deg)`, transition: "transform 180ms ease" }}>
       <g fill="none" strokeLinecap="round" strokeWidth="19" stroke={borde}>
-        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},${L + 2} L${M},${M} L${L + 2},${M}`} />}
+        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},-2 L${M},${M} L${L + 2},${M}`} />}
       </g>
       <g fill="none" strokeLinecap="round" strokeWidth="11" stroke={col}>
-        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},${L + 2} L${M},${M} L${L + 2},${M}`} />}
+        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},-2 L${M},${M} L${L + 2},${M}`} />}
       </g>
     </svg>
   );
 }
 
+const J7T4_R2_KEY = "edinun_j12_l7t4_r2_v1";
+function j7t4Firma(r) {
+  return r.celdas.filter((c) => c.tipo).map((c) => c.r + "" + c.c + c.tipo[0] + c.sol).join("");
+}
+function j7t4RejillaNueva() {
+  const vistas = j12Recent(J7T4_R2_KEY);
+  let r = j7t4Rejilla();
+  for (let i = 0; i < 60 && vistas.indexOf(j7t4Firma(r)) !== -1; i++) r = j7t4Rejilla();
+  j12Push(J7T4_R2_KEY, j7t4Firma(r), 4);
+  return r;
+}
+
 function L7T4R2Oleoducto({ onSolve, verifyRef, listo }) {
-  const [b] = useStateG(() => j7t4Rejilla());
+  const [b] = useStateG(() => j7t4RejillaNueva());
   const [celdas, setCeldas] = useStateG(() => b.celdas.map((c) => Object.assign({}, c)));
   const [verified, setVerified] = useStateG(false);
   const [giros, setGiros] = useStateG(0);
@@ -4374,28 +4433,30 @@ function L7T4R2Oleoducto({ onSolve, verifyRef, listo }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%", width: "100%", paddingTop: 16 }}>
       <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: `2.5px solid ${flujo.llega ? "#f2c260" : "#4fd8ff"}`, background: "rgba(0,0,0,0.45)", padding: "6px 12px", flexShrink: 0, minHeight: 48, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-        <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>EL PETRÓLEO, DESDE 1972</span>
         <span data-qa="pedido" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>
           {flujo.llega ? "¡El petróleo llegó a la refinería!" : "Gira los tubos y lleva el petróleo del pozo a la refinería"}
         </span>
       </div>
 
-      <div style={{ position: "relative", marginTop: 10, width: GW, height: GH, flexShrink: 0 }}>
+      <div style={{ position: "relative", marginTop: 22, marginBottom: 16, width: GW, height: GH, flexShrink: 0 }}>
         {/* La refinería y el pozo, en las esquinas por donde entra y sale el petróleo. */}
-        <div style={{ position: "absolute", left: -2, top: -14, display: "flex", alignItems: "center", gap: 4, zIndex: 3, pointerEvents: "none" }}>
-          <J7T4Fig src="assets/j7t4-refineria.jpg" emoji="🏭" w={26} h={26} />
-          <span className="ed-label" style={{ fontSize: 8, color: flujo.llega ? "#8cf0c0" : "#fce9a8" }}>REFINERÍA</span>
+        <div style={{ position: "absolute", left: -4, top: -24, display: "flex", alignItems: "center", gap: 5, zIndex: 3, pointerEvents: "none" }}>
+          <J7T4Fig src="assets/j7t4-refineria.jpg" emoji="🏭" w={42} h={42} radius={9} />
+          <span className="ed-label" style={{ fontSize: 9.5, color: flujo.llega ? "#8cf0c0" : "#fce9a8" }}>REFINERÍA</span>
         </div>
-        <div style={{ position: "absolute", right: -2, bottom: -14, display: "flex", alignItems: "center", gap: 4, zIndex: 3, pointerEvents: "none" }}>
-          <span className="ed-label" style={{ fontSize: 8, color: "#fce9a8" }}>POZO</span>
-          <J7T4Fig src="assets/j7t4-pozo.jpg" emoji="🛢️" w={26} h={26} />
+        <div style={{ position: "absolute", right: -4, bottom: -24, display: "flex", alignItems: "center", gap: 5, zIndex: 3, pointerEvents: "none" }}>
+          <span className="ed-label" style={{ fontSize: 9.5, color: "#fce9a8" }}>POZO</span>
+          <J7T4Fig src="assets/j7t4-pozo.jpg" emoji="🛢️" w={42} h={42} radius={9} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${J7T4_COLS}, ${J7T4_LADO}px)`, borderRadius: 10, overflow: "hidden", border: "2px solid rgba(242,194,96,0.45)", background: "rgba(0,0,0,0.3)" }}>
           {celdas.map((c, i) => {
             const mojado = !!flujo.mojadas[c.r + "," + c.c];
+            if (!c.tipo) {
+              return <div key={i} style={{ width: J7T4_LADO, height: J7T4_LADO, boxSizing: "border-box", borderRight: c.c < J7T4_COLS - 1 ? "1px solid rgba(255,255,255,0.06)" : "none", borderBottom: c.r < J7T4_FILAS - 1 ? "1px solid rgba(255,255,255,0.06)" : "none" }} />;
+            }
             return (
               <div key={i} data-qa="tubo" data-rot={c.rot} data-sol={c.sol} data-tipo={c.tipo} onClick={() => girar(i)}
-                style={{ width: J7T4_LADO, height: J7T4_LADO, boxSizing: "border-box", borderRight: c.c < J7T4_COLS - 1 ? "1px solid rgba(255,255,255,0.08)" : "none", borderBottom: c.r < J7T4_FILAS - 1 ? "1px solid rgba(255,255,255,0.08)" : "none", background: mojado ? "rgba(242,194,96,0.16)" : "transparent", cursor: verified ? "default" : "pointer", transition: "background 180ms ease" }}>
+                style={{ width: J7T4_LADO, height: J7T4_LADO, boxSizing: "border-box", borderRight: c.c < J7T4_COLS - 1 ? "1px solid rgba(255,255,255,0.06)" : "none", borderBottom: c.r < J7T4_FILAS - 1 ? "1px solid rgba(255,255,255,0.06)" : "none", background: mojado ? "rgba(242,194,96,0.2)" : "rgba(255,255,255,0.07)", cursor: verified ? "default" : "pointer", transition: "background 180ms ease" }}>
                 <J7T4Tubo tipo={c.tipo} rot={c.rot} mojado={mojado} />
               </div>
             );
@@ -4405,7 +4466,7 @@ function L7T4R2Oleoducto({ onSolve, verifyRef, listo }) {
 
       {/* Lo que se hizo con esa plata. Apagado mientras el petróleo no llega: es el premio
           de la ronda, y de paso dice para qué sirvió el oleoducto. */}
-      <div style={{ marginTop: 12, width: 462, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
+      <div style={{ marginTop: 0, width: 462, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
         <span className="ed-label" style={{ fontSize: 8, color: flujo.llega ? "#8cf0c0" : "rgba(255,255,255,0.45)" }}>LO QUE SE HIZO CON ESA PLATA</span>
         <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
           {J7T4_OBRAS.map((o, i) => (
@@ -4479,7 +4540,8 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
   const cad = b.cad;
   const [puestas, setPuestas] = useStateG([null, null, null]);   // id de la pieza en cada hueco
   const [verified, setVerified] = useStateG(false);
-  const [arr, setArr] = useStateG(null);     // { id, dx, dy } mientras se arrastra
+  const [arr, setArr] = useStateG(null);
+  const [sobre, setSobre] = useStateG(-1);   // el escalón que se encenderá al soltar
   const huecosRef = useRefG([]);
   const vuelo = useRefG(null);
   const di = useRefG(null);
@@ -4501,56 +4563,86 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
     e.preventDefault();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
     if (vuelo.current) { try { vuelo.current.cancel(); } catch (err) {} vuelo.current = null; }
-    di.current = { id: id, x0: e.clientX, y0: e.clientY, el: e.currentTarget };
+    const caja = e.currentTarget.getBoundingClientRect();
+    const esc = e.currentTarget.offsetWidth ? caja.width / e.currentTarget.offsetWidth : 1;
+    di.current = { id: id, x0: e.clientX, y0: e.clientY, el: e.currentTarget, esc: esc || 1 };
     movido.current = false;
+    setSobre(-1);
     setArr({ id: id, dx: 0, dy: 0 });
   }
   function onMove(e) {
     if (!di.current) return;
     if (Math.abs(e.clientX - di.current.x0) > 3 || Math.abs(e.clientY - di.current.y0) > 3) movido.current = true;
-    setArr({ id: di.current.id, dx: e.clientX - di.current.x0, dy: e.clientY - di.current.y0 });
+    setSobre(destinoDe(e));
+    setArr({ id: di.current.id, dx: (e.clientX - di.current.x0) / di.current.esc, dy: (e.clientY - di.current.y0) / di.current.esc });
   }
-  function onUp(e) {
+  // ⚠ MANDA DÓNDE APUNTAS, no dónde queda la ficha. Se probaron las otras dos reglas
+  // —el centro de la ficha y el escalón que más tapa— y las dos fallan 4 de 27 arrastres
+  // (medido con `arrastre-l7t4.js`): agarrando la ficha por un borde y soltando sobre el
+  // borde CONTRARIO del escalón, los dos desvíos se suman y la ficha queda, de verdad,
+  // encima del escalón vecino. Aquí las fichas miden casi lo mismo que los escalones, así
+  // que medio agarre vale un escalón entero.
+  //
+  // 📌 Esto NO contradice la regla del Tema 1 ("se mide por el centro de la tarjeta"):
+  // allí las tarjetas eran mucho más altas que el paso de la lista y era el DEDO el que se
+  // iba del destino que se veía. Lo que vale en los dos casos es: gana lo que la persona
+  // está mirando. Y por eso, además, el escalón de destino se ENCIENDE mientras se
+  // arrastra, como el hueco de la vía del Tema 1: así no hay que adivinarlo.
+  function destinoDe(e) {
     const d = di.current;
-    if (!d) return;
-    di.current = null;
-    // ¿Sobre qué hueco se soltó? Se mide por el CENTRO de la ficha arrastrada, no por el
-    // dedo: la ficha es ancha y agarrándola por un borde el dedo queda lejos de su centro.
-    //
-    // 🐛 Y hay que SUMARLE el desplazamiento del gesto. Lo que se mueve es el hijo (lleva
-    // el transform); el div que captura el puntero se queda quieto, así que su rectángulo
-    // es el del sitio de SALIDA. Midiendo ahí, la ficha nunca caía en ningún hueco y
-    // volvía siempre a la bandeja: parecía que el arrastre no funcionaba.
-    const r0 = d.el.getBoundingClientRect();
-    const mdx = e.clientX - d.x0, mdy = e.clientY - d.y0;
-    const r = { left: r0.left + mdx, top: r0.top + mdy, width: r0.width, height: r0.height };
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (!d) return -1;
     let destino = -1;
     huecosRef.current.forEach((h, k) => {
       if (!h) return;
       const hr = h.getBoundingClientRect();
-      if (cx >= hr.left - 30 && cx <= hr.right + 30 && cy >= hr.top - 26 && cy <= hr.bottom + 26) destino = k;
+      if (e.clientX >= hr.left - 40 && e.clientX <= hr.right + 40 && e.clientY >= hr.top - 3 && e.clientY <= hr.bottom + 3) destino = k;
     });
-    setArr(null);
+    if (destino !== -1) return destino;
+    // El puntero cayó en el aire entre dos escalones: gana el que la ficha más tapa.
+    const r0 = d.el.getBoundingClientRect();
+    const top = r0.top + (e.clientY - d.y0), alto = r0.height;
+    const cx = r0.left + (e.clientX - d.x0) + r0.width / 2;
+    let mejor = 0;
+    huecosRef.current.forEach((h, k) => {
+      if (!h) return;
+      const hr = h.getBoundingClientRect();
+      if (cx < hr.left - 40 || cx > hr.right + 40) return;
+      const tapa = Math.min(top + alto, hr.bottom) - Math.max(top, hr.top);
+      if (tapa > mejor) { mejor = tapa; destino = k; }
+    });
+    return destino;
+  }
+
+  function onUp(e) {
+    const d = di.current;
+    if (!d) return;
+    // ⚠ El destino se calcula ANTES de soltar la referencia del arrastre: `destinoDe`
+    // la necesita, y poniéndola a null primero devolvía siempre -1 y la ficha se volvía
+    // a la bandeja pasara lo que pasara.
+    const destino = destinoDe(e);
+    di.current = null;
+    setArr(null); setSobre(-1);
     if (destino === -1) { setPuestas((ps) => ps.map((x) => (x === d.id ? null : x))); return; }
-    // El hueco solo guarda una ficha: la que había vuelve a la bandeja.
+    // El escalón solo guarda una ficha: la que había vuelve a la bandeja.
     setPuestas((ps) => ps.map((x, k) => (k === destino ? d.id : (x === d.id ? null : x))));
-    // ⚠ La ficha ATERRIZA en su hueco: viaja desde donde la soltó el dedo, no aparece de
-    // golpe. Una transición CSS no arrancaría (React pinta ya con el estado nuevo).
+    // ⚠ La ficha ATERRIZA en su escalón: viaja desde donde la soltó el dedo, no aparece
+    // de golpe. Una transición CSS no arrancaría (React pinta ya con el estado nuevo).
     const h = huecosRef.current[destino];
     if (h) {
+      const r0 = d.el.getBoundingClientRect();
       const hr = h.getBoundingClientRect();
-      const ddx = r.left - hr.left, ddy = r.top - hr.top;
+      const ddx = r0.left + (e.clientX - d.x0) - hr.left, ddy = r0.top + (e.clientY - d.y0) - hr.top;
       requestAnimationFrame(() => {
-        const nuevo = huecosRef.current[destino] && huecosRef.current[destino].querySelector("[data-ficha]");
-        if (!nuevo) return;
-        vuelo.current = nuevo.animate(
+        const ficha = huecosRef.current[destino] && huecosRef.current[destino].querySelector("[data-ficha]");
+        if (!ficha) return;
+        vuelo.current = ficha.animate(
           [{ transform: `translate(${ddx}px, ${ddy}px)` }, { transform: "translate(0,0)" }],
           { duration: 150, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }
         );
       });
     }
   }
+
   function sacar(k) {
     if (verified) return;
     setPuestas((ps) => ps.map((x, i) => (i === k ? null : x)));
@@ -4597,7 +4689,7 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
     );
   };
   const NEUTRO = { borde: "rgba(242,194,96,0.6)", fondo: "linear-gradient(180deg, rgba(60,40,110,0.95), rgba(32,20,66,0.95))", tinta: "#fdfaf0" };
-  const CABEZA = { borde: "#4fd8ff", fondo: "linear-gradient(180deg, rgba(20,70,95,0.95), rgba(10,40,60,0.95))", tinta: "#d8f6ff" };
+  const PUESTA = { borde: "#f2c260", fondo: "linear-gradient(180deg, rgba(126,92,22,0.95), rgba(74,52,8,0.95))", tinta: "#fff6dd" };
   const BIEN = { borde: "#2ecc8f", fondo: "linear-gradient(180deg, rgba(27,120,82,0.95), rgba(16,72,50,0.95))", tinta: "#eafff4" };
   const MAL = { borde: "#ff8a8a", fondo: "linear-gradient(180deg, rgba(150,40,32,0.95), rgba(92,22,18,0.95))", tinta: "#ffe9e9" };
 
@@ -4605,31 +4697,37 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%", width: "100%", paddingTop: 12 }}
       onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "4px 12px", flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>{cad.rotulo}<J12Puntos total={3} hechos={3 - faltan} /></span>
-        <span data-qa="pedido" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>Arma la cadena: ¿qué trajo cada cosa?</span>
+        {/* ⚠ El enunciado NOMBRA la mecánica: "línea de tiempo". Lo pidió la autora el
+            2026-11-30 —*"ese enunciado de qué trajo cada cosa no está claro; si es algo
+            así como línea de tiempo, debes decirlo"*— y tiene razón: la cadena es a la
+            vez causal y cronológica, y "línea de tiempo" es la palabra que el chico ya
+            conoce de clase. */}
+          <span data-qa="pedido" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>Arma la línea de tiempo: ordena los tres hechos como fueron pasando</span>
       </div>
 
       {/* LA CADENA */}
-      <div style={{ marginTop: 6, display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
-        {ficha(cad.cabeza, CABEZA)}
+      <div style={{ flex: 1, minHeight: 0, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
+        <div data-qa="cabeza" style={{ width: 408, minHeight: FA - 4, boxSizing: "border-box", borderRadius: 8, padding: "4px 30px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", borderLeft: "6px solid #4fd8ff", border: "1.5px solid rgba(79,216,255,0.55)", borderLeftWidth: 6, borderLeftColor: "#4fd8ff", background: "rgba(9,38,54,0.92)", color: "#d8f6ff", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11, lineHeight: 1.15, userSelect: "none", position: "relative" }}>
+          <span style={{ position: "absolute", left: 6, top: "50%", transform: "translateY(-50%)", width: 19, height: 19, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11, background: "#4fd8ff", color: "#06303f", pointerEvents: "none" }}>1</span>
+          <span>{cad.cabeza}</span>
+        </div>
         {[0, 1, 2].map((k) => {
           // (el hueco lleva su propio margen arriba, que hace de separación)
           const id = puestas[k];
           const p = pieza(id);
           const ok = p && p.sitio === k;
-          const est = !p ? null : (verified ? (ok ? BIEN : MAL) : NEUTRO);
+          const est = !p ? null : (verified ? (ok ? BIEN : MAL) : PUESTA);
           return (
             <div key={k} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div ref={(el) => { huecosRef.current[k] = el; }} data-qa="hueco"
                 onPointerDown={(e) => (p ? onDown(p.id, e) : undefined)}
                 onClick={() => { if (movido.current) { movido.current = false; return; } if (p) sacar(k); }}
-                style={{ width: 448, minHeight: FA, marginTop: FS, borderRadius: 10, border: p ? "none" : "2px dashed rgba(255,255,255,0.33)", background: p ? "transparent" : "rgba(255,255,255,0.045)", display: "flex", alignItems: "center", justifyContent: "center", cursor: p && !verified ? "grab" : "default", touchAction: "none", position: "relative" }}>
-                {p ? ficha(p.t, est, Object.assign(llevaPill(p, k) ? { padding: "4px 72px" } : {}, arr && arr.id === p.id ? { transform: `translate(${arr.dx}px, ${arr.dy}px)`, zIndex: 20, position: "relative", boxShadow: "0 12px 26px rgba(0,0,0,0.5)" } : null))
-                  : <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10, color: "rgba(255,255,255,0.4)" }}>trae aquí una ficha</span>}
+                style={{ width: 448, minHeight: FA, marginTop: FS, borderRadius: 10, border: sobre === k ? "2px solid #4fd8ff" : (p ? "none" : "2px dashed rgba(255,255,255,0.33)"), background: sobre === k ? "rgba(79,216,255,0.2)" : (p ? "transparent" : "rgba(255,255,255,0.045)"), boxShadow: sobre === k ? "0 0 0 3px rgba(79,216,255,0.35)" : "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: p && !verified ? "grab" : "default", touchAction: "none", position: "relative" }}>
+                <span style={{ position: "absolute", left: 6, top: "50%", transform: "translateY(-50%)", width: 19, height: 19, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11, zIndex: 24, pointerEvents: "none", background: verified && p ? (ok ? "#1f8a54" : "#c0392b") : (p ? "#f2c260" : "rgba(255,255,255,0.14)"), color: verified && p ? "#fff" : (p ? "#2a1c00" : "rgba(255,255,255,0.65)") }}>{verified && p ? (ok ? "✓" : "✗") : k + 2}</span>
+                {p ? ficha(p.t, est, Object.assign(llevaPill(p, k) ? { padding: "4px 72px" } : { padding: "4px 30px" }, arr && arr.id === p.id ? { transform: `translate(${arr.dx}px, ${arr.dy}px)`, zIndex: 20, position: "relative", boxShadow: "0 12px 26px rgba(0,0,0,0.5)" } : null))
+                  : <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10, color: "rgba(255,255,255,0.4)" }}>trae aquí el hecho que sigue</span>}
                 {verified && p && !ok && sitioPill(p, true)}
-                {verified && p && (
-                  <span style={{ position: "absolute", left: -2, top: -8, width: 20, height: 20, borderRadius: "50%", background: ok ? "#1f8a54" : "#c0392b", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 12, zIndex: 25 }}>{ok ? "✓" : "✗"}</span>
-                )}
               </div>
             </div>
           );
@@ -4638,7 +4736,9 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
 
       {/* LA BANDEJA. Su alto está reservado para las 5 fichas, así la cadena no se mueve
           cuando una ficha sale de aquí. */}
-      <div style={{ marginTop: 6, width: 462, height: 5 * (FA + FS), display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
+      <div style={{ width: 300, height: 1, background: "rgba(255,255,255,0.22)", marginTop: 14, flexShrink: 0 }} />
+      <span className="ed-label" style={{ fontSize: 8, color: "rgba(255,255,255,0.5)", margin: "4px 0 2px" }}>ELIGE DE AQUÍ</span>
+      <div style={{ marginTop: 0, width: 462, display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
         {enBandeja.map((p) => (
           <div key={p.id} data-qa="pieza" data-sitio={p.sitio} onPointerDown={(e) => onDown(p.id, e)} style={{ position: "relative", touchAction: "none", cursor: verified ? "default" : "grab" }}>
             {p.sitio !== -1 && sitioPill(p, false)}
@@ -4648,14 +4748,24 @@ function L7T4R3Domino({ onSolve, verifyRef, listo }) {
           </div>
         ))}
       </div>
+      </div>
     </div>
   );
 }
 
 const L7T4_ROUNDS = [
-  { C: L7T4R1Mapa, verify: true, bubble: (<>Arrastra el dedo<br />sobre el mapa y pinta.<br />Toca un país pintado<br />y se borra.</>) },
+  // ⚠ El bocadillo dice TOCAR, no arrastrar, y no nombra el dedo. Lo pidió la autora el
+  // 2026-11-30: *"debería ser algo así como toca o haz clic, no arrastra"*. Y es lo
+  // correcto por dos motivos: un toque suelto ya pinta un país —arrastrar solo sirve para
+  // encadenar varios, que es un extra que se descubre solo—, y "el dedo" deja fuera a
+  // quien juega con ratón (misma regla que corrigió los bocadillos del Libro 6).
+  { C: L7T4R1Mapa, verify: true, bubble: (<>Toca un país<br />y se pinta.<br />Tócalo otra vez<br />y se borra.</>) },
   { C: L7T4R2Oleoducto, verify: true, bubble: (<>Toca un tubo y gira<br />un cuarto de vuelta.<br />Únelos todos de<br />punta a punta.</>) },
-  { C: L7T4R3Domino, verify: true, bubble: (<>Arrastra una ficha<br />hasta su hueco.<br />Tócala y vuelve<br />a la bandeja.</>) },
+  // ⚠ UNA SOLA FRASE, la del gesto principal. Lo pidió la autora el 2026-11-30: *"quiero
+  // que diga solo arrastra una ficha hasta el lugar correcto"*. Se cae de ahí el aviso de
+  // que tocando una ficha colocada vuelve a la bandeja; sigue funcionando, y además se
+  // puede sacar arrastrándola fuera, que es el mismo gesto que ya se está usando.
+  { C: L7T4R3Domino, verify: true, bubble: (<>Arrastra una ficha<br />hasta el lugar<br />correcto.</>) },
 ];
 
 // ╔════════════════════════════════════════════════════════════════════════════╗
@@ -4686,7 +4796,30 @@ const L7T4_ROUNDS = [
 // ║                                                                            ║
 // ║ ⚠ Daniel Noboa queda FUERA del banco de la R3 a proposito: su apellido es  ║
 // ║ el mismo que el de Gustavo Noboa y la respuesta tecleada seria ambigua.    ║
+// ║                                                                            ║
+// ║ ⚠ EL CARRIL SE LLENA (2026-11-30, la autora sobre las tres capturas: *"hay ║
+// ║ mucho espacio... bajo el juego hay mucho más espacio desperdiciado"*). El  ║
+// ║ carril mide 470x462 (top 60 / bottom 18 / left 215 / right 215). Las tres  ║
+// ║ rondas van en `justifyContent: "space-between"` sobre el alto COMPLETO, no ║
+// ║ centradas sobre un bloque corto, y cada pieza creció para ocuparlo.        ║
+// ║                                                                            ║
+// ║ ⚠ EL REVELADO ES UNA BANDA DORADA (J7T5Banda), igual en las tres rondas:   ║
+// ║ antes era texto suelto y la autora lo llamo *"medio feo"* / *"confuso"*.   ║
 // ╚════════════════════════════════════════════════════════════════════════════╝
+
+// Banda de revelado comun a las tres rondas: recuadro dorado, no texto suelto.
+// ⚠ Su alto esta RESERVADO mientras se juega (minHeight), asi al verificar no salta nada.
+function J7T5Banda({ children, alto }) {
+  return (
+    <div style={{ width: 452, minHeight: alto || 46, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {children ? (
+        <div style={{ width: "100%", boxSizing: "border-box", borderRadius: 12, border: "1.5px solid rgba(242,194,96,0.55)", background: "rgba(242,194,96,0.12)", padding: "8px 12px", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12, lineHeight: 1.3, color: "#ffeec2", textAlign: "center" }}>
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 // ──────────────────────────────────────────────────────────────────
 // R1 · "La rueda del siglo" — GIRAR un dial (mano nueva).
@@ -4715,7 +4848,9 @@ const J7T5_HECHOS = [
 const J7T5_ANIOS = J7T5_HECHOS.map((h) => h.y).sort((a, b) => a - b);
 const J7T5_R1_KEY = "edinun_j12_l7t5_r1_v1";
 // Lienzo del dial, radio de las muescas y radio de los anios escritos.
-const J7T5_DIAL = 186, J7T5_RM = 76, J7T5_RL = 56;
+// ⚠ Crecio de 186 a 216 para llenar el carril (2026-11-30). Si se vuelve a tocar hay que
+//   reajustar RM y RL juntos: las muescas van FUERA de los numeros, nunca encima.
+const J7T5_DIAL = 238, J7T5_RM = 101, J7T5_RL = 75;
 
 function j7t4R1Build() {
   // 9 sobre 3 = 84 combinaciones. FIFO de 5: nunca cap = K.
@@ -4756,14 +4891,11 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
     const i = muescaEn(e.clientX, e.clientY);
     setAguja(i);
     const anio = J7T5_ANIOS[i];
-    // ⚠ Un anio no puede quedar en dos hechos a la vez: si ya estaba puesto en otro, se
-    //   libera ahi. Asi el tablero nunca ensena dos fichas con el mismo numero.
-    setPuesto((p) => {
-      const o = {};
-      Object.keys(p).forEach((k) => { if (p[k] !== anio) o[k] = p[k]; });
-      o[activo] = anio;
-      return o;
-    });
+    // ⚠ UN ANIO SE PUEDE REPETIR (2026-11-30). Antes se lo quitaba al otro hecho y esa
+    //   ficha se quedaba en rayitas sin que el chico tocara nada: parecia un fallo del
+    //   juego y ademas juzgaba antes de VERIFICAR. Ahora cada ficha conserva lo puesto;
+    //   si dos coinciden, una saldra mal al verificar, que es donde toca decirlo.
+    setPuesto((p) => { const o = {}; Object.keys(p).forEach((k) => { o[k] = p[k]; }); o[activo] = anio; return o; });
     const sig = hechos.filter((h) => h.id !== activo && puesto[h.id] === undefined)[0];
     if (sig) setActivo(sig.id);
   }
@@ -4789,22 +4921,30 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
 
   const act = hechos.filter((h) => h.id === activo)[0] || hechos[0];
   const falla = verified ? hechos.filter((h) => puesto[h.id] !== h.y)[0] : null;
+  // ⚠ NO HAY BANDA ABAJO en esta ronda (2026-11-30): reservarle sitio dejaba una franja
+  //   vacia de 85 px al pie del carril y la autora la marco en rojo. El revelado se mete
+  //   en la COLUMNA IZQUIERDA, que al verificar cambia al hecho fallado -su foto, su
+  //   titulo y su dato-, asi el carril queda lleno mientras se juega y al revelar.
+  const muestra = verified ? (falla || hechos[0]) : act;
 
   return (
-    // ⚠ Bloque CENTRADO y revelado con su altura reservada: al verificar no salta nada
-    //   y mientras se juega no queda una franja muerta abajo.
-    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
-      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+    // ⚠ space-between sobre el alto COMPLETO del carril: nada de un bloque corto centrado
+    //   con franjas muertas arriba y abajo (lo reporto la autora el 2026-11-30).
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", height: "100%", width: "100%", paddingTop: 16, paddingBottom: 2, boxSizing: "border-box" }}>
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)", flexShrink: 0 }}>
         <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿En qué año pasó cada hecho?</span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 8, width: 440, flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, width: 452, flexShrink: 0 }}>
         {/* EL HECHO ACTIVO */}
-        <div style={{ width: 168, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 7 }}>
-          <div style={{ width: 128, height: 128, borderRadius: 14, overflow: "hidden", border: "2px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.07)" }}>
-            <J7T3Fig src={"assets/" + act.img} emoji={act.e} w="100%" h="100%" radius={12} />
+        <div style={{ width: 196, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+          <div style={{ width: 150, height: 150, borderRadius: 16, overflow: "hidden", border: "2px solid " + (verified ? "rgba(242,194,96,0.7)" : "rgba(255,255,255,0.3)"), background: "rgba(255,255,255,0.07)" }}>
+            <J7T3Fig src={"assets/" + muestra.img} emoji={muestra.e} w="100%" h="100%" radius={14} />
           </div>
-          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11.5, lineHeight: 1.25, color: "#fff", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>{act.t}</div>
+          <div data-qa="hecho" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 12.5, lineHeight: 1.25, color: "#fff", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>{muestra.t}</div>
+          {verified && (
+            <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10.5, lineHeight: 1.28, color: "#ffeec2", textAlign: "center" }}>{muestra.p}</div>
+          )}
         </div>
 
         {/* LA RUEDA */}
@@ -4815,55 +4955,57 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
             const usado = Object.keys(puesto).some((k) => puesto[k] === a);
             const apunta = i === aguja && !verified;
             return (
-              <div key={a} style={{ position: "absolute", left: px(i, J7T5_RL), top: py(i, J7T5_RL), transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 11, whiteSpace: "nowrap", borderRadius: 999, padding: "1px 5px",
+              <div key={a} style={{ position: "absolute", left: px(i, J7T5_RL), top: py(i, J7T5_RL), transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 12.5, whiteSpace: "nowrap", borderRadius: 999, padding: "2px 6px",
                 color: apunta ? "#0b1020" : (usado ? "rgba(255,255,255,0.38)" : "#ffe79a"),
                 background: apunta ? "#4fd8ff" : "transparent" }}>{a}</div>
             );
           })}
           {J7T5_ANIOS.map((a, i) => (
-            <div key={"m" + a} style={{ position: "absolute", left: px(i, J7T5_RM), top: py(i, J7T5_RM), transform: "translate(-50%,-50%)", width: 7, height: 7, borderRadius: 999, background: i === aguja ? "#4fd8ff" : "rgba(255,255,255,0.35)", boxShadow: i === aguja ? "0 0 10px rgba(79,216,255,0.9)" : "none" }} />
+            <div key={"m" + a} style={{ position: "absolute", left: px(i, J7T5_RM), top: py(i, J7T5_RM), transform: "translate(-50%,-50%)", width: 8, height: 8, borderRadius: 999, background: i === aguja ? "#4fd8ff" : "rgba(255,255,255,0.35)", boxShadow: i === aguja ? "0 0 10px rgba(79,216,255,0.9)" : "none" }} />
           ))}
           <svg width={J7T5_DIAL} height={J7T5_DIAL} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
-            <line x1={J7T5_DIAL / 2} y1={J7T5_DIAL / 2} x2={px(aguja, J7T5_RM - 8)} y2={py(aguja, J7T5_RM - 8)} stroke="#4fd8ff" strokeWidth="3.5" strokeLinecap="round" opacity={verified ? 0.3 : 0.95} />
-            <circle cx={J7T5_DIAL / 2} cy={J7T5_DIAL / 2} r="17" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
+            <line x1={J7T5_DIAL / 2} y1={J7T5_DIAL / 2} x2={px(aguja, J7T5_RM - 10)} y2={py(aguja, J7T5_RM - 10)} stroke="#4fd8ff" strokeWidth="4" strokeLinecap="round" opacity={verified ? 0.3 : 0.95} />
+            <circle cx={J7T5_DIAL / 2} cy={J7T5_DIAL / 2} r="19" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
           </svg>
-          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9.5, color: "rgba(255,255,255,0.75)", pointerEvents: "none", letterSpacing: "0.1em" }}>GIRA</div>
+          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.75)", pointerEvents: "none", letterSpacing: "0.1em" }}>GIRA</div>
         </div>
       </div>
 
-      {/* LOS TRES HECHOS CON SU ANIO */}
-      <div style={{ display: "flex", gap: 8, marginTop: 10, width: 440, flexShrink: 0 }}>
+      {/* LOS TRES HECHOS CON SU ANIO.
+          ⚠ El veredicto se lee de un vistazo: el anio del chico tachado en rojo y debajo,
+            en una pastilla dorada, el anio del libro. Antes era un "ERA 1948" diminuto. */}
+      <div style={{ display: "flex", gap: 10, width: 452, flexShrink: 0 }}>
         {hechos.map((h) => {
           const a = puesto[h.id];
           const ok = verified && a === h.y;
           const esAct = !verified && h.id === activo;
           return (
             <div key={h.id} data-qa="ficha" onClick={() => { if (!verified) setActivo(h.id); }}
-              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", borderRadius: 10, padding: "6px 7px", cursor: verified ? "default" : "pointer",
+              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", borderRadius: 12, padding: "10px 8px", minHeight: 96, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, cursor: verified ? "default" : "pointer",
                 border: "2px solid " + (verified ? (ok ? "#2ecc8f" : "#ff6b6b") : (esAct ? "#4fd8ff" : "rgba(255,255,255,0.22)")),
                 background: verified ? (ok ? "rgba(46,204,143,0.18)" : "rgba(255,107,107,0.16)") : (esAct ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.3)") }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
-                <span style={{ fontSize: 13, lineHeight: 1 }}>{h.e}</span>
-                <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 11, color: verified ? (ok ? "#8fffcb" : "#ffb3b3") : (a === undefined ? "rgba(255,255,255,0.4)" : "#ffe79a") }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+                <span style={{ fontSize: 17, lineHeight: 1 }}>{h.e}</span>
+                <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 17, letterSpacing: "0.04em",
+                  textDecoration: verified && !ok ? "line-through" : "none",
+                  color: verified ? (ok ? "#8fffcb" : "#ffb3b3") : (a === undefined ? "rgba(255,255,255,0.4)" : "#ffe79a") }}>
                   {a === undefined ? "— — — —" : a}
                 </span>
               </div>
               {verified && !ok && (
-                <div data-qa="era" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "#ffd980", marginTop: 2 }}>ERA {h.y}</div>
+                <div data-qa="era" style={{ display: "flex", alignItems: "center", gap: 5, borderRadius: 999, background: "#ffd980", color: "#2a1a00", padding: "2px 10px", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 13 }}>
+                  <span style={{ fontSize: 9, letterSpacing: "0.06em", opacity: 0.75 }}>ERA</span>{h.y}
+                </div>
+              )}
+              {verified && ok && (
+                <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10.5, color: "#8fffcb" }}>✓ correcto</div>
               )}
             </div>
           );
         })}
       </div>
 
-      {/* REVELADO: una linea, sin recuadro. El anio dorado de cada ficha ya da el veredicto. */}
-      <div style={{ width: 430, minHeight: 26, marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        {verified && (
-          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.25, color: "rgba(255,255,255,0.85)", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.65)" }}>
-            {(falla || hechos[0]).p}
-          </div>
-        )}
-      </div>
+      {/* Sin banda: el revelado vive en la columna izquierda (ver nota arriba). */}
     </div>
   );
 }
@@ -4881,22 +5023,34 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
 //
 // ⚠ "Quiebran las empresas" entra SIEMPRE y es el arranque: sin punto de partida fijo no
 // hay cadena, solo un amasijo de flechas.
+//
+// ⚠ LA TIRA DE ABAJO (2026-11-30). La autora: *"no se entiende como se juega, yo encontre
+// como se juega pero no es tan claro"* y *"la respuesta correcta esta media confusa"*.
+// Debajo del tablero va una TIRA de cinco casillas numeradas: mientras se juega se va
+// llenando con lo que el dedo engancha (se ve que se esta construyendo un ORDEN, no
+// dibujando rayas), y al verificar la misma tira muestra el orden DEL LIBRO con sus
+// flechas en verde o en rojo segun el chico hiciera o no ese enlace. Los cuatro enlaces
+// de la tira son exactamente las cuatro estrellas de la ronda.
 // ──────────────────────────────────────────────────────────────────
-const J7T5_INICIO = { id: "fabrica", e: "🏭", img: "j7t5-fabrica.jpg", t: "Quiebran las empresas" };
+// ⚠ `c` es el rotulo CORTO de la tira de abajo (el largo no cabe en 84 px y la tira
+//   solo con emojis no se entiende: la autora no reconocio "el candado" ni "el carrito").
+const J7T5_INICIO = { id: "fabrica", e: "🏭", img: "j7t5-fabrica.jpg", t: "Quiebran las empresas", c: "Quiebran las empresas" };
 // ⚠ El ORDEN de este array ES la respuesta: sale del relato de la p.94, de la quiebra a
 //   las remesas. No reordenar sin volver a leer esa pagina.
 const J7T5_CADENA = [
-  { id: "empleos", e: "🔧", img: "j7t5-fabrica.jpg", t: "Se pierden los empleos" },
-  { id: "salarios", e: "🛒", img: "j7t5-carrito.jpg", t: "Baja el poder de compra de los salarios" },
-  { id: "servicios", e: "💡", img: "j7t5-foco.jpg", t: "Sube el costo de los servicios públicos" },
-  { id: "banco", e: "🔒", img: "j7t5-banco.jpg", t: "Congelan los depósitos de los ahorros" },
-  { id: "migrar", e: "🧳", img: "j7t5-maleta.jpg", t: "Más de un millón de personas sale del país" },
-  { id: "espana", e: "🛫", img: "j7t5-maleta.jpg", t: "450 000 ecuatorianos viven en España" },
-  { id: "remesas", e: "✉️", img: "j7t5-sobre.jpg", t: "Llegan las remesas a las familias" },
+  { id: "empleos", e: "🔧", img: "j7t5-fabrica.jpg", t: "Se pierden los empleos", c: "Se pierden los empleos" },
+  { id: "salarios", e: "🛒", img: "j7t5-carrito.jpg", t: "Baja el poder de compra de los salarios", c: "Bajan los salarios" },
+  { id: "servicios", e: "💡", img: "j7t5-foco.jpg", t: "Sube el costo de los servicios públicos", c: "Suben los servicios" },
+  { id: "banco", e: "🔒", img: "j7t5-banco.jpg", t: "Congelan los depósitos de los ahorros", c: "Congelan los ahorros" },
+  { id: "migrar", e: "🧳", img: "j7t5-maleta.jpg", t: "Más de un millón de personas sale del país", c: "Un millón se va" },
+  { id: "espana", e: "🛫", img: "j7t5-maleta.jpg", t: "450 000 ecuatorianos viven en España", c: "450 000 en España" },
+  { id: "remesas", e: "✉️", img: "j7t5-sobre.jpg", t: "Llegan las remesas a las familias", c: "Llegan las remesas" },
 ];
 // Cinco huecos fijos: tres arriba y dos abajo, centrados. Que ficha cae en cual se sortea.
-const J7T5_HUECOS = [{ x: 0, y: 0 }, { x: 160, y: 0 }, { x: 320, y: 0 }, { x: 80, y: 104 }, { x: 240, y: 104 }];
-const J7T5_CW = 120, J7T5_CH = 86;
+// ⚠ Las casillas dejan 28 px de aire entre si: pegadas, al arrastrar en diagonal el
+//   dedo cruzaba la casilla de en medio y la enganchaba sin querer.
+const J7T5_CW = 132, J7T5_CH = 112;
+const J7T5_HUECOS = [{ x: 0, y: 0 }, { x: 160, y: 0 }, { x: 320, y: 0 }, { x: 80, y: 182 }, { x: 240, y: 182 }];
 const J7T5_R2_KEY = "edinun_j12_l7t5_r2_v1";
 
 function j7t4R2Build() {
@@ -4921,9 +5075,11 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
   const poner = (v) => { trazRef.current = v; setTrazando(v); };
   const [verified, setVerified] = useStateG(false);
   const cajaRefs = useRefG({});
+  const manoRef = useRefG(null);
 
   const centro = (id) => ({ x: puestos[id].x + J7T5_CW / 2, y: puestos[id].y + J7T5_CH / 2 });
   const correcto = orden.map((c) => c.id);
+  const ficha = (id) => orden.filter((o) => o.id === id)[0] || {};
 
   // ⚠ Que casilla hay bajo el dedo se mide con rects REALES, no con los huecos logicos:
   //   el lienzo va escalado y los 900x540 no son pixeles de pantalla.
@@ -4933,7 +5089,11 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
       const el = cajaRefs.current[id];
       if (!el) return;
       const r = el.getBoundingClientRect();
-      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) hit = id;
+      // ⚠ Solo cuenta el CENTRO de la casilla (60 % x 64 %): con el rect entero, pasar
+      //   rozando una casilla camino de otra la enganchaba y el chico perdia estrellas
+      //   por un gesto que ni vio. Rozar ya no engancha; hay que pasar por el medio.
+      const mx = r.width * 0.2, my = r.height * 0.18;
+      if (clientX >= r.left + mx && clientX <= r.right - mx && clientY >= r.top + my && clientY <= r.bottom - my) hit = id;
     });
     return hit;
   }
@@ -4964,6 +5124,31 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
     return () => listo(null);
   }, [cadena.length, verified]);
 
+  // ⚠ UN DEDO FANTASMA ENSEÑA EL GESTO (2026-11-30, la autora: *"si un niño entra no va a
+  //   entender que debe hacer"*). Ni el enunciado ni el bocadillo bastan a los 11 años con
+  //   una mano nueva: sale una mano de la casilla de inicio, se desliza un palmo y vuelve,
+  //   en bucle, y se apaga en cuanto el chico engancha la segunda casilla.
+  //   Va con element.animate(), no con transicion CSS: con React la transicion no arranca.
+  useEffectG(() => {
+    const el = manoRef.current;
+    if (!el || verified || cadena.length > 1) return undefined;
+    const c = centro(orden[0].id);
+    let cerca = null, mejor = 1e9;
+    orden.slice(1).forEach((o) => {
+      const q = centro(o.id), d = (q.x - c.x) * (q.x - c.x) + (q.y - c.y) * (q.y - c.y);
+      if (d < mejor) { mejor = d; cerca = q; }
+    });
+    const dx = Math.round((cerca.x - c.x) * 0.78), dy = Math.round((cerca.y - c.y) * 0.78);
+    const a = el.animate([
+      { transform: "translate(-50%,-50%)", opacity: 0 },
+      { transform: "translate(-50%,-50%)", opacity: 0.95, offset: 0.14 },
+      { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))", opacity: 0.95, offset: 0.6 },
+      { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))", opacity: 0, offset: 0.78 },
+      { transform: "translate(-50%,-50%)", opacity: 0 },
+    ], { duration: 2400, iterations: Infinity, easing: "ease-in-out" });
+    return () => a.cancel();
+  }, [verified, cadena.length]);
+
   function verificar() {
     if (verified || cadena.length < orden.length) return;
     setVerified(true);
@@ -4973,7 +5158,7 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
       const a = correcto.indexOf(cadena[i]), c = correcto.indexOf(cadena[i + 1]);
       if (a >= 0 && c === a + 1) aciertos++;
     }
-    const nom = (id) => (orden.filter((o) => o.id === id)[0] || {}).t;
+    const nom = (id) => ficha(id).t;
     onSolve(aciertos === orden.length - 1, {
       emoji: "🧭", a: "La cadena que llevó a la migración",
       userAnswer: cadena.map(nom).join(" → "),
@@ -4985,35 +5170,58 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
   const ALTO = J7T5_HUECOS[3].y + J7T5_CH;
   // Dos pasadas, igual que los hilos del Tema 2: primero lo que trazo el chico
   // (verde/rojo al verificar) y encima, en dorado punteado, los enlaces que faltaban.
+  // ⚠ Al verificar mandan la RUTA BUENA y no los errores (2026-11-30, la autora:
+  //   *"la respuesta correcta esta media confusa"*). Antes los tramos equivocados iban
+  //   gordos en rojo y la cadena del libro, finita y punteada, por debajo: ganaba el
+  //   error. Ahora la ruta del libro se lee entera y continua -verde donde el chico
+  //   acerto, dorada donde no- y sus desvios quedan en una raya roja fina.
   const hilos = [];
   for (let i = 0; i < cadena.length - 1; i++) {
     const a = correcto.indexOf(cadena[i]), c = correcto.indexOf(cadena[i + 1]);
     const ok = a >= 0 && c === a + 1;
-    hilos.push({ de: cadena[i], a: cadena[i + 1], col: verified ? (ok ? "#2ecc8f" : "#ff6b6b") : "#4fd8ff", ancho: 9, dash: null, op: 0.85 });
+    if (!verified) { hilos.push({ de: cadena[i], a: cadena[i + 1], col: "#4fd8ff", ancho: 9, dash: null, op: 0.85 }); continue; }
+    if (!ok) hilos.push({ de: cadena[i], a: cadena[i + 1], col: "#ff6b6b", ancho: 2.5, dash: "5 5", op: 0.7 });
   }
   if (verified) {
     for (let i = 0; i < correcto.length - 1; i++) {
       const k = cadena.indexOf(correcto[i]);
-      if (k >= 0 && cadena[k + 1] === correcto[i + 1]) continue;
-      hilos.push({ de: correcto[i], a: correcto[i + 1], col: "#f2c260", ancho: 3.5, dash: "7 5", op: 1 });
+      const lohizo = k >= 0 && cadena[k + 1] === correcto[i + 1];
+      hilos.push({ de: correcto[i], a: correcto[i + 1], col: lohizo ? "#2ecc8f" : "#f2c260", ancho: 8, dash: null, op: 0.9 });
     }
   }
+  // La tira: mientras se juega, el orden del chico; al verificar, el del libro.
+  const tira = verified ? correcto : cadena;
+  const hizoEnlace = (i) => {
+    const k = cadena.indexOf(correcto[i]);
+    return k >= 0 && cadena[k + 1] === correcto[i + 1];
+  };
 
   return (
-    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
-      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+    // ⚠ De ARRIBA ABAJO con huecos fijos, no "space-between": asi la banda del revelado
+    //   no necesita reservar sitio (dejaba una franja vacia al pie) y al salir no empuja
+    //   nada de lo de arriba.
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 12, height: "100%", width: "100%", paddingTop: 14, paddingBottom: 2, boxSizing: "border-box" }}>
+      {/* ⚠ Alto FIJO (56): debajo del titulo va el subtitulo mientras se juega y el dato
+          del libro al verificar. Mismo sitio, asi el tablero no se mueve al revelar y no
+          hace falta reservar una banda al pie (la franja vacia que cazo la autora). */}
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)", flexShrink: 0, height: 56, width: 452 }}>
         <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿Qué llevó a tanta gente a salir del país?</span>
-        <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12.5, color: "#ffe79a", marginTop: 2 }}>Empieza en la fábrica y sigue la cadena.</div>
+        <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12, lineHeight: 1.25, color: "#ffe79a", marginTop: 4 }}>
+          {verified ? (<>La línea <b style={{ color: "#ffd980" }}>dorada</b> es la cadena del libro: migrar fue una decisión de subsistencia familiar.</>) : "Empieza en la fábrica y sigue la cadena hasta el final."}
+        </div>
       </div>
 
       <div onPointerMove={mover} onPointerUp={() => poner(false)}
-        style={{ position: "relative", width: 440, height: ALTO, marginTop: 14, flexShrink: 0, touchAction: "none" }}>
-        <svg width={440} height={ALTO} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        style={{ position: "relative", width: 452, height: ALTO, flexShrink: 0, touchAction: "none" }}>
+        <svg width={452} height={ALTO} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
           {hilos.map((h, k) => {
             const p = centro(h.de), q = centro(h.a);
             return <line key={k} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={h.col} strokeWidth={h.ancho} strokeLinecap="round" strokeDasharray={h.dash || undefined} opacity={h.op} />;
           })}
         </svg>
+        {!verified && cadena.length === 1 && (
+          <div ref={manoRef} style={{ position: "absolute", left: centro(orden[0].id).x, top: centro(orden[0].id).y, fontSize: 30, pointerEvents: "none", zIndex: 50, filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.6))" }}>👆</div>
+        )}
         {orden.map((c) => {
           const pos = puestos[c.id];
           const k = cadena.indexOf(c.id);
@@ -5022,40 +5230,80 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
           return (
             <div key={c.id} ref={(el) => { cajaRefs.current[c.id] = el; }} data-qa="casilla"
               onPointerDown={(e) => abajo(c.id, e)}
-              style={{ position: "absolute", left: pos.x, top: pos.y, width: J7T5_CW, height: J7T5_CH, boxSizing: "border-box", borderRadius: 12, padding: "6px 7px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, cursor: verified ? "default" : "pointer", touchAction: "none",
-                border: "2px solid " + (verified ? "rgba(255,255,255,0.22)" : (dentro ? "#4fd8ff" : "rgba(255,255,255,0.26)")),
-                background: dentro ? "rgba(79,216,255,0.17)" : "rgba(0,0,0,0.34)",
+              style={{ position: "absolute", left: pos.x, top: pos.y, width: J7T5_CW, height: J7T5_CH, boxSizing: "border-box", borderRadius: 13, padding: "8px 8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, cursor: verified ? "default" : "pointer", touchAction: "none",
+                border: "2px solid " + (verified ? "rgba(255,255,255,0.22)" : (dentro ? "#4fd8ff" : (esIni ? "#ffd980" : "rgba(255,255,255,0.26)"))),
+                background: dentro ? "rgba(79,216,255,0.17)" : (esIni ? "rgba(255,217,128,0.14)" : "rgba(0,0,0,0.34)"),
                 boxShadow: dentro && !verified ? "0 0 14px rgba(79,216,255,0.4)" : "none" }}>
-              <div style={{ width: 30, height: 30, borderRadius: 7, overflow: "hidden", flexShrink: 0 }}>
-                <J7T3Fig src={"assets/" + c.img} emoji={c.e} w="100%" h="100%" radius={6} />
+              <div style={{ width: 44, height: 44, borderRadius: 9, overflow: "hidden", flexShrink: 0 }}>
+                <J7T3Fig src={"assets/" + c.img} emoji={c.e} w="100%" h="100%" radius={8} />
               </div>
-              <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 9.5, lineHeight: 1.16, color: "#fff", textAlign: "center", textShadow: "0 2px 6px rgba(0,0,0,0.7)" }}>{c.t}</div>
+              <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10.5, lineHeight: 1.18, color: "#fff", textAlign: "center", textShadow: "0 2px 6px rgba(0,0,0,0.7)" }}>{c.t}</div>
               {esIni && !verified && (
-                <div style={{ position: "absolute", top: -9, left: "50%", transform: "translateX(-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 8, background: "#ffd980", color: "#2a1a00", borderRadius: 999, padding: "1px 7px", whiteSpace: "nowrap" }}>AQUÍ EMPIEZA</div>
+                <div style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, background: "#ffd980", color: "#2a1a00", borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap" }}>AQUÍ EMPIEZA</div>
               )}
-              {dentro && (
-                <div style={{ position: "absolute", top: 4, right: 6, fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "rgba(255,255,255,0.75)" }}>{k + 1}</div>
+              {/* ⚠ Mientras se juega el numero es el ORDEN DEL CHICO; al verificar pasa a ser
+                  el del LIBRO, en dorado. Dejar el suyo contradecia a la tira de abajo. */}
+              {(dentro || verified) && (
+                <div style={{ position: "absolute", top: 5, right: 7, width: 17, height: 17, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: verified ? "#ffd980" : "#4fd8ff", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "#0b1020" }}>{verified ? correcto.indexOf(c.id) + 1 : k + 1}</div>
               )}
             </div>
           );
         })}
       </div>
 
-      <div style={{ width: 430, minHeight: 24, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        {verified && (
-          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.25, color: "rgba(255,255,255,0.88)", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.65)" }}>
-            La línea <b style={{ color: "#f2c260" }}>dorada</b> es la cadena del libro: migrar fue una decisión de subsistencia familiar.
-          </div>
-        )}
+      {/* LA TIRA DEL ORDEN. Mientras se juega: lo que lleva enganchado. Al verificar: el
+          orden del libro, con cada flecha en verde (ese enlace lo hizo) o en rojo. */}
+      <div style={{ width: 452, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <div style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9.5, letterSpacing: "0.1em", color: verified ? "#ffd980" : "rgba(255,255,255,0.6)" }}>
+          {verified ? "LA CADENA DEL LIBRO" : "TU RUTA · " + cadena.length + " DE " + orden.length}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
+          {[0, 1, 2, 3, 4].map((k) => {
+            const id = tira[k];
+            const f = id ? ficha(id) : null;
+            const enlaceOk = k > 0 && verified ? hizoEnlace(k - 1) : null;
+            return (
+              // ⚠ Sin React.Fragment: en este repo `React` no se nombra nunca (Babel
+              //   Standalone compila el JSX y los fragmentos van con <>…</>, que no
+              //   admite key). Cada paso lleva su flecha dentro.
+              <div key={k} style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                {k > 0 && (
+                  <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 15, lineHeight: 1, color: verified ? (enlaceOk ? "#2ecc8f" : "#ff6b6b") : "rgba(255,255,255,0.35)" }}>›</span>
+                )}
+                <div data-qa="paso" style={{ width: 84, height: 70, boxSizing: "border-box", borderRadius: 10, padding: "4px 3px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                  border: "1.5px solid " + (f ? (verified ? "rgba(242,194,96,0.6)" : "rgba(79,216,255,0.6)") : "rgba(255,255,255,0.18)"),
+                  background: f ? (verified ? "rgba(242,194,96,0.14)" : "rgba(79,216,255,0.14)") : "rgba(0,0,0,0.25)" }}>
+                  {f ? (
+                    <>
+                      <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 8.5, color: "rgba(255,255,255,0.65)" }}>{k + 1}</span>
+                      <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 8.5, lineHeight: 1.12, textAlign: "center", color: "#fff" }}>{f.c}</span>
+                    </>
+                  ) : (
+                    <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 15, color: "rgba(255,255,255,0.3)" }}>{k + 1}</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Sin banda al pie: el dato vive bajo el enunciado (ver nota arriba). */}
     </div>
   );
 }
 
 // ──────────────────────────────────────────────────────────────────
 // R3 · "Buscador 1999" — TECLEAR el apellido (mano nueva).
-// Tres gobiernos por partida. Se lee la pista y se escribe el apellido en la barra de
-// una web de los noventa, con un teclado corto de 12 letras. ⭐ +1 por apellido exacto.
+// Tres gobiernos por partida, PERO DE UNO EN UNO: se lee la pista y se escribe el
+// apellido en la barra de una web de los noventa, con un teclado corto de 12 letras.
+// ⭐ +1 por apellido exacto.
+//
+// ⚠ UN SOLO PRESIDENTE EN PANTALLA (2026-11-30, la autora: *"por fa que solo se vea de
+// un solo presidente no de 3"*). Los tres cuadritos de abajo se fueron: el avance se lee
+// en tres puntos y en "Caso 1 de 3", y al completar un apellido se pasa solo al
+// siguiente. Los tres resultados aparecen JUNTOS al verificar, en la lista del revelado,
+// que es cuando hace falta verlos.
 //
 // ⚠ El teclado lleva SIEMPRE las letras de la respuesta y se completa con rellenos hasta
 // 12: sin eso habria que adivinar letras que no estan, y la ronda dejaria de resolverse
@@ -5140,68 +5388,83 @@ function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
   }
   verifyRef.current = verificar;
 
+  // Para la banda: el primer caso fallado (o el primero, si no hubo fallos) y su OTRA pista.
+  const revelar = casos.filter((c, k) => esc[k] !== c.r)[0] || casos[0];
+  const otraPista = (revelar.pistas || []).filter((x) => x !== revelar.pista)[0] || revelar.pista;
+  verifyRef.current = verificar;
+
   return (
-    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
-      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+    // ⚠ La pantalla antigua se COME todo el carril (flex: 1): con el enunciado arriba y
+    //   ella pegada al fondo quedaba un hueco muerto de 230 px en medio.
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 14, height: "100%", width: "100%", paddingTop: 16, paddingBottom: 4, boxSizing: "border-box" }}>
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)", flexShrink: 0 }}>
         <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿De qué presidente habla la pista?</span>
       </div>
 
-      {/* LA PANTALLA ANTIGUA */}
-      <div style={{ width: 440, marginTop: 10, flexShrink: 0, boxSizing: "border-box", borderRadius: 14, border: "3px solid rgba(255,255,255,0.26)", background: "rgba(0,0,0,0.38)", padding: "10px 12px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 62, height: 62, borderRadius: 9, overflow: "hidden", flexShrink: 0, background: "rgba(255,255,255,0.08)" }}>
-            <J7T3Fig src="assets/j7t5-www.jpg" emoji="🖥️" w="100%" h="100%" radius={8} />
+      {/* LA PANTALLA ANTIGUA — un solo caso a la vez. */}
+      <div style={{ width: 452, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-evenly", boxSizing: "border-box", borderRadius: 16, border: "3px solid rgba(255,255,255,0.26)", background: "rgba(0,0,0,0.38)", padding: "14px 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 132, height: 132, borderRadius: 13, overflow: "hidden", flexShrink: 0, background: "rgba(255,255,255,0.08)" }}>
+            <J7T3Fig src="assets/j7t5-www.jpg" emoji="🖥️" w="100%" h="100%" radius={10} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, borderRadius: 8, border: "2px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.1)", padding: "6px 9px" }}>
-              <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.5)" }}>http://</span>
-              <span data-qa="barra" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 15, letterSpacing: "0.18em", color: "#8fffcb" }}>
-                {act.r.split("").map((c, k) => (esc[i][k] ? esc[i][k] : "_")).join("")}
+            <div style={{ display: "flex", alignItems: "center", gap: 9, borderRadius: 9, border: "2px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.1)", padding: "8px 11px" }}>
+              <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 11, color: "rgba(255,255,255,0.5)" }}>http://</span>
+              {/* ⚠ Al verificar la barra ensena el apellido BUENO en dorado: dejar ahi lo que
+                  tecleo el chico, y ademas en verde, decia "correcto" de un error. */}
+              <span data-qa="barra" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 22, letterSpacing: "0.2em", color: verified ? "#ffd980" : "#8fffcb" }}>
+                {verified ? act.r : act.r.split("").map((c, k) => (esc[i][k] ? esc[i][k] : "_")).join("")}
               </span>
             </div>
-            <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11, lineHeight: 1.22, color: "rgba(255,255,255,0.85)", marginTop: 5 }}>«{act.pista}»</div>
+            <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 13, lineHeight: 1.3, color: "rgba(255,255,255,0.9)", marginTop: 9 }}>«{act.pista}»</div>
           </div>
         </div>
 
-        {/* EL TECLADO */}
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 10 }}>
-          {act.teclas.map((c) => (
-            <div key={c} data-qa="tecla" onClick={() => teclear(c)}
-              style={{ width: 32, height: 30, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", cursor: verified ? "default" : "pointer", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 14, color: "#2a1a00", background: "linear-gradient(180deg,#fff6d8,#f0dca6)", border: "2px solid rgba(0,0,0,0.2)", boxShadow: "0 2px 0 rgba(0,0,0,0.3)" }}>{c}</div>
-          ))}
-        </div>
+        {/* EL TECLADO (se juega) o LA LISTA DE RESULTADOS (al verificar). */}
+        {!verified ? (
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 14 }}>
+            {act.teclas.map((c) => (
+              <div key={c} data-qa="tecla" onClick={() => teclear(c)}
+                style={{ width: 50, height: 48, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 18, color: "#2a1a00", background: "linear-gradient(180deg,#fff6d8,#f0dca6)", border: "2px solid rgba(0,0,0,0.2)", boxShadow: "0 2px 0 rgba(0,0,0,0.3)" }}>{c}</div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 14 }}>
+            {casos.map((c, k) => {
+              const ok = esc[k] === c.r;
+              return (
+                <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 9, boxSizing: "border-box", borderRadius: 9, padding: "8px 10px", border: "1.5px solid " + (ok ? "#2ecc8f" : "#ff6b6b"), background: ok ? "rgba(46,204,143,0.16)" : "rgba(255,107,107,0.14)" }}>
+                  <span style={{ fontSize: 13, lineHeight: 1 }}>{ok ? "✅" : "❌"}</span>
+                  <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 12, letterSpacing: "0.06em", color: ok ? "#8fffcb" : "#ffb3b3", textDecoration: ok ? "none" : "line-through", whiteSpace: "nowrap" }}>{esc[k]}</span>
+                  {!ok && (
+                    <span data-qa="era" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 12, borderRadius: 999, background: "#ffd980", color: "#2a1a00", padding: "1px 9px", whiteSpace: "nowrap" }}>ERA {c.r}</span>
+                  )}
+                  <span style={{ flex: 1, minWidth: 0, textAlign: "right", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11, color: "rgba(255,255,255,0.8)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.n} · {c.a}</span>
+                </div>
+              );
+            })}
+            {/* ⚠ El dato del cierre NO se inventa: es la OTRA pista del libro sobre ese
+                presidente (cada uno trae dos; una se juega y la otra se cuenta aquí). */}
+            <div style={{ marginTop: 3, borderRadius: 9, border: "1.5px solid rgba(242,194,96,0.5)", background: "rgba(242,194,96,0.12)", padding: "8px 11px", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: "#ffeec2" }}>
+              <b style={{ color: "#ffd980" }}>{revelar.n}</b> ({revelar.a}): {otraPista}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* LOS TRES CASOS */}
-      <div style={{ display: "flex", gap: 8, marginTop: 10, width: 440, flexShrink: 0 }}>
-        {casos.map((c, k) => {
-          const ok = verified && esc[k] === c.r;
-          const esAct = !verified && k === i;
-          return (
-            <div key={c.id} data-qa="caso" onClick={() => { if (!verified) setI(k); }}
-              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", borderRadius: 10, padding: "6px 7px", textAlign: "center", cursor: verified ? "default" : "pointer",
-                border: "2px solid " + (verified ? (ok ? "#2ecc8f" : "#ff6b6b") : (esAct ? "#4fd8ff" : "rgba(255,255,255,0.22)")),
-                background: verified ? (ok ? "rgba(46,204,143,0.18)" : "rgba(255,107,107,0.16)") : (esAct ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.3)") }}>
-              <div style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10.5, letterSpacing: "0.06em", color: verified ? (ok ? "#8fffcb" : "#ffb3b3") : "rgba(255,255,255,0.8)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {esc[k] || "— — —"}
-              </div>
-              {verified && !ok && (
-                <div data-qa="era" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "#ffd980", marginTop: 2 }}>ERA {c.r}</div>
-              )}
-              {verified && ok && (
-                <div style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>{c.a}</div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {/* ⚠ NI PUNTOS NI CUADRITOS (2026-11-30, la autora por segunda vez: *"quiero que
+          haya un solo caso, no asi como se muestran 3 casos"*). En pantalla hay UNA
+          busqueda y nada mas: que falten apellidos ya lo canta el aviso del boton
+          VERIFICAR ("Te faltan 2 apellidos"), y los tres resultados salen juntos dentro
+          de la pantalla antigua al verificar. Tampoco hay banda abajo: reservarle sitio
+          dejaba una franja vacia como la que la autora marco en rojo en la R1. */}
     </div>
   );
 }
 
 const L7T5_ROUNDS = [
   { C: L7T5R1Rueda, verify: true, bubble: (<>Gira la rueda<br />hasta el año y<br />suelta el dedo.</>) },
-  { C: L7T5R2Ruta, verify: true, lento: true, bubble: (<>Apoya el dedo en<br />la fábrica y arrastra<br />por las casillas.</>) },
+  { C: L7T5R2Ruta, verify: true, lento: true, bubble: (<>Apoya el dedo en<br />la fábrica y arrastra<br />por las casillas<br />sin soltar.</>) },
   { C: L7T5R3Buscador, verify: true, bubble: (<>Toca las letras<br />para escribir<br />el apellido.</>) },
 ];
 
@@ -5402,3 +5665,4 @@ function ResultsScreen({ app, setApp, go }) {
 }
 
 Object.assign(window, { GameScreen, ResultsScreen });
+

@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     h.R1.push(await p.$$eval('[data-qa="ficha"]', (es) => es.map((e) => e.textContent.slice(0, 2)).sort().join("")));
     for (let n = 0; n < 3; n++) {
       const d = await p.evaluate(() => { const el = document.querySelector('[data-qa="dial"]'); const r = el.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, rad: r.width / 2 }; });
-      const a = ((-90 + (n * 360) / ANIOS) * Math.PI) / 180, rr = d.rad * (76 / 93);
+      const a = ((-90 + (n * 360) / ANIOS) * Math.PI) / 180, rr = d.rad * (92 / 108);
       await p.mouse.click(d.cx + rr * Math.cos(a), d.cy + rr * Math.sin(a));
       await p.waitForTimeout(120);
     }

@@ -146,7 +146,7 @@ async function partida(p, perfecta) {
     await p.waitForSelector('[data-qa="hueco"]');
     // ⚠ La huella de la R3 es la ficha CABEZA de la cadena, no el enunciado: el enunciado
     //   de esta ronda es fijo ("Arma la cadena...") y daba siempre la misma huella.
-    vistos.r3.push(await p.textContent('[data-ficha]'));
+    vistos.r3.push(await p.textContent('[data-qa="cabeza"]'));
   }
   for (const k of ["r1", "r3"]) {
     let rep = 0;
