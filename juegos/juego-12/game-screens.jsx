@@ -3529,7 +3529,10 @@ const L6T3_ROUNDS = [
 function J7T3Fig({ src, emoji, w, h, radius }) {
   const [mal, setMal] = useStateG(false);
   if (mal) return <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, lineHeight: 1 }}>{emoji}</div>;
-  return <img src={src} alt="" onError={() => setMal(true)} style={{ width: w, height: h, objectFit: "cover", objectPosition: "center top", display: "block", borderRadius: radius || 6 }} />;
+  // ⚠ draggable={false} + WebkitUserDrag: si no, apoyar el dedo sobre la ilustracion
+  //   arranca el ARRASTRE NATIVO de la imagen del navegador y se traga el gesto del juego.
+  //   Asi se perdia entero el trazo de la ruta del Tema 5.
+  return <img src={src} alt="" draggable={false} onError={() => setMal(true)} style={{ width: w, height: h, objectFit: "cover", objectPosition: "center top", display: "block", borderRadius: radius || 6, pointerEvents: "none", WebkitUserDrag: "none" }} />;
 }
 
 // ──────────────────────────────────────────────────────────────────
@@ -3959,7 +3962,1250 @@ const L7T3_ROUNDS = [
   { C: L7T3R3Lamparas, verify: true, bubble: (<>Toca una lámpara<br />y se enciende. Tócala<br />otra vez y se apaga.</>) },
 ];
 
-const J12_ROUNDS_POR_TEMA = { "l6-t1": L6T1_ROUNDS, "l6-t2": L6T2_ROUNDS, "l6-t3": L6T3_ROUNDS, "l7-t1": L7T1_ROUNDS, "l7-t2": L7T2_ROUNDS, "l7-t3": L7T3_ROUNDS };
+
+// ╔════════════════════════════════════════════════════════════════════════════╗
+// ║ LIBRO 7 · TEMA 4 · "Ecuador a fines del siglo XX"                          ║
+// ║ Edad objetivo: 11 años (la fija la autora). D.C.D. CS.3.1.57/58/59.        ║
+// ║ Libro pp. 72-78 · cuaderno pp. 65-70.                                      ║
+// ║                                                                            ║
+// ║ 3 rondas, 3 verbos que NO se usan en los temas 1, 2 y 3 del mismo libro:   ║
+// ║   R1 "El mapa andino"         — PINTAR CON EL DEDO                         ║
+// ║   R2 "El oleoducto"           — GIRAR                                      ║
+// ║   R3 "El dominó de la crisis" — ENCAJAR PIEZAS                             ║
+// ║                                                                            ║
+// ║ Gastados antes en el Libro 7 y por eso descartados: ordenar arrastrando,   ║
+// ║ repartir en destinos, destapar pistas (T1); deformar una curva, hacer el   ║
+// ║ gesto del juguete, unir con hilos (T2); estirar una barra, apilar cajas,   ║
+// ║ encender y apagar (T3).                                                    ║
+// ║                                                                            ║
+// ║ ⭐ 4 + 4 + 4 = **12 máximo**.                                              ║
+// ║                                                                            ║
+// ║ ⚠ Fuera del juego, a propósito: el apresamiento de Monseñor Proaño y la    ║
+// ║ matanza de AZTRA (están en el libro, p. 74, pero no se hace un juego con   ║
+// ║ muertos), y las actividades de respuesta abierta del cuaderno (los dos     ║
+// ║ dibujos, la opinión sobre Roldós y la investigación grupal).               ║
+// ╚════════════════════════════════════════════════════════════════════════════╝
+
+// ══════════════════════════════════════════════════════════════════
+// R1 · "El mapa andino" — PINTAR CON EL DEDO.
+// Se apoya el dedo en un país y se arrastra: todos los países por los que pasa quedan
+// pintados. Si se empieza sobre uno YA pintado, el mismo gesto borra. No hay botón
+// BORRAR: la corrección está dentro del propio gesto.
+//
+// ⚠ MAPA DE DATOS REALES, igual que el del Libro 6: Natural Earth
+// (ne_50m_admin_0_countries, dominio público), proyección equirectangular con paralelo
+// estándar 20° S —la que menos deforma el bloque andino— y Douglas-Peucker por país
+// (0,55 px en los seis que se juegan, 1,6 px en el resto, que solo son contexto).
+// Fuera del encuadre: Galápagos, Isla de Pascua y las islas sueltas del sur de Chile,
+// que estiraban el mapa sin aportar nada. NUNCA dibujar un mapa a ojo.
+const J7T4_MAPA_W = 269.7, J7T4_MAPA_H = 420;
+const J7T4_D = {
+  ven: "M123.6,24.0L124.6,25.8L119.5,30.2L120.0,32.2L121.7,32.6L121.6,33.5L117.0,35.4L117.1,38.4L115.6,40.1L119.8,44.8L120.0,46.5L117.9,48.7L116.3,48.8L114.7,50.3L108.0,51.9L107.1,54.5L104.3,52.4L100.4,52.5L99.4,51.2L95.9,50.3L99.2,54.6L100.2,61.3L104.0,61.8L104.0,63.0L100.4,64.8L99.3,67.3L94.5,69.6L91.5,72.5L91.0,70.7L87.2,72.1L83.8,69.2L81.9,62.0L79.5,59.5L78.1,59.5L81.3,55.6L79.3,52.9L78.1,48.9L78.3,44.2L80.4,40.1L80.3,38.6L78.1,37.9L69.0,38.9L65.0,33.8L61.4,33.0L54.1,33.3L51.4,30.3L51.9,25.6L50.3,23.5L49.5,20.5L48.0,19.6L46.2,20.0L48.3,16.3L50.1,9.9L52.7,7.6L54.4,4.7L58.1,3.5L54.4,5.3L56.5,11.0L53.5,16.2L55.9,20.7L58.5,20.2L59.6,16.8L57.1,11.7L57.2,9.1L65.2,5.6L66.8,5.9L66.8,4.7L64.6,5.0L64.1,3.4L65.7,1.6L67.9,5.9L72.5,6.2L75.0,7.9L76.5,12.0L87.5,11.1L89.8,13.4L94.0,14.6L99.4,12.2L102.1,11.9L98.8,11.1L112.8,10.4L109.9,11.6L106.8,11.7L108.1,13.2L107.8,14.7L108.9,13.8L110.2,16.4L111.6,15.2L113.6,17.3L113.4,16.2L114.5,15.7L119.1,19.0L116.5,23.7L114.3,23.7L116.1,24.8L119.0,23.7L123.6,24.0Z",
+  col: "M58.1,3.5L54.4,4.7L52.7,7.6L50.1,9.9L48.3,16.3L46.2,20.0L48.0,19.6L49.5,20.5L50.3,23.5L51.9,25.6L51.4,30.3L54.1,33.3L61.4,33.0L65.0,33.8L69.0,38.9L78.1,37.9L80.3,38.6L80.4,40.1L78.3,44.2L78.1,48.9L79.3,52.9L81.3,55.6L78.1,59.5L79.5,59.5L81.9,62.0L83.8,68.3L83.8,69.2L82.6,69.4L82.4,66.2L80.8,63.6L77.7,65.9L76.2,64.4L76.3,66.1L66.6,66.2L66.6,70.2L69.7,70.2L70.6,72.6L68.8,72.2L65.4,73.1L65.3,77.6L67.8,79.8L69.2,84.1L65.9,102.8L63.7,100.2L61.5,100.0L65.2,93.1L60.1,90.3L57.6,91.1L55.6,90.0L52.9,91.5L48.7,91.5L47.4,90.8L47.2,88.0L45.4,87.1L44.5,84.4L41.1,82.7L37.9,77.9L32.2,76.2L29.4,74.0L28.1,75.3L22.8,74.3L21.1,71.5L17.5,70.3L13.4,66.7L14.7,65.3L16.0,65.8L15.9,62.2L20.4,59.9L24.7,52.6L23.6,52.7L23.5,51.7L23.1,52.4L22.8,50.5L22.1,50.7L23.5,47.6L22.0,42.5L23.7,41.0L22.4,38.6L23.0,36.1L19.9,32.1L20.7,29.2L22.0,30.0L24.0,27.5L22.4,24.3L22.9,23.4L26.4,27.8L25.6,23.8L29.3,21.3L30.8,18.9L33.0,18.4L33.6,13.8L32.6,14.1L34.1,11.2L37.6,8.2L40.6,8.9L39.5,9.7L40.2,10.3L41.7,6.9L46.5,7.0L52.5,3.4L53.3,1.5L55.8,0.1L58.4,0.6L59.1,2.4L58.1,3.5Z",
+  ecu: "M35.1,77.4L33.1,77.5L35.2,80.3L35.3,82.6L34.4,82.4L33.4,86.2L27.0,92.5L20.1,95.1L18.4,98.1L17.3,97.7L15.4,104.8L13.4,107.4L11.6,107.1L9.8,104.2L6.9,103.2L5.0,104.0L5.7,102.7L4.9,101.4L6.7,100.6L5.9,97.6L8.0,96.2L9.3,92.6L8.7,89.5L8.2,92.4L7.6,92.5L7.7,91.2L6.1,93.4L2.3,90.7L3.3,88.6L2.5,83.4L4.5,81.9L5.1,80.3L6.1,80.5L5.0,79.0L7.5,75.7L7.5,71.6L14.1,69.3L14.4,67.7L18.3,70.7L21.1,71.5L22.8,74.3L28.1,75.3L29.4,74.0L35.1,77.4Z",
+  per: "M65.9,102.8L65.4,103.4L63.4,102.3L61.1,102.4L60.1,103.5L55.0,104.5L49.0,108.3L47.0,114.3L47.5,116.6L43.9,119.3L44.1,121.8L42.7,122.2L42.5,123.3L44.1,124.7L43.8,125.7L45.1,128.2L48.5,132.2L47.1,134.8L51.9,135.4L53.1,138.4L58.5,138.2L62.6,134.9L62.0,144.6L68.2,144.3L73.3,153.8L71.6,156.2L71.1,161.1L72.3,164.1L69.4,168.0L70.5,170.7L69.1,173.2L70.3,176.3L72.4,177.5L67.9,182.8L68.6,184.7L66.6,185.9L66.1,189.0L63.3,189.9L58.0,185.8L56.8,183.4L36.1,171.8L31.3,167.0L28.8,162.2L29.6,159.2L26.1,152.9L24.3,151.1L23.9,148.7L21.5,146.3L14.9,129.9L7.8,118.5L1.1,114.1L1.0,112.9L2.4,112.7L2.6,111.5L0.0,105.5L0.6,102.8L5.9,97.6L6.7,100.6L4.9,101.4L5.7,102.7L5.0,104.0L6.9,103.2L9.8,104.2L11.6,107.1L13.4,107.4L15.4,104.8L17.3,97.7L18.4,98.1L20.1,95.1L27.0,92.5L33.4,86.2L34.4,82.4L35.3,82.6L35.2,80.3L33.1,77.5L35.4,77.0L39.0,79.0L41.1,82.7L44.5,84.4L45.4,87.1L47.2,88.0L47.4,90.8L48.7,91.5L52.9,91.5L55.6,90.0L57.6,91.1L60.1,90.3L65.2,93.1L61.5,100.0L63.7,100.2L65.9,102.8Z",
+  bol: "M68.6,184.7L67.9,182.8L72.4,177.5L70.3,176.3L69.1,173.2L70.5,170.7L69.4,168.0L72.3,164.1L71.1,161.1L71.6,156.2L73.3,153.8L68.2,144.3L73.7,145.2L76.9,142.7L78.9,142.6L85.6,137.8L92.4,136.6L93.0,139.3L92.1,141.5L92.4,146.1L94.7,150.6L98.1,153.4L105.9,154.9L107.7,156.9L111.4,157.9L113.3,160.1L117.4,159.9L120.7,161.8L122.1,169.8L120.3,169.8L122.3,172.2L122.7,177.1L133.3,177.2L132.5,179.7L133.0,183.0L136.2,184.7L138.2,189.1L136.5,193.4L136.9,194.2L134.5,198.5L136.1,200.0L134.7,201.0L134.2,199.0L129.0,195.7L123.6,195.7L113.5,197.9L110.5,203.5L110.5,206.7L108.3,213.9L107.2,212.4L100.9,212.6L98.6,217.5L97.0,213.8L90.2,213.0L87.6,211.2L86.8,213.1L84.8,213.8L82.0,217.5L79.0,217.9L78.0,217.5L76.2,208.1L74.1,205.6L74.5,204.0L72.9,202.6L72.9,200.6L74.1,199.9L73.3,198.4L74.6,196.4L71.7,193.7L71.0,188.1L69.7,187.4L68.6,184.7Z",
+  chl: "M63.3,189.9L66.1,189.0L66.6,185.9L68.6,184.7L69.7,187.4L71.0,188.1L71.7,193.7L74.6,196.6L73.3,198.4L74.1,199.9L72.9,200.6L72.9,202.6L74.5,204.0L74.1,205.6L76.2,208.1L78.0,217.5L82.0,217.5L83.1,218.6L81.0,225.0L75.9,227.2L74.1,229.4L75.1,231.5L73.9,233.5L74.9,238.0L73.9,240.0L75.5,243.1L72.4,244.2L70.5,249.0L67.7,252.0L66.7,256.2L65.6,257.6L66.6,262.8L66.0,264.0L64.8,264.0L63.9,268.1L62.7,268.9L62.3,271.4L64.2,273.8L63.6,274.6L65.6,279.6L65.2,281.5L66.8,282.0L66.6,287.8L65.4,288.3L63.4,293.5L62.5,294.1L63.4,299.2L59.6,302.0L58.8,304.0L58.9,309.7L60.8,314.5L60.2,315.7L57.6,316.9L56.8,321.0L55.7,321.2L56.1,323.6L55.2,324.5L55.9,325.5L54.5,328.3L54.6,333.6L55.6,336.1L53.5,337.3L53.3,339.4L53.5,342.4L55.6,343.4L54.7,344.1L56.0,347.7L55.2,350.5L58.7,350.9L59.0,351.6L58.4,352.8L53.8,352.9L53.9,353.7L56.5,354.2L57.9,355.7L57.0,357.5L55.6,357.9L56.3,360.2L54.8,361.5L55.9,364.5L54.5,365.6L54.7,367.9L52.1,369.7L51.1,372.0L52.4,374.2L50.6,376.0L50.6,377.7L48.1,379.1L47.5,380.8L45.6,380.9L45.0,382.6L45.4,385.9L47.4,389.7L52.1,389.3L51.8,394.6L54.3,397.3L65.9,397.5L74.6,399.3L70.1,398.7L67.9,400.3L61.1,402.2L59.9,408.5L58.2,409.1L53.1,407.5L51.7,405.8L54.5,405.1L54.7,406.9L55.3,406.6L55.6,405.1L58.2,403.9L58.6,402.5L57.7,402.2L52.5,404.5L50.9,406.5L48.0,405.2L49.9,402.2L57.0,401.2L50.0,400.8L47.6,404.1L44.6,402.6L46.9,401.8L47.6,400.5L44.9,401.7L42.4,401.4L41.0,398.1L43.5,398.9L44.4,398.0L46.8,398.5L49.5,397.2L50.8,398.7L50.0,399.7L51.1,399.1L51.0,395.7L47.3,394.1L50.6,396.2L45.3,397.7L44.0,396.2L41.4,395.5L42.9,395.1L42.9,393.0L37.8,391.7L36.2,389.3L38.6,389.2L38.0,388.0L38.8,387.4L43.6,390.9L44.5,388.2L42.7,390.2L41.4,388.9L41.5,388.1L42.8,388.3L38.9,386.3L40.6,385.0L42.8,385.1L40.7,383.8L40.8,382.7L43.5,382.7L42.0,381.6L42.9,379.1L41.2,382.1L40.4,381.4L40.6,376.5L42.5,375.7L39.8,375.7L39.1,372.8L46.1,373.7L44.8,372.8L44.2,370.7L42.9,372.4L41.2,372.6L38.7,371.0L39.4,370.1L41.1,370.8L41.8,370.3L39.7,369.3L41.6,367.8L40.7,365.3L39.6,365.9L36.7,365.0L36.8,363.6L33.6,364.8L34.2,366.2L32.6,364.8L37.2,361.5L36.3,359.7L41.6,359.0L41.8,357.4L42.8,356.8L43.5,357.1L42.4,360.8L40.3,361.8L42.7,361.4L43.2,359.5L44.1,359.3L44.2,360.9L42.8,363.8L43.4,364.0L44.9,359.8L43.9,358.6L44.1,357.3L46.8,356.4L48.7,357.1L45.7,355.8L46.0,354.9L50.2,351.8L50.3,350.8L46.8,349.2L48.3,345.9L47.9,344.0L49.7,342.2L49.2,339.9L50.5,338.9L49.6,337.4L50.5,337.0L51.7,338.2L51.2,335.7L49.3,335.2L52.3,332.7L51.0,333.9L48.6,332.8L46.9,334.4L44.1,334.2L44.7,333.2L43.4,332.4L42.6,329.5L44.4,323.2L45.9,322.2L47.0,318.7L45.3,314.3L45.6,311.4L44.5,309.3L44.5,307.1L44.8,306.1L47.1,306.0L47.6,303.0L50.7,297.3L50.5,296.2L52.8,293.2L54.1,287.5L56.1,284.3L55.6,280.9L57.3,278.2L55.8,265.6L56.0,263.8L57.6,262.6L58.1,259.6L56.9,255.1L58.8,251.8L62.0,239.1L61.6,235.8L63.1,232.5L62.4,228.7L63.4,222.1L62.3,220.2L63.8,217.7L65.2,209.3L64.8,198.3L63.3,189.9ZM73.7,401.5L73.5,415.1L68.7,415.1L67.3,414.2L62.8,414.8L54.7,413.5L55.3,412.5L61.1,411.8L61.7,412.8L63.9,413.1L60.7,410.5L60.7,409.1L62.6,407.5L63.5,409.7L62.1,409.9L62.6,410.7L64.7,412.2L67.2,411.7L70.0,413.3L71.3,412.3L65.8,410.5L64.8,409.1L65.2,408.1L69.4,406.2L63.8,406.0L63.1,404.2L65.0,403.3L63.5,402.1L66.1,402.5L69.1,400.5L70.5,401.6L73.7,401.5ZM43.8,344.1L40.3,343.4L42.3,334.5L45.3,335.2L45.9,337.0L45.6,338.7L43.8,339.4L45.8,341.6L44.0,342.9L43.8,344.1ZM39.8,379.9L39.1,385.2L38.1,385.2L37.4,383.5L38.3,381.6L37.0,382.3L36.3,384.2L33.5,383.9L35.0,382.0L34.0,381.2L36.2,380.6L35.5,379.9L37.0,378.7L37.3,377.3L39.4,377.5L39.8,379.9ZM67.4,415.5L74.7,415.7L75.0,416.2L73.8,416.9L75.7,417.6L77.0,420.0L72.3,418.8L72.1,417.5L70.4,417.0L69.4,417.8L70.5,418.9L69.1,418.7L65.8,416.9L66.4,415.3L67.4,415.5Z",
+  bra: "M83.8,69.2L92.0,72.4L103.8,63.4L100.2,61.3L95.9,50.3L107.1,54.5L108.0,51.9L117.9,48.7L119.9,44.5L123.7,45.3L122.8,48.7L126.3,52.4L123.7,60.1L125.6,65.9L130.3,69.3L140.4,64.3L147.1,65.2L147.1,61.2L164.5,63.2L173.2,50.1L177.5,63.5L181.9,66.5L182.2,69.5L174.2,77.2L170.2,85.1L166.2,86.3L170.4,86.5L176.5,82.5L179.3,89.1L185.6,87.4L183.8,93.1L191.2,85.8L192.6,81.3L197.5,80.7L212.7,87.5L212.0,90.7L214.2,91.3L212.2,96.5L215.1,91.9L215.3,94.0L220.0,91.4L231.0,94.7L239.8,94.4L256.0,107.0L265.4,108.3L267.2,111.0L268.8,128.6L249.8,155.9L246.3,155.6L244.5,185.9L233.8,212.4L227.8,218.3L221.3,216.9L212.7,218.9L192.1,233.5L189.0,233.2L190.9,234.6L188.6,253.0L169.8,274.8L178.3,264.5L174.1,262.0L174.2,266.4L162.1,284.9L161.2,281.3L163.5,278.6L159.8,274.5L149.2,267.0L146.8,268.4L142.0,262.4L137.5,262.9L148.5,250.7L159.4,244.0L160.4,238.5L158.4,234.5L154.9,234.5L157.1,225.0L150.3,224.5L148.0,214.6L135.4,212.7L134.5,198.5L138.2,189.1L133.0,183.0L133.3,177.2L122.7,177.1L120.7,161.8L94.7,150.6L92.4,136.6L85.6,137.8L73.7,145.2L62.0,144.6L62.6,134.9L58.5,138.2L53.1,138.4L51.9,135.4L47.1,134.8L48.5,132.2L42.5,123.3L47.5,116.6L49.0,108.3L61.1,102.4L65.9,103.2L69.2,84.1L65.4,73.1L70.6,72.6L66.6,70.2L66.6,66.2L77.7,65.9L80.8,63.6L83.8,69.2ZM183.8,78.1L191.0,78.5L188.4,85.3L178.7,87.7L177.9,78.4L183.8,78.1Z",
+  arg: "M137.5,262.9L132.2,288.3L140.1,294.8L138.9,298.2L142.7,301.2L142.7,304.7L134.2,313.8L117.2,317.2L110.1,316.1L111.8,319.6L109.8,329.0L102.7,330.6L94.3,328.4L94.8,336.4L98.1,338.5L101.7,336.5L102.7,340.1L94.9,339.9L98.6,341.8L93.2,345.5L91.0,354.3L83.4,355.9L79.6,360.8L84.4,366.7L89.8,367.6L87.6,371.7L90.0,372.4L80.4,378.7L77.8,385.0L71.6,385.2L74.9,386.1L69.4,391.5L71.2,394.7L68.8,394.9L75.0,399.4L54.3,397.3L51.8,394.6L52.1,389.3L47.4,389.7L45.0,382.6L50.6,377.7L55.9,364.5L55.6,357.9L57.9,355.7L53.8,352.9L59.0,351.6L55.2,350.5L55.6,343.4L53.3,341.9L55.6,336.1L54.5,327.7L57.6,316.9L60.7,314.8L58.8,304.0L63.4,299.2L62.5,294.1L66.6,287.8L62.5,269.9L66.6,262.8L67.7,252.0L75.5,243.1L74.4,228.6L81.0,225.0L82.0,217.5L87.6,211.2L97.0,213.8L98.6,217.5L100.9,212.6L107.2,212.4L117.7,223.2L137.3,232.9L131.8,245.2L148.5,245.8L153.7,241.1L154.9,234.5L158.4,234.5L159.4,244.0L148.5,250.7L137.5,262.9ZM73.5,415.1L73.7,401.5L75.9,404.2L74.5,405.3L81.4,410.1L93.7,414.0L85.9,416.2L73.5,415.1Z",
+  pry: "M134.4,201.1L135.5,213.1L147.7,214.3L150.3,224.5L157.1,225.0L154.1,240.4L148.5,245.8L131.8,245.2L137.3,232.9L117.7,223.2L108.3,213.9L113.5,197.9L129.0,195.7L134.4,201.1Z",
+  ury: "M162.1,284.9L153.2,292.2L136.0,289.2L132.7,284.7L137.3,263.2L142.0,262.4L146.8,268.4L149.2,267.0L159.8,274.5L163.5,278.6L161.2,281.3L162.1,284.9Z",
+  guy: "M119.4,44.6L115.6,40.1L117.0,35.4L121.6,33.5L119.5,30.2L124.6,25.8L123.6,24.0L128.3,26.9L132.5,31.5L131.4,37.3L133.5,34.3L140.0,39.1L139.9,44.7L136.0,46.6L135.0,51.4L144.1,64.7L128.1,68.2L123.7,60.1L125.4,49.7L122.8,48.7L122.9,44.4L119.4,44.6Z",
+  sur: "M157.6,43.6L155.9,49.0L158.5,54.6L156.1,61.5L147.1,61.2L147.1,65.2L142.8,64.1L135.1,52.0L136.0,46.6L139.3,45.6L141.2,39.7L156.4,40.2L157.6,43.6Z",
+};
+const J7T4_C = {
+  ven: [87.8, 32.8], col: [47.9, 52.6], ecu: [17.1, 85.6], per: [40.3, 133.2],
+  bol: [96.5, 179.8], chl: [58.1, 297.2], bra: [163.6, 143.6], arg: [93.8, 293.7],
+};
+// Los seis que se pueden pintar son los que el libro nombra (p. 75). El resto del
+// continente se dibuja apagado, solo para que el niño sepa dónde está parado.
+const J7T4_JUEGAN = ["ven", "col", "ecu", "per", "bol", "chl"];
+const J7T4_NOMBRE = {
+  ven: "Venezuela", col: "Colombia", ecu: "Ecuador", per: "Perú", bol: "Bolivia",
+  chl: "Chile", bra: "Brasil", arg: "Argentina",
+};
+// Ecuador y Chile son angostos: su rótulo no cabe encima y va al lado, con una guía.
+// (El SVG tiene overflow visible y al carril le sobran ~100 px por lado.)
+const J7T4_ROTULO = { ecu: [-30, 88], chl: [14, 302] };
+
+// Los tres ejercicios salen de la página 75 del libro, literal:
+// «En 1969 se creó el Pacto Andino [...] formado por Colombia, Ecuador, Perú, Bolivia
+// y Chile. Con el paso del tiempo, Venezuela pasó a formar parte de esta organización
+// y Chile se separó de ella. [...] En la actualidad, el Pacto Andino es la Comunidad
+// Andina de Naciones, conformada por Bolivia, Colombia, Ecuador y Perú.»
+const J7T4_EJ = [
+  {
+    id: "1969",
+    pide: "Pinta los cinco países que formaron el Pacto Andino en 1969",
+    ok: ["col", "ecu", "per", "bol", "chl"],
+    dice: "En 1969 el Pacto Andino lo formaron Colombia, Ecuador, Perú, Bolivia y Chile.",
+  },
+  {
+    id: "cambio",
+    pide: "Un país entró después al Pacto Andino y otro se separó. Pinta esos dos",
+    ok: ["ven", "chl"],
+    dice: "Venezuela entró al Pacto Andino y Chile se separó de él.",
+  },
+  {
+    id: "hoy",
+    pide: "Pinta los cuatro países que hoy forman la Comunidad Andina",
+    ok: ["bol", "col", "ecu", "per"],
+    dice: "Hoy la Comunidad Andina de Naciones la forman Bolivia, Colombia, Ecuador y Perú.",
+  },
+];
+
+function L7T4R1Mapa({ onSolve, verifyRef, listo }) {
+  // Un ejercicio por partida. ⚠ Cap 1 sobre un banco de 3: deja DOS libres, así que no
+  // se repite el de la recarga anterior pero tampoco es un carrusel predecible. Cap 2
+  // (banco-1) dejaría uno solo libre y saldrían siempre en el mismo orden.
+  const [ej] = useStateG(() => {
+    const i = j12PickIdx(J7T4_EJ, 1, "edinun_j12_l7t4_r1_v1");
+    j12Commit("edinun_j12_l7t4_r1_v1", i, 1);
+    return J7T4_EJ[i[0]];
+  });
+  const [pintados, setPintados] = useStateG([]);
+  const [verified, setVerified] = useStateG(false);
+  const [trazo, setTrazo] = useStateG([]);     // la estela del dedo, solo mientras pinta
+  const modo = useRefG(null);                  // "pintar" | "borrar" durante el gesto
+  const caja = useRefG(null);
+
+  // ¡VERIFICAR! espera a que haya algo pintado: si no, no hay respuesta que mirar.
+  useEffectG(() => {
+    if (!listo) return undefined;
+    listo(pintados.length === 0 ? "Pinta al menos un país" : null);
+    return undefined;
+  }, [pintados.length]);
+
+  function aplicar(id) {
+    if (!id || J7T4_JUEGAN.indexOf(id) === -1) return;
+    setPintados((p) => {
+      const hay = p.indexOf(id) !== -1;
+      if (modo.current === "pintar") return hay ? p : p.concat([id]);
+      return hay ? p.filter((x) => x !== id) : p;
+    });
+  }
+  function paisEn(e) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && el.getAttribute ? el.getAttribute("data-pais") : null;
+  }
+  function punta(e) {
+    const r = caja.current ? caja.current.getBoundingClientRect() : null;
+    if (!r) return null;
+    return [((e.clientX - r.left) / r.width) * J7T4_MAPA_W, ((e.clientY - r.top) / r.height) * J7T4_MAPA_H];
+  }
+  function onDown(id, e) {
+    if (verified) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    modo.current = pintados.indexOf(id) === -1 ? "pintar" : "borrar";
+    aplicar(id);
+    const p = punta(e);
+    setTrazo(p ? [p] : []);
+  }
+  function onMove(e) {
+    if (verified || !modo.current) return;
+    aplicar(paisEn(e));
+    const p = punta(e);
+    if (p) setTrazo((t) => t.concat([p]).slice(-16));
+  }
+  function onUp() {
+    modo.current = null;
+    setTrazo([]);
+  }
+
+  function verificar() {
+    if (verified || !pintados.length) return;
+    setVerified(true);
+    const bien = pintados.filter((id) => ej.ok.indexOf(id) !== -1).length;
+    const demas = pintados.length - bien;
+    const exacto = bien === ej.ok.length && demas === 0;
+    // ⚠ La ronda vale 4 ⭐ SIEMPRE, aunque un ejercicio pida cinco países y otro dos: si
+    // no, el máximo del tema cambiaría de partida en partida. Lo pintado de más resta,
+    // porque pintar el continente entero no puede valer lo mismo que acertar.
+    const neto = Math.max(0, bien - demas);
+    const gan = Math.max(0, Math.round((4 * neto) / ej.ok.length));
+    const nom = (ids) => ids.map((id) => J7T4_NOMBRE[id]).join(", ");
+    onSolve(exacto, {
+      emoji: "🗺️", a: ej.pide,
+      userAnswer: pintados.length ? nom(pintados) : "no pintó ninguno",
+      correctAnswer: nom(ej.ok),
+    }, gan);
+  }
+  verifyRef.current = verificar;
+
+  // El mapa ocupa todo el alto que queda bajo la banda del enunciado.
+  const ALTO = 392, ESC = ALTO / J7T4_MAPA_H;
+  const MW = J7T4_MAPA_W * ESC;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%", width: "100%", paddingTop: 18 }}>
+      {/* ENUNCIADO (el QUÉ) y, al verificar, lo que dice el libro. En el mismo sitio, con
+          alto reservado: así no salta nada al pulsar ¡VERIFICAR! */}
+      <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: `2.5px solid ${verified ? "#f2c260" : "#4fd8ff"}`, background: "rgba(0,0,0,0.45)", padding: "6px 12px", flexShrink: 0, minHeight: 52, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        {!verified ? (<>
+          <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>EL PACTO ANDINO<J12Puntos total={ej.ok.length} hechos={Math.min(pintados.length, ej.ok.length)} /></span>
+          <span data-qa="pedido" data-ok={ej.ok.join(" ")} style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>{ej.pide}</span>
+        </>) : (
+          <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12.5, lineHeight: 1.25, color: "#fce9a8", textAlign: "center" }}>{ej.dice}</span>
+        )}
+      </div>
+
+      <div ref={caja} style={{ position: "relative", marginTop: 8, width: MW, height: ALTO, flexShrink: 0, touchAction: "none" }}
+        onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <svg width={MW} height={ALTO} viewBox={`0 0 ${J7T4_MAPA_W} ${J7T4_MAPA_H}`} style={{ overflow: "visible", display: "block" }}>
+          {/* El resto del continente: se ve, sitúa, y no se puede tocar. */}
+          {["bra", "arg", "pry", "ury", "guy", "sur"].map((id) => (
+            <path key={id} d={J7T4_D[id]} fill="rgba(255,253,246,0.055)" stroke="rgba(255,253,246,0.2)" strokeWidth="1" strokeLinejoin="round" style={{ pointerEvents: "none" }} />
+          ))}
+          {["bra", "arg"].map((id) => (
+            <text key={"t" + id} x={J7T4_C[id][0]} y={J7T4_C[id][1]} textAnchor="middle" fontFamily="var(--ed-font-ui)" fontWeight="700" fontSize="9" fill="rgba(255,255,255,0.3)" style={{ pointerEvents: "none" }}>{J7T4_NOMBRE[id]}</text>
+          ))}
+
+          {/* ⚠ Zona de agarre ancha para los dos países angostos. Ver nota arriba. */}
+          {["chl", "ecu"].map((id) => (
+            <path key={"g" + id} data-pais={id} d={J7T4_D[id]} fill="none" stroke="transparent" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round"
+              onPointerDown={(e) => onDown(id, e)} style={{ cursor: verified ? "default" : "pointer" }} />
+          ))}
+
+          {/* Los seis que se pintan */}
+          {J7T4_JUEGAN.map((id) => {
+            const pin = pintados.indexOf(id) !== -1;
+            const debia = ej.ok.indexOf(id) !== -1;
+            let fill = "rgba(255,253,246,0.12)", stroke = "rgba(242,194,96,0.8)", sw = 1.4;
+            if (verified) {
+              if (pin && debia) { fill = "rgba(46,204,143,0.78)"; stroke = "#8cf0c0"; sw = 2; }
+              else if (pin && !debia) { fill = "rgba(231,76,60,0.85)"; stroke = "#ffc9c9"; sw = 2; }
+              else if (!pin && debia) { fill = "rgba(242,194,96,0.3)"; stroke = "#ffd980"; sw = 2.6; }
+            } else if (pin) { fill = "rgba(79,216,255,0.62)"; stroke = "#bdefff"; sw = 2; }
+            return (
+              <path key={id} data-pais={id} d={J7T4_D[id]} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round"
+                strokeDasharray={verified && !pin && debia ? "5 4" : undefined}
+                onPointerDown={(e) => onDown(id, e)}
+                style={{ cursor: verified ? "default" : "pointer", transition: "fill 140ms ease" }} />
+            );
+          })}
+
+          {/* La estela del dedo: solo mientras se pinta, para que el gesto se vea. */}
+          {trazo.length > 1 && (
+            <polyline points={trazo.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}
+              fill="none" stroke={modo.current === "borrar" ? "rgba(255,255,255,0.5)" : "rgba(79,216,255,0.55)"}
+              strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: "none" }} />
+          )}
+
+          {/* Rótulos de los seis, encima de todo */}
+          {J7T4_JUEGAN.map((id) => {
+            const r = J7T4_ROTULO[id], c = J7T4_C[id];
+            const x = r ? r[0] : c[0], y = r ? r[1] : c[1];
+            const pin = pintados.indexOf(id) !== -1;
+            const col = verified ? (pin && ej.ok.indexOf(id) !== -1 ? "#d6ffe9" : (pin ? "#ffd6d6" : "#fce9a8")) : (pin ? "#fff" : "rgba(255,255,255,0.82)");
+            return (
+              <g key={"n" + id} style={{ pointerEvents: "none" }}>
+                {r && <line x1={x + 4} y1={y - 3} x2={c[0]} y2={c[1]} stroke="rgba(255,255,255,0.4)" strokeWidth="1" />}
+                <text x={x} y={y} textAnchor={r ? "end" : "middle"} fontFamily="var(--ed-font-display)" fontWeight="800" fontSize="11" fill={col} stroke="rgba(0,0,0,0.7)" strokeWidth="2.6" paintOrder="stroke">{J7T4_NOMBRE[id]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+
+function J7T4Fig({ src, emoji, w, h, radius }) {
+  const [mal, setMal] = useStateG(false);
+  if (mal) return <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", fontSize: Math.round(w * 0.74), lineHeight: 1 }}>{emoji}</div>;
+  return <img src={src} alt="" onError={() => setMal(true)} style={{ width: w, height: h, objectFit: "cover", display: "block", borderRadius: radius || 6 }} />;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// R2 · "El oleoducto" — GIRAR.
+// Una rejilla de tramos de tubo torcidos. Se toca un tramo y gira un cuarto de vuelta.
+// Cuando el camino queda completo desde el POZO del Oriente hasta la REFINERÍA de
+// Esmeraldas, el petróleo corre y se encienden las obras que se hicieron con esa plata
+// (libro p. 73: carretera Quito-Tulcán, refinería de Esmeraldas, repoblación forestal y
+// ganadera, Complejo Hidroeléctrico Paute y la Flota Petrolera Ecuatoriana, FLOPEC).
+//
+// ⚠ NO hace falta FIFO anti-repetición: el camino se sortea entero en cada partida con
+// un recorrido aleatorio por la rejilla, así que no hay banco del que repetir. Lo que se
+// comprueba en `variedad-l7t4.js` es que dos partidas seguidas no den la misma rejilla.
+const J7T4_FILAS = 4, J7T4_COLS = 5, J7T4_LADO = 70;
+// Direcciones: 0 = norte, 1 = este, 2 = sur, 3 = oeste.
+const J7T4_DD = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+// Bocas abiertas de cada tipo de tramo, sin girar. Al girar se suma la rotación.
+const J7T4_BOCAS = { recta: [0, 2], codo: [0, 1] };
+const J7T4_OBRAS = [
+  { id: "carretera", n: "Carretera\nQuito-Tulcán", e: "🛣️" },
+  { id: "refineria", n: "Refinería de\nEsmeraldas", e: "🏭" },
+  { id: "bosque", n: "Repoblación\nforestal", e: "🌲" },
+  { id: "paute", n: "Hidroeléctrica\nPaute", e: "⚡" },
+  { id: "flopec", n: "Flota Petrolera\n(FLOPEC)", e: "🚢" },
+];
+
+function j7t4Bocas(t) {
+  return J7T4_BOCAS[t.tipo].map((b) => (b + t.rot) % 4);
+}
+// Sortea un camino simple desde la celda del pozo hasta la de la refinería y deduce qué
+// tramo va en cada casilla. Lo que no está en el camino se rellena al azar: también es
+// tubo de verdad, así que se puede usar si el niño encuentra otra ruta.
+function j7t4Rejilla() {
+  const F = J7T4_FILAS, C = J7T4_COLS;
+  const ini = [F - 1, C - 1], fin = [0, 0];
+  let camino = null;
+  const visto = {};
+  (function anda(r, c, ruta) {
+    if (camino) return;
+    if (r === fin[0] && c === fin[1]) { camino = ruta.slice(); return; }
+    visto[r + "," + c] = true;
+    for (const d of j12Shuffle([0, 1, 2, 3])) {
+      const nr = r + J7T4_DD[d][0], nc = c + J7T4_DD[d][1];
+      if (nr < 0 || nr >= F || nc < 0 || nc >= C || visto[nr + "," + nc]) continue;
+      anda(nr, nc, ruta.concat([[nr, nc]]));
+      if (camino) return;
+    }
+    delete visto[r + "," + c];
+  })(ini[0], ini[1], [ini]);
+
+  const celdas = [];
+  for (let r = 0; r < F; r++) for (let c = 0; c < C; c++) celdas.push({ r: r, c: c, tipo: null, rot: 0, sol: 0 });
+  const en = (r, c) => celdas[r * C + c];
+  const dirEntre = (a, b) => J7T4_DD.findIndex((d) => a[0] + d[0] === b[0] && a[1] + d[1] === b[1]);
+
+  for (let i = 0; i < camino.length; i++) {
+    const cel = en(camino[i][0], camino[i][1]);
+    // La primera recibe el petróleo por el sur (viene del pozo) y la última lo entrega
+    // por el norte (sale a la refinería).
+    const dA = i === 0 ? 2 : dirEntre(camino[i], camino[i - 1]);
+    const dB = i === camino.length - 1 ? 0 : dirEntre(camino[i], camino[i + 1]);
+    const dif = (dB - dA + 4) % 4;
+    if (dif === 2) { cel.tipo = "recta"; cel.sol = dA % 2 === 0 ? 0 : 1; }
+    else { const base = dif === 1 ? dA : dB; cel.tipo = "codo"; cel.sol = base; }
+    cel.enRuta = true;
+  }
+  for (const cel of celdas) {
+    if (!cel.tipo) { cel.tipo = Math.random() < 0.5 ? "recta" : "codo"; cel.sol = Math.floor(Math.random() * 4); }
+    // ⚠ Arranca SIEMPRE torcido: si una casilla del camino naciera ya resuelta, parte del
+    // trabajo vendría hecho y la rejilla se vería medio armada.
+    const giro = 1 + Math.floor(Math.random() * 3);
+    cel.rot = (cel.sol + giro) % 4;
+  }
+  return { celdas: celdas, largo: camino.length };
+}
+// Por dónde ha llegado el petróleo: se entra por el sur de la casilla del pozo y se sigue
+// mientras dos bocas se miren de frente.
+function j7t4Fluye(celdas) {
+  const C = J7T4_COLS, F = J7T4_FILAS;
+  const en = (r, c) => celdas[r * C + c];
+  const ini = en(F - 1, C - 1);
+  if (j7t4Bocas(ini).indexOf(2) === -1) return { mojadas: {}, llega: false };
+  const mojadas = {}; const pila = [ini];
+  mojadas[ini.r + "," + ini.c] = true;
+  while (pila.length) {
+    const cel = pila.pop();
+    for (const d of j7t4Bocas(cel)) {
+      const nr = cel.r + J7T4_DD[d][0], nc = cel.c + J7T4_DD[d][1];
+      if (nr < 0 || nr >= F || nc < 0 || nc >= C) continue;
+      const otra = en(nr, nc);
+      if (j7t4Bocas(otra).indexOf((d + 2) % 4) === -1) continue;
+      if (mojadas[nr + "," + nc]) continue;
+      mojadas[nr + "," + nc] = true; pila.push(otra);
+    }
+  }
+  const salida = en(0, 0);
+  const llega = !!mojadas["0,0"] && j7t4Bocas(salida).indexOf(0) !== -1;
+  return { mojadas: mojadas, llega: llega };
+}
+
+function J7T4Tubo({ tipo, rot, mojado }) {
+  const L = J7T4_LADO, M = L / 2;
+  const col = mojado ? "#1a1a1a" : "rgba(255,253,246,0.3)";
+  const borde = mojado ? "#f2c260" : "rgba(255,253,246,0.45)";
+  return (
+    <svg width={L} height={L} viewBox={`0 0 ${L} ${L}`} style={{ display: "block", transform: `rotate(${rot * 90}deg)`, transition: "transform 180ms ease" }}>
+      <g fill="none" strokeLinecap="round" strokeWidth="19" stroke={borde}>
+        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},${L + 2} L${M},${M} L${L + 2},${M}`} />}
+      </g>
+      <g fill="none" strokeLinecap="round" strokeWidth="11" stroke={col}>
+        {tipo === "recta" ? <path d={`M${M},-2 L${M},${L + 2}`} /> : <path d={`M${M},${L + 2} L${M},${M} L${L + 2},${M}`} />}
+      </g>
+    </svg>
+  );
+}
+
+function L7T4R2Oleoducto({ onSolve, verifyRef, listo }) {
+  const [b] = useStateG(() => j7t4Rejilla());
+  const [celdas, setCeldas] = useStateG(() => b.celdas.map((c) => Object.assign({}, c)));
+  const [verified, setVerified] = useStateG(false);
+  const [giros, setGiros] = useStateG(0);
+  const flujo = j7t4Fluye(celdas);
+
+  // ⚠ ¡VERIFICAR! espera a que el niño haya girado algo: con la rejilla intacta no hay
+  // respuesta que mirar, igual que en el mapa de la R1.
+  useEffectG(() => {
+    if (!listo) return undefined;
+    listo(giros === 0 ? "Gira algún tubo" : null);
+    return undefined;
+  }, [giros]);
+
+  function girar(i) {
+    if (verified) return;
+    setGiros((g) => g + 1);
+    setCeldas((cs) => cs.map((c, k) => (k === i ? Object.assign({}, c, { rot: (c.rot + 1) % 4, vuelta: (c.vuelta || 0) + 1 }) : c)));
+  }
+
+  function verificar() {
+    if (verified || giros === 0) return;
+    setVerified(true);
+    const f = j7t4Fluye(celdas);
+    const mojadas = Object.keys(f.mojadas).length;
+    // ⭐ Los 4 solo se ganan LLEGANDO. Si el petróleo se quedó a medio camino, cuenta
+    // hasta dónde llegó sobre el largo del camino sorteado: avanzar también vale algo.
+    const gan = f.llega ? 4 : Math.min(3, Math.floor((3 * mojadas) / b.largo));
+    onSolve(f.llega, {
+      emoji: "🛢️", a: "El petróleo del Oriente hasta la refinería de Esmeraldas",
+      userAnswer: f.llega ? "el petróleo llegó a la refinería" : `el petróleo se quedó a medio camino (${mojadas} tramos)`,
+      correctAnswer: "un camino de tubos seguido desde el pozo hasta la refinería",
+    }, gan);
+  }
+  verifyRef.current = verificar;
+
+  const GW = J7T4_COLS * J7T4_LADO, GH = J7T4_FILAS * J7T4_LADO;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%", width: "100%", paddingTop: 16 }}>
+      <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: `2.5px solid ${flujo.llega ? "#f2c260" : "#4fd8ff"}`, background: "rgba(0,0,0,0.45)", padding: "6px 12px", flexShrink: 0, minHeight: 48, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>EL PETRÓLEO, DESDE 1972</span>
+        <span data-qa="pedido" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>
+          {flujo.llega ? "¡El petróleo llegó a la refinería!" : "Gira los tubos y lleva el petróleo del pozo a la refinería"}
+        </span>
+      </div>
+
+      <div style={{ position: "relative", marginTop: 10, width: GW, height: GH, flexShrink: 0 }}>
+        {/* La refinería y el pozo, en las esquinas por donde entra y sale el petróleo. */}
+        <div style={{ position: "absolute", left: -2, top: -14, display: "flex", alignItems: "center", gap: 4, zIndex: 3, pointerEvents: "none" }}>
+          <J7T4Fig src="assets/j7t4-refineria.jpg" emoji="🏭" w={26} h={26} />
+          <span className="ed-label" style={{ fontSize: 8, color: flujo.llega ? "#8cf0c0" : "#fce9a8" }}>REFINERÍA</span>
+        </div>
+        <div style={{ position: "absolute", right: -2, bottom: -14, display: "flex", alignItems: "center", gap: 4, zIndex: 3, pointerEvents: "none" }}>
+          <span className="ed-label" style={{ fontSize: 8, color: "#fce9a8" }}>POZO</span>
+          <J7T4Fig src="assets/j7t4-pozo.jpg" emoji="🛢️" w={26} h={26} />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${J7T4_COLS}, ${J7T4_LADO}px)`, borderRadius: 10, overflow: "hidden", border: "2px solid rgba(242,194,96,0.45)", background: "rgba(0,0,0,0.3)" }}>
+          {celdas.map((c, i) => {
+            const mojado = !!flujo.mojadas[c.r + "," + c.c];
+            return (
+              <div key={i} data-qa="tubo" data-rot={c.rot} data-sol={c.sol} data-tipo={c.tipo} onClick={() => girar(i)}
+                style={{ width: J7T4_LADO, height: J7T4_LADO, boxSizing: "border-box", borderRight: c.c < J7T4_COLS - 1 ? "1px solid rgba(255,255,255,0.08)" : "none", borderBottom: c.r < J7T4_FILAS - 1 ? "1px solid rgba(255,255,255,0.08)" : "none", background: mojado ? "rgba(242,194,96,0.16)" : "transparent", cursor: verified ? "default" : "pointer", transition: "background 180ms ease" }}>
+                <J7T4Tubo tipo={c.tipo} rot={c.rot} mojado={mojado} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Lo que se hizo con esa plata. Apagado mientras el petróleo no llega: es el premio
+          de la ronda, y de paso dice para qué sirvió el oleoducto. */}
+      <div style={{ marginTop: 12, width: 462, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
+        <span className="ed-label" style={{ fontSize: 8, color: flujo.llega ? "#8cf0c0" : "rgba(255,255,255,0.45)" }}>LO QUE SE HIZO CON ESA PLATA</span>
+        <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+          {J7T4_OBRAS.map((o, i) => (
+            <div key={o.id} style={{ width: 88, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, opacity: flujo.llega ? 1 : 0.32, filter: flujo.llega ? "none" : "grayscale(1)", transition: "opacity 320ms ease " + i * 90 + "ms, filter 320ms ease " + i * 90 + "ms" }}>
+              <J7T4Fig src={"assets/j7t4-" + o.id + ".jpg"} emoji={o.e} w={40} h={40} />
+              <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 8.5, lineHeight: 1.15, color: "#fce9a8", textAlign: "center", whiteSpace: "pre-line" }}>{o.n}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// R3 · "El dominó de la crisis" — ENCAJAR PIEZAS.
+// Una cadena que empieza con una ficha ya puesta. Se arrastra una ficha de la bandeja al
+// hueco y ENCAJA con un clic (viaja hasta su sitio con element.animate, nunca salta).
+// Lo que se piensa es QUÉ TRAJO QUÉ: la cadena es causa → consecuencia, no una lista
+// ordenada por fechas.
+//
+// ⚠ Ninguna ficha se juzga al colocarla: todo se puede sacar y cambiar, y el veredicto
+// llega entero con ¡VERIFICAR! (regla "sin juicio antes de verificar").
+const J7T4_CADENAS = [
+  {
+    id: "roldos",
+    rotulo: "LA MUERTE DE ROLDÓS",
+    cabeza: "En 1981 Jaime Roldós muere en un accidente de avión",
+    pasos: [
+      "Toma el poder el vicepresidente, Osvaldo Hurtado",
+      "Hurtado sucretiza: el Estado carga con la deuda de los bancos y las industrias",
+      "La deuda externa del país crece todavía más",
+    ],
+  },
+  {
+    id: "petroleo",
+    rotulo: "LA PLATA DEL PETRÓLEO",
+    cabeza: "En 1973 el Ecuador entra en la OPEP y exporta petróleo",
+    pasos: [
+      "El Estado tiene mucho dinero y construye carreteras, refinería y Paute",
+      "Los organismos de crédito le prestan más, porque ahora puede pagar",
+      "Cuando el petróleo baja de precio, esa deuda se vuelve una carga",
+    ],
+  },
+  {
+    id: "ochenta",
+    rotulo: "LAS DÉCADAS PERDIDAS",
+    cabeza: "En 1982 baja el precio del petróleo en todo el mundo",
+    pasos: [
+      "El país recibe menos dinero por lo que exporta",
+      "Baja la inversión social y suben el desempleo y los precios",
+      "En 1983 la economía cae un 1,4 % y la pobreza aumenta",
+    ],
+  },
+];
+
+function L7T4R3Domino({ onSolve, verifyRef, listo }) {
+  // Una cadena por partida. Cap 1 sobre un banco de 3: nunca repite la anterior y no es
+  // un carrusel. Mismo criterio que la R1.
+  const [b] = useStateG(() => {
+    const i = j12PickIdx(J7T4_CADENAS, 1, "edinun_j12_l7t4_r3_v1");
+    j12Commit("edinun_j12_l7t4_r3_v1", i, 1);
+    const cad = J7T4_CADENAS[i[0]];
+    // Dos señuelos: pasos de las OTRAS cadenas del tema, nunca inventados. Así no se
+    // acierta por descarte —todos suenan a este tema— pero ninguno encaja en esta cadena.
+    const otras = J7T4_CADENAS.filter((c) => c.id !== cad.id).map((c) => c.pasos[Math.floor(Math.random() * c.pasos.length)]);
+    const piezas = cad.pasos.map((t, k) => ({ id: "p" + k, t: t, sitio: k }))
+      .concat(otras.map((t, k) => ({ id: "x" + k, t: t, sitio: -1 })));
+    return { cad: cad, piezas: j12Shuffle(piezas) };
+  });
+  const cad = b.cad;
+  const [puestas, setPuestas] = useStateG([null, null, null]);   // id de la pieza en cada hueco
+  const [verified, setVerified] = useStateG(false);
+  const [arr, setArr] = useStateG(null);     // { id, dx, dy } mientras se arrastra
+  const huecosRef = useRefG([]);
+  const vuelo = useRefG(null);
+  const di = useRefG(null);
+  const movido = useRefG(false);
+
+  const enBandeja = b.piezas.filter((p) => puestas.indexOf(p.id) === -1);
+  const faltan = puestas.filter((x) => x === null).length;
+
+  useEffectG(() => {
+    if (!listo) return undefined;
+    listo(faltan > 0 ? (faltan === 1 ? "Te falta 1 ficha" : `Te faltan ${faltan} fichas`) : null);
+    return undefined;
+  }, [faltan]);
+
+  function pieza(id) { return b.piezas.find((p) => p.id === id) || null; }
+
+  function onDown(id, e) {
+    if (verified) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    if (vuelo.current) { try { vuelo.current.cancel(); } catch (err) {} vuelo.current = null; }
+    di.current = { id: id, x0: e.clientX, y0: e.clientY, el: e.currentTarget };
+    movido.current = false;
+    setArr({ id: id, dx: 0, dy: 0 });
+  }
+  function onMove(e) {
+    if (!di.current) return;
+    if (Math.abs(e.clientX - di.current.x0) > 3 || Math.abs(e.clientY - di.current.y0) > 3) movido.current = true;
+    setArr({ id: di.current.id, dx: e.clientX - di.current.x0, dy: e.clientY - di.current.y0 });
+  }
+  function onUp(e) {
+    const d = di.current;
+    if (!d) return;
+    di.current = null;
+    // ¿Sobre qué hueco se soltó? Se mide por el CENTRO de la ficha arrastrada, no por el
+    // dedo: la ficha es ancha y agarrándola por un borde el dedo queda lejos de su centro.
+    //
+    // 🐛 Y hay que SUMARLE el desplazamiento del gesto. Lo que se mueve es el hijo (lleva
+    // el transform); el div que captura el puntero se queda quieto, así que su rectángulo
+    // es el del sitio de SALIDA. Midiendo ahí, la ficha nunca caía en ningún hueco y
+    // volvía siempre a la bandeja: parecía que el arrastre no funcionaba.
+    const r0 = d.el.getBoundingClientRect();
+    const mdx = e.clientX - d.x0, mdy = e.clientY - d.y0;
+    const r = { left: r0.left + mdx, top: r0.top + mdy, width: r0.width, height: r0.height };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let destino = -1;
+    huecosRef.current.forEach((h, k) => {
+      if (!h) return;
+      const hr = h.getBoundingClientRect();
+      if (cx >= hr.left - 30 && cx <= hr.right + 30 && cy >= hr.top - 26 && cy <= hr.bottom + 26) destino = k;
+    });
+    setArr(null);
+    if (destino === -1) { setPuestas((ps) => ps.map((x) => (x === d.id ? null : x))); return; }
+    // El hueco solo guarda una ficha: la que había vuelve a la bandeja.
+    setPuestas((ps) => ps.map((x, k) => (k === destino ? d.id : (x === d.id ? null : x))));
+    // ⚠ La ficha ATERRIZA en su hueco: viaja desde donde la soltó el dedo, no aparece de
+    // golpe. Una transición CSS no arrancaría (React pinta ya con el estado nuevo).
+    const h = huecosRef.current[destino];
+    if (h) {
+      const hr = h.getBoundingClientRect();
+      const ddx = r.left - hr.left, ddy = r.top - hr.top;
+      requestAnimationFrame(() => {
+        const nuevo = huecosRef.current[destino] && huecosRef.current[destino].querySelector("[data-ficha]");
+        if (!nuevo) return;
+        vuelo.current = nuevo.animate(
+          [{ transform: `translate(${ddx}px, ${ddy}px)` }, { transform: "translate(0,0)" }],
+          { duration: 150, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }
+        );
+      });
+    }
+  }
+  function sacar(k) {
+    if (verified) return;
+    setPuestas((ps) => ps.map((x, i) => (i === k ? null : x)));
+  }
+
+  function verificar() {
+    if (verified || faltan > 0) return;
+    setVerified(true);
+    const aciertos = puestas.filter((id, k) => { const p = pieza(id); return p && p.sitio === k; }).length;
+    onSolve(aciertos === 3, {
+      emoji: "🁣", a: cad.cabeza,
+      userAnswer: puestas.map((id) => { const p = pieza(id); return p ? p.t : "—"; }).join(" → "),
+      correctAnswer: cad.pasos.join(" → "),
+    }, Math.round((4 * aciertos) / 3));
+  }
+  verifyRef.current = verificar;
+
+  const FA = 38, FS = 4;
+  const ficha = (texto, estado, extra) => (
+    <div data-ficha style={Object.assign({
+      width: 448, minHeight: FA, boxSizing: "border-box", borderRadius: 10, padding: "4px 10px",
+      display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+      fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11, lineHeight: 1.15,
+      border: "2px solid " + estado.borde, background: estado.fondo, color: estado.tinta,
+      boxShadow: "0 4px 10px rgba(0,0,0,0.3)", userSelect: "none",
+    }, extra || {})}>
+      {/* ⚠ El texto va en un SPAN propio, no suelto dentro del div. Dos motivos, los dos
+          los cazó `espacios-l7t4.js`: (1) con el texto suelto, la hoja de texto era la
+          ficha entera —448 px— y rozaba la columna de Andi por 3 px; (2) el sello ✓/✗ y
+          la pastilla "iba la 2ª" quedaban siempre "superpuestos" al texto, porque se
+          medían contra esa misma caja de 448. Con el span, la hoja es el texto de
+          verdad, ya metido por dentro del relleno. */}
+      <span>{texto}</span>
+    </div>
+  );
+  // "iba la 2ª" en la ficha mal puesta · "no iba" en un señuelo · ámbar en la ficha
+  // correcta que se quedó en la bandeja. Solo aparece después de ¡VERIFICAR!.
+  const llevaPill = (p, k) => verified && !!p && (k === null ? p.sitio !== -1 : p.sitio !== k);
+  const sitioPill = (p, dentro) => {
+    if (!verified || !p) return null;
+    const texto = p.sitio === -1 ? "no iba" : "iba la " + (p.sitio + 1) + "ª";
+    return (
+      <span style={{ position: "absolute", right: 7, top: "50%", transform: "translateY(-50%)", borderRadius: 999, padding: "1px 8px", background: dentro ? "rgba(242,194,96,0.95)" : "rgba(242,194,96,0.9)", color: "#2a1c00", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5, letterSpacing: "0.04em", zIndex: 26, whiteSpace: "nowrap" }}>{texto}</span>
+    );
+  };
+  const NEUTRO = { borde: "rgba(242,194,96,0.6)", fondo: "linear-gradient(180deg, rgba(60,40,110,0.95), rgba(32,20,66,0.95))", tinta: "#fdfaf0" };
+  const CABEZA = { borde: "#4fd8ff", fondo: "linear-gradient(180deg, rgba(20,70,95,0.95), rgba(10,40,60,0.95))", tinta: "#d8f6ff" };
+  const BIEN = { borde: "#2ecc8f", fondo: "linear-gradient(180deg, rgba(27,120,82,0.95), rgba(16,72,50,0.95))", tinta: "#eafff4" };
+  const MAL = { borde: "#ff8a8a", fondo: "linear-gradient(180deg, rgba(150,40,32,0.95), rgba(92,22,18,0.95))", tinta: "#ffe9e9" };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100%", width: "100%", paddingTop: 12 }}
+      onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "4px 12px", flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <span className="ed-label" style={{ color: "#9fe9ff", fontSize: 8.5 }}>{cad.rotulo}<J12Puntos total={3} hechos={3 - faltan} /></span>
+        <span data-qa="pedido" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, lineHeight: 1.2, color: "#fff", textAlign: "center" }}>Arma la cadena: ¿qué trajo cada cosa?</span>
+      </div>
+
+      {/* LA CADENA */}
+      <div style={{ marginTop: 6, display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
+        {ficha(cad.cabeza, CABEZA)}
+        {[0, 1, 2].map((k) => {
+          // (el hueco lleva su propio margen arriba, que hace de separación)
+          const id = puestas[k];
+          const p = pieza(id);
+          const ok = p && p.sitio === k;
+          const est = !p ? null : (verified ? (ok ? BIEN : MAL) : NEUTRO);
+          return (
+            <div key={k} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <div ref={(el) => { huecosRef.current[k] = el; }} data-qa="hueco"
+                onPointerDown={(e) => (p ? onDown(p.id, e) : undefined)}
+                onClick={() => { if (movido.current) { movido.current = false; return; } if (p) sacar(k); }}
+                style={{ width: 448, minHeight: FA, marginTop: FS, borderRadius: 10, border: p ? "none" : "2px dashed rgba(255,255,255,0.33)", background: p ? "transparent" : "rgba(255,255,255,0.045)", display: "flex", alignItems: "center", justifyContent: "center", cursor: p && !verified ? "grab" : "default", touchAction: "none", position: "relative" }}>
+                {p ? ficha(p.t, est, Object.assign(llevaPill(p, k) ? { padding: "4px 72px" } : {}, arr && arr.id === p.id ? { transform: `translate(${arr.dx}px, ${arr.dy}px)`, zIndex: 20, position: "relative", boxShadow: "0 12px 26px rgba(0,0,0,0.5)" } : null))
+                  : <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10, color: "rgba(255,255,255,0.4)" }}>trae aquí una ficha</span>}
+                {verified && p && !ok && sitioPill(p, true)}
+                {verified && p && (
+                  <span style={{ position: "absolute", left: -2, top: -8, width: 20, height: 20, borderRadius: "50%", background: ok ? "#1f8a54" : "#c0392b", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 12, zIndex: 25 }}>{ok ? "✓" : "✗"}</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* LA BANDEJA. Su alto está reservado para las 5 fichas, así la cadena no se mueve
+          cuando una ficha sale de aquí. */}
+      <div style={{ marginTop: 6, width: 462, height: 5 * (FA + FS), display: "flex", flexDirection: "column", alignItems: "center", gap: FS, flexShrink: 0 }}>
+        {enBandeja.map((p) => (
+          <div key={p.id} data-qa="pieza" data-sitio={p.sitio} onPointerDown={(e) => onDown(p.id, e)} style={{ position: "relative", touchAction: "none", cursor: verified ? "default" : "grab" }}>
+            {p.sitio !== -1 && sitioPill(p, false)}
+            {ficha(p.t, verified ? Object.assign({}, NEUTRO, { tinta: "rgba(253,250,240,0.55)" }) : NEUTRO,
+              Object.assign(llevaPill(p, null) ? { padding: "4px 72px" } : {},
+                arr && arr.id === p.id ? { transform: `translate(${arr.dx}px, ${arr.dy}px)`, zIndex: 20, position: "relative", boxShadow: "0 12px 26px rgba(0,0,0,0.5)" } : null))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const L7T4_ROUNDS = [
+  { C: L7T4R1Mapa, verify: true, bubble: (<>Arrastra el dedo<br />sobre el mapa y pinta.<br />Toca un país pintado<br />y se borra.</>) },
+  { C: L7T4R2Oleoducto, verify: true, bubble: (<>Toca un tubo y gira<br />un cuarto de vuelta.<br />Únelos todos de<br />punta a punta.</>) },
+  { C: L7T4R3Domino, verify: true, bubble: (<>Arrastra una ficha<br />hasta su hueco.<br />Tócala y vuelve<br />a la bandeja.</>) },
+];
+
+// ╔════════════════════════════════════════════════════════════════════════════╗
+// ║ LIBRO 7 · TEMA 5 · "Transformaciones en los siglos XX y XXI"               ║
+// ║ Edad objetivo: 11 años (la fija la autora).                                ║
+// ║ D.C.D. CS.3.1.60 · CS.3.1.61 · CS.3.1.62                                   ║
+// ║                                                                            ║
+// ║ 3 rondas, 3 manos NUEVAS en el juego:                                      ║
+// ║   R1 "La rueda del siglo"   — GIRAR un dial hasta el año                   ║
+// ║   R2 "La ruta de la crisis" — TRAZAR un camino sin levantar el dedo        ║
+// ║   R3 "Buscador 1999"        — TECLEAR el apellido en una web antigua       ║
+// ║                                                                            ║
+// ║ ⭐ 3 + 4 + 3 = **10 maximo**.                                               ║
+// ║                                                                            ║
+// ║ ⚠ DATOS: todo sale del Libro 7, Unidad 5, Tema 1 (pp. 92-98) y su cuaderno ║
+// ║ (pp. 87-90), que la autora entrego el 2026-11-24. No se inventa nada.      ║
+// ║                                                                            ║
+// ║ ⚠ CHOQUES DEL PROPIO LIBRO, anotados para que nadie los "corrija" a ciegas:║
+// ║   · La p.96 cuenta que Gutierrez vencio en las elecciones de 2002 y el     ║
+// ║     cuaderno (p.88) lo fecha "2003-2005": el juego usa 2003-2005, que es   ║
+// ║     el periodo de gobierno, no la eleccion.                               ║
+// ║   · La p.90 escribe "octubre de 2022" donde la p.98 dice octubre de 2023   ║
+// ║     (eleccion de Daniel Noboa): el juego NO juega con ese dato.            ║
+// ║                                                                            ║
+// ║ ⚠ NINGUNA cara de persona real se dibuja ni se genera. Los retratos de los ║
+// ║ presidentes solo entran si la autora los recorta del libro; mientras tanto ║
+// ║ cada hueco cae a su emoji (J7T3Fig).                                       ║
+// ║                                                                            ║
+// ║ ⚠ Daniel Noboa queda FUERA del banco de la R3 a proposito: su apellido es  ║
+// ║ el mismo que el de Gustavo Noboa y la respuesta tecleada seria ambigua.    ║
+// ╚════════════════════════════════════════════════════════════════════════════╝
+
+// ──────────────────────────────────────────────────────────────────
+// R1 · "La rueda del siglo" — GIRAR un dial (mano nueva).
+// Un hecho del libro a la vez; se gira la rueda hasta su año y se suelta el dedo.
+// ⭐ +1 por hecho con su año exacto.
+//
+// ⚠ RESOLUBLE CON LO QUE SE VE: la rueda ensena los NUEVE anios del banco, no un campo
+// libre, y los hechos ya puestos se quedan abajo con su anio como escalera. El chico
+// razona "esto fue antes que aquello"; no adivina a ciegas.
+//
+// ⚠ UN ANIO POR HECHO en todo el banco: si dos hechos compartieran anio habria dos
+// muescas validas y la rueda mentiria. Por eso 1990 lleva en UNA sola ficha la
+// reunificacion de Alemania y la salida de Mandela, que el libro fecha igual.
+// ──────────────────────────────────────────────────────────────────
+const J7T5_HECHOS = [
+  { id: "h1945", y: 1945, e: "🕊️", img: "j7t5-paz.jpg", t: "Termina la Segunda Guerra Mundial y empieza la Guerra Fría.", p: "Un conflicto ideológico, militar y económico entre el capitalismo de Estados Unidos y el comunismo de la Unión Soviética." },
+  { id: "h1948", y: 1948, e: "🚧", img: "j7t5-valla.jpg", t: "Empieza el apartheid en Sudáfrica.", p: "Un sistema de segregación racial que buscaba la supremacía de la minoría blanca sobre la mayoría negra." },
+  { id: "h1989", y: 1989, e: "🧱", img: "j7t5-muro.jpg", t: "Cae el Muro de Berlín.", p: "La caída del comunismo en Europa del Este condujo a la apertura de las fronteras." },
+  { id: "h1990", y: 1990, e: "🤝", img: "j7t5-paz.jpg", t: "Alemania se reunifica y Mandela sale de prisión.", p: "Mandela salió el 11 de febrero, después de pasar 27 años en prisión; Alemania se reunificó ese mismo año." },
+  { id: "h1991", y: 1991, e: "🏳️", img: "j7t5-urss.jpg", t: "La URSS se desintegra y Gorbachov renuncia.", p: "El 25 de diciembre Gorbachov renunció como presidente y se procedió a la disolución de la URSS." },
+  { id: "h1994", y: 1994, e: "🗳️", img: "j7t5-urna.jpg", t: "Sudáfrica celebra sus primeras elecciones democráticas.", p: "El 27 de abril Mandela se convirtió en el primer presidente negro del país." },
+  { id: "h1999", y: 1999, e: "🔒", img: "j7t5-banco.jpg", t: "El feriado bancario congela los ahorros en el Ecuador.", p: "El colapso de ciertos bancos privados llevó al feriado bancario y a la congelación de las cuentas de ahorros." },
+  { id: "h2007", y: 2007, e: "✉️", img: "j7t5-sobre.jpg", t: "Las remesas llegan a 1 900 millones de dólares.", p: "Superaron incluso los ingresos por exportaciones de banano, cacao, café, camarón y atún." },
+  { id: "h2008", y: 2008, e: "📜", img: "j7t5-banda.jpg", t: "Se aprueba la nueva Constitución de Montecristi.", p: "Declaró al Ecuador como un país plurinacional, pluricultural y multiétnico." },
+];
+const J7T5_ANIOS = J7T5_HECHOS.map((h) => h.y).sort((a, b) => a - b);
+const J7T5_R1_KEY = "edinun_j12_l7t5_r1_v1";
+// Lienzo del dial, radio de las muescas y radio de los anios escritos.
+const J7T5_DIAL = 186, J7T5_RM = 76, J7T5_RL = 56;
+
+function j7t4R1Build() {
+  // 9 sobre 3 = 84 combinaciones. FIFO de 5: nunca cap = K.
+  const idx = j12PickIdx(J7T5_HECHOS, 3, J7T5_R1_KEY);
+  j12Commit(J7T5_R1_KEY, idx, 5);
+  return { hechos: j12Shuffle(idx.map((i) => J7T5_HECHOS[i])) };
+}
+
+function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
+  const [b] = useStateG(() => j7t4R1Build());
+  const hechos = b.hechos;
+  const [puesto, setPuesto] = useStateG({});        // id del hecho -> anio
+  const [activo, setActivo] = useStateG(hechos[0].id);
+  const [aguja, setAguja] = useStateG(0);           // muesca a la que apunta la rueda
+  const [verified, setVerified] = useStateG(false);
+  const dialRef = useRefG(null);
+  const N = J7T5_ANIOS.length;
+
+  const ang = (i) => ((-90 + (i * 360) / N) * Math.PI) / 180;
+  const px = (i, r) => J7T5_DIAL / 2 + r * Math.cos(ang(i));
+  const py = (i, r) => J7T5_DIAL / 2 + r * Math.sin(ang(i));
+
+  // ⚠ El angulo se saca del rect REAL: el lienzo va escalado con transform, asi que los
+  //   pixeles logicos no sirven para leer el puntero (mismo caso que la R1 del Tema 3).
+  function muescaEn(clientX, clientY) {
+    const el = dialRef.current;
+    if (!el) return aguja;
+    const r = el.getBoundingClientRect();
+    const dx = clientX - (r.left + r.width / 2), dy = clientY - (r.top + r.height / 2);
+    let a = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    while (a < 0) a += 360;
+    return Math.round(a / (360 / N)) % N;
+  }
+  function girar(e) { if (verified) return; setAguja(muescaEn(e.clientX, e.clientY)); }
+  function agarrar(e) { if (verified) return; e.currentTarget.setPointerCapture(e.pointerId); girar(e); }
+  function soltar(e) {
+    if (verified) return;
+    const i = muescaEn(e.clientX, e.clientY);
+    setAguja(i);
+    const anio = J7T5_ANIOS[i];
+    // ⚠ Un anio no puede quedar en dos hechos a la vez: si ya estaba puesto en otro, se
+    //   libera ahi. Asi el tablero nunca ensena dos fichas con el mismo numero.
+    setPuesto((p) => {
+      const o = {};
+      Object.keys(p).forEach((k) => { if (p[k] !== anio) o[k] = p[k]; });
+      o[activo] = anio;
+      return o;
+    });
+    const sig = hechos.filter((h) => h.id !== activo && puesto[h.id] === undefined)[0];
+    if (sig) setActivo(sig.id);
+  }
+
+  const faltan = hechos.filter((h) => puesto[h.id] === undefined).length;
+  useEffectG(() => {
+    if (!listo) return undefined;
+    listo(verified ? null : (faltan > 0 ? "Falta " + (faltan === 1 ? "1 hecho" : faltan + " hechos") : null));
+    return () => listo(null);
+  }, [faltan, verified]);
+
+  function verificar() {
+    if (verified || faltan > 0) return;
+    setVerified(true);
+    const aciertos = hechos.filter((h) => puesto[h.id] === h.y).length;
+    onSolve(aciertos === hechos.length, {
+      emoji: "🎡", a: "En qué año pasó cada cosa",
+      userAnswer: hechos.map((h) => h.t + ": " + puesto[h.id]).join(" · "),
+      correctAnswer: hechos.map((h) => h.t + ": " + h.y).join(" · "),
+    }, aciertos);
+  }
+  verifyRef.current = verificar;
+
+  const act = hechos.filter((h) => h.id === activo)[0] || hechos[0];
+  const falla = verified ? hechos.filter((h) => puesto[h.id] !== h.y)[0] : null;
+
+  return (
+    // ⚠ Bloque CENTRADO y revelado con su altura reservada: al verificar no salta nada
+    //   y mientras se juega no queda una franja muerta abajo.
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+        <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿En qué año pasó cada hecho?</span>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 8, width: 440, flexShrink: 0 }}>
+        {/* EL HECHO ACTIVO */}
+        <div style={{ width: 168, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 7 }}>
+          <div style={{ width: 128, height: 128, borderRadius: 14, overflow: "hidden", border: "2px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.07)" }}>
+            <J7T3Fig src={"assets/" + act.img} emoji={act.e} w="100%" h="100%" radius={12} />
+          </div>
+          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11.5, lineHeight: 1.25, color: "#fff", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>{act.t}</div>
+        </div>
+
+        {/* LA RUEDA */}
+        <div ref={dialRef} data-qa="dial"
+          onPointerDown={agarrar} onPointerMove={(e) => { if (e.buttons) girar(e); }} onPointerUp={soltar}
+          style={{ position: "relative", width: J7T5_DIAL, height: J7T5_DIAL, flexShrink: 0, borderRadius: "50%", background: "radial-gradient(circle at 50% 36%, rgba(255,255,255,0.14), rgba(0,0,0,0.42))", border: "3px solid rgba(255,255,255,0.22)", cursor: verified ? "default" : "grab", touchAction: "none", boxShadow: "inset 0 0 26px rgba(0,0,0,0.5)" }}>
+          {J7T5_ANIOS.map((a, i) => {
+            const usado = Object.keys(puesto).some((k) => puesto[k] === a);
+            const apunta = i === aguja && !verified;
+            return (
+              <div key={a} style={{ position: "absolute", left: px(i, J7T5_RL), top: py(i, J7T5_RL), transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 11, whiteSpace: "nowrap", borderRadius: 999, padding: "1px 5px",
+                color: apunta ? "#0b1020" : (usado ? "rgba(255,255,255,0.38)" : "#ffe79a"),
+                background: apunta ? "#4fd8ff" : "transparent" }}>{a}</div>
+            );
+          })}
+          {J7T5_ANIOS.map((a, i) => (
+            <div key={"m" + a} style={{ position: "absolute", left: px(i, J7T5_RM), top: py(i, J7T5_RM), transform: "translate(-50%,-50%)", width: 7, height: 7, borderRadius: 999, background: i === aguja ? "#4fd8ff" : "rgba(255,255,255,0.35)", boxShadow: i === aguja ? "0 0 10px rgba(79,216,255,0.9)" : "none" }} />
+          ))}
+          <svg width={J7T5_DIAL} height={J7T5_DIAL} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+            <line x1={J7T5_DIAL / 2} y1={J7T5_DIAL / 2} x2={px(aguja, J7T5_RM - 8)} y2={py(aguja, J7T5_RM - 8)} stroke="#4fd8ff" strokeWidth="3.5" strokeLinecap="round" opacity={verified ? 0.3 : 0.95} />
+            <circle cx={J7T5_DIAL / 2} cy={J7T5_DIAL / 2} r="17" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
+          </svg>
+          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9.5, color: "rgba(255,255,255,0.75)", pointerEvents: "none", letterSpacing: "0.1em" }}>GIRA</div>
+        </div>
+      </div>
+
+      {/* LOS TRES HECHOS CON SU ANIO */}
+      <div style={{ display: "flex", gap: 8, marginTop: 10, width: 440, flexShrink: 0 }}>
+        {hechos.map((h) => {
+          const a = puesto[h.id];
+          const ok = verified && a === h.y;
+          const esAct = !verified && h.id === activo;
+          return (
+            <div key={h.id} data-qa="ficha" onClick={() => { if (!verified) setActivo(h.id); }}
+              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", borderRadius: 10, padding: "6px 7px", cursor: verified ? "default" : "pointer",
+                border: "2px solid " + (verified ? (ok ? "#2ecc8f" : "#ff6b6b") : (esAct ? "#4fd8ff" : "rgba(255,255,255,0.22)")),
+                background: verified ? (ok ? "rgba(46,204,143,0.18)" : "rgba(255,107,107,0.16)") : (esAct ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.3)") }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
+                <span style={{ fontSize: 13, lineHeight: 1 }}>{h.e}</span>
+                <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 11, color: verified ? (ok ? "#8fffcb" : "#ffb3b3") : (a === undefined ? "rgba(255,255,255,0.4)" : "#ffe79a") }}>
+                  {a === undefined ? "— — — —" : a}
+                </span>
+              </div>
+              {verified && !ok && (
+                <div data-qa="era" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "#ffd980", marginTop: 2 }}>ERA {h.y}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* REVELADO: una linea, sin recuadro. El anio dorado de cada ficha ya da el veredicto. */}
+      <div style={{ width: 430, minHeight: 26, marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {verified && (
+          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.25, color: "rgba(255,255,255,0.85)", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.65)" }}>
+            {(falla || hechos[0]).p}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────
+// R2 · "La ruta de la crisis" — TRAZAR un camino sin levantar el dedo (mano nueva).
+// Cinco casillas de la p.94 repartidas en desorden. Se apoya el dedo en la casilla de
+// inicio y se arrastra por las demas: la linea engancha lo que toques, EN EL ORDEN EN
+// QUE lo toques. ⭐ +1 por enlace que coincida con la cadena del libro (4 enlaces).
+//
+// ⚠ La linea NO rechaza la casilla equivocada, aunque el primer boceto lo dibujaba asi:
+// rechazar hace IMPOSIBLE fallar (la ronda se aprobaria sola) y ademas seria juzgar
+// antes de VERIFICAR, que es regla de la casa. Se juzga al verificar y la ruta correcta
+// aparece en dorado ENCIMA de la del chico, como en los hilos del Tema 2.
+//
+// ⚠ "Quiebran las empresas" entra SIEMPRE y es el arranque: sin punto de partida fijo no
+// hay cadena, solo un amasijo de flechas.
+// ──────────────────────────────────────────────────────────────────
+const J7T5_INICIO = { id: "fabrica", e: "🏭", img: "j7t5-fabrica.jpg", t: "Quiebran las empresas" };
+// ⚠ El ORDEN de este array ES la respuesta: sale del relato de la p.94, de la quiebra a
+//   las remesas. No reordenar sin volver a leer esa pagina.
+const J7T5_CADENA = [
+  { id: "empleos", e: "🔧", img: "j7t5-fabrica.jpg", t: "Se pierden los empleos" },
+  { id: "salarios", e: "🛒", img: "j7t5-carrito.jpg", t: "Baja el poder de compra de los salarios" },
+  { id: "servicios", e: "💡", img: "j7t5-foco.jpg", t: "Sube el costo de los servicios públicos" },
+  { id: "banco", e: "🔒", img: "j7t5-banco.jpg", t: "Congelan los depósitos de los ahorros" },
+  { id: "migrar", e: "🧳", img: "j7t5-maleta.jpg", t: "Más de un millón de personas sale del país" },
+  { id: "espana", e: "🛫", img: "j7t5-maleta.jpg", t: "450 000 ecuatorianos viven en España" },
+  { id: "remesas", e: "✉️", img: "j7t5-sobre.jpg", t: "Llegan las remesas a las familias" },
+];
+// Cinco huecos fijos: tres arriba y dos abajo, centrados. Que ficha cae en cual se sortea.
+const J7T5_HUECOS = [{ x: 0, y: 0 }, { x: 160, y: 0 }, { x: 320, y: 0 }, { x: 80, y: 104 }, { x: 240, y: 104 }];
+const J7T5_CW = 120, J7T5_CH = 86;
+const J7T5_R2_KEY = "edinun_j12_l7t5_r2_v1";
+
+function j7t4R2Build() {
+  // 7 sobre 4 = 35 cadenas distintas. FIFO de 3, nunca cap = K.
+  const idx = j12PickIdx(J7T5_CADENA, 4, J7T5_R2_KEY);
+  j12Commit(J7T5_R2_KEY, idx, 3);
+  const orden = [J7T5_INICIO].concat(J7T5_CADENA.filter((_, i) => idx.indexOf(i) !== -1));
+  const huecos = j12Shuffle(J7T5_HUECOS.map((_, i) => i));
+  const puestos = {};
+  orden.forEach((c, k) => { puestos[c.id] = J7T5_HUECOS[huecos[k]]; });
+  return { orden: orden, puestos: puestos };
+}
+
+function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
+  const [b] = useStateG(() => j7t4R2Build());
+  const orden = b.orden, puestos = b.puestos;
+  const [cadena, setCadena] = useStateG([orden[0].id]);
+  // ⚠ El 'estoy trazando' va en una REFERENCIA, no en estado: el pointermove llega antes
+  //   de que React vuelva a pintar y con estado el primer tramo se perdia entero.
+  const trazRef = useRefG(false);
+  const [trazando, setTrazando] = useStateG(false);
+  const poner = (v) => { trazRef.current = v; setTrazando(v); };
+  const [verified, setVerified] = useStateG(false);
+  const cajaRefs = useRefG({});
+
+  const centro = (id) => ({ x: puestos[id].x + J7T5_CW / 2, y: puestos[id].y + J7T5_CH / 2 });
+  const correcto = orden.map((c) => c.id);
+
+  // ⚠ Que casilla hay bajo el dedo se mide con rects REALES, no con los huecos logicos:
+  //   el lienzo va escalado y los 900x540 no son pixeles de pantalla.
+  function bajo(clientX, clientY) {
+    let hit = null;
+    Object.keys(cajaRefs.current).forEach((id) => {
+      const el = cajaRefs.current[id];
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) hit = id;
+    });
+    return hit;
+  }
+  function abajo(id, e) {
+    if (verified) return;
+    // ⚠ SIN setPointerCapture: con la captura puesta en la casilla, los pointermove
+    //   dejaban de contarse sobre las demas y la linea se quedaba en la primera.
+    // Desde la casilla de inicio se empieza de cero; desde la ultima enganchada se sigue.
+    if (id === orden[0].id) { setCadena([orden[0].id]); poner(true); return; }
+    if (id === cadena[cadena.length - 1]) poner(true);
+  }
+  function mover(e) {
+    if (verified || !trazRef.current) return;
+    const id = bajo(e.clientX, e.clientY);
+    if (!id) return;
+    setCadena((c) => (c.indexOf(id) >= 0 ? c : c.concat([id])));
+  }
+  function borrar() { if (!verified && cadena.length > 1) setCadena((c) => c.slice(0, -1)); }
+  useEffectG(() => {
+    if (!onClear) return undefined;
+    onClear(verified ? null : { fn: borrar, puede: cadena.length > 1 });
+    return () => onClear(null);
+  }, [cadena.length, verified]);
+  useEffectG(() => {
+    if (!listo) return undefined;
+    const f = orden.length - cadena.length;
+    listo(verified ? null : (f > 0 ? "Te " + (f === 1 ? "falta 1 casilla" : "faltan " + f + " casillas") : null));
+    return () => listo(null);
+  }, [cadena.length, verified]);
+
+  function verificar() {
+    if (verified || cadena.length < orden.length) return;
+    setVerified(true);
+    poner(false);
+    let aciertos = 0;
+    for (let i = 0; i < cadena.length - 1; i++) {
+      const a = correcto.indexOf(cadena[i]), c = correcto.indexOf(cadena[i + 1]);
+      if (a >= 0 && c === a + 1) aciertos++;
+    }
+    const nom = (id) => (orden.filter((o) => o.id === id)[0] || {}).t;
+    onSolve(aciertos === orden.length - 1, {
+      emoji: "🧭", a: "La cadena que llevó a la migración",
+      userAnswer: cadena.map(nom).join(" → "),
+      correctAnswer: correcto.map(nom).join(" → "),
+    }, aciertos);
+  }
+  verifyRef.current = verificar;
+
+  const ALTO = J7T5_HUECOS[3].y + J7T5_CH;
+  // Dos pasadas, igual que los hilos del Tema 2: primero lo que trazo el chico
+  // (verde/rojo al verificar) y encima, en dorado punteado, los enlaces que faltaban.
+  const hilos = [];
+  for (let i = 0; i < cadena.length - 1; i++) {
+    const a = correcto.indexOf(cadena[i]), c = correcto.indexOf(cadena[i + 1]);
+    const ok = a >= 0 && c === a + 1;
+    hilos.push({ de: cadena[i], a: cadena[i + 1], col: verified ? (ok ? "#2ecc8f" : "#ff6b6b") : "#4fd8ff", ancho: 9, dash: null, op: 0.85 });
+  }
+  if (verified) {
+    for (let i = 0; i < correcto.length - 1; i++) {
+      const k = cadena.indexOf(correcto[i]);
+      if (k >= 0 && cadena[k + 1] === correcto[i + 1]) continue;
+      hilos.push({ de: correcto[i], a: correcto[i + 1], col: "#f2c260", ancho: 3.5, dash: "7 5", op: 1 });
+    }
+  }
+
+  return (
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+        <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿Qué llevó a tanta gente a salir del país?</span>
+        <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12.5, color: "#ffe79a", marginTop: 2 }}>Empieza en la fábrica y sigue la cadena.</div>
+      </div>
+
+      <div onPointerMove={mover} onPointerUp={() => poner(false)}
+        style={{ position: "relative", width: 440, height: ALTO, marginTop: 14, flexShrink: 0, touchAction: "none" }}>
+        <svg width={440} height={ALTO} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+          {hilos.map((h, k) => {
+            const p = centro(h.de), q = centro(h.a);
+            return <line key={k} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={h.col} strokeWidth={h.ancho} strokeLinecap="round" strokeDasharray={h.dash || undefined} opacity={h.op} />;
+          })}
+        </svg>
+        {orden.map((c) => {
+          const pos = puestos[c.id];
+          const k = cadena.indexOf(c.id);
+          const dentro = k >= 0;
+          const esIni = c.id === orden[0].id;
+          return (
+            <div key={c.id} ref={(el) => { cajaRefs.current[c.id] = el; }} data-qa="casilla"
+              onPointerDown={(e) => abajo(c.id, e)}
+              style={{ position: "absolute", left: pos.x, top: pos.y, width: J7T5_CW, height: J7T5_CH, boxSizing: "border-box", borderRadius: 12, padding: "6px 7px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, cursor: verified ? "default" : "pointer", touchAction: "none",
+                border: "2px solid " + (verified ? "rgba(255,255,255,0.22)" : (dentro ? "#4fd8ff" : "rgba(255,255,255,0.26)")),
+                background: dentro ? "rgba(79,216,255,0.17)" : "rgba(0,0,0,0.34)",
+                boxShadow: dentro && !verified ? "0 0 14px rgba(79,216,255,0.4)" : "none" }}>
+              <div style={{ width: 30, height: 30, borderRadius: 7, overflow: "hidden", flexShrink: 0 }}>
+                <J7T3Fig src={"assets/" + c.img} emoji={c.e} w="100%" h="100%" radius={6} />
+              </div>
+              <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 9.5, lineHeight: 1.16, color: "#fff", textAlign: "center", textShadow: "0 2px 6px rgba(0,0,0,0.7)" }}>{c.t}</div>
+              {esIni && !verified && (
+                <div style={{ position: "absolute", top: -9, left: "50%", transform: "translateX(-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 8, background: "#ffd980", color: "#2a1a00", borderRadius: 999, padding: "1px 7px", whiteSpace: "nowrap" }}>AQUÍ EMPIEZA</div>
+              )}
+              {dentro && (
+                <div style={{ position: "absolute", top: 4, right: 6, fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "rgba(255,255,255,0.75)" }}>{k + 1}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ width: 430, minHeight: 24, marginTop: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {verified && (
+          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.25, color: "rgba(255,255,255,0.88)", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.65)" }}>
+            La línea <b style={{ color: "#f2c260" }}>dorada</b> es la cadena del libro: migrar fue una decisión de subsistencia familiar.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────
+// R3 · "Buscador 1999" — TECLEAR el apellido (mano nueva).
+// Tres gobiernos por partida. Se lee la pista y se escribe el apellido en la barra de
+// una web de los noventa, con un teclado corto de 12 letras. ⭐ +1 por apellido exacto.
+//
+// ⚠ El teclado lleva SIEMPRE las letras de la respuesta y se completa con rellenos hasta
+// 12: sin eso habria que adivinar letras que no estan, y la ronda dejaria de resolverse
+// con lo que se ve.
+// ⚠ Respuestas SIN tilde (GUTIERREZ): el teclado no tiene tildes.
+// ──────────────────────────────────────────────────────────────────
+const J7T5_PRES = [
+  { id: "mahuad", r: "MAHUAD", n: "Jamil Mahuad", a: "1998-2002", pistas: ["Firmó la paz definitiva con Perú, poniendo fin a décadas de conflictos.", "En su gobierno llegaron el feriado bancario y la dolarización del país."] },
+  { id: "gnoboa", r: "NOBOA", n: "Gustavo Noboa", a: "2000-2003", pistas: ["Era vicepresidente y asumió la presidencia cuando cayó Mahuad.", "Sostuvo la dolarización y promovió la construcción del oleoducto de crudos pesados."] },
+  { id: "gutierrez", r: "GUTIERREZ", n: "Lucio Gutiérrez", a: "2003-2005", pistas: ["Llegó al poder aliado con Pachakutik y el MPD, y lo derrocó la protesta de los forajidos.", "Un coronel que venció en las urnas al empresario Álvaro Noboa."] },
+  { id: "palacio", r: "PALACIO", n: "Alfredo Palacio", a: "2005-2007", pistas: ["Gobernó bajo el lema “vamos a refundar el país”.", "Creó el fondo petrolero FEISEH y frenó la entrada del Ecuador al Plan Colombia."] },
+  { id: "correa", r: "CORREA", n: "Rafael Correa", a: "2007-2017", pistas: ["Convocó la Asamblea Constituyente de Montecristi con el respaldo del 81,7 % de los votantes.", "Creó el Bachillerato General Unificado y la campaña “All you need is Ecuador”."] },
+  { id: "moreno", r: "MORENO", n: "Lenín Moreno", a: "2017-2021", pistas: ["Mantuvo “Las Manuelas” y “Misión Ternura”, y retiró al Ecuador del ALBA y de UNASUR.", "Sus medidas desencadenaron las protestas de octubre de 2019 lideradas por la CONAIE."] },
+  { id: "lasso", r: "LASSO", n: "Guillermo Lasso", a: "2021-2023", pistas: ["Asumió en plena pandemia, con el plan de vacunación “9-100”.", "Disolvió la Asamblea Nacional aplicando la “muerte cruzada”."] },
+];
+const J7T5_RELLENO = "ABCDEFGHILMNOPRSTUVZ";
+const J7T5_R3_KEY = "edinun_j12_l7t5_r3_v1";
+
+function j7t4R3Build() {
+  // 7 sobre 3 = 35 ternas. FIFO de 3, nunca cap = K.
+  const idx = j12PickIdx(J7T5_PRES, 3, J7T5_R3_KEY);
+  j12Commit(J7T5_R3_KEY, idx, 3);
+  return {
+    casos: idx.map((i) => {
+      const p = J7T5_PRES[i];
+      const letras = [];
+      p.r.split("").forEach((c) => { if (letras.indexOf(c) < 0) letras.push(c); });
+      const sobra = j12Shuffle(J7T5_RELLENO.split("").filter((c) => letras.indexOf(c) < 0));
+      while (letras.length < 12 && sobra.length) letras.push(sobra.shift());
+      // La pista tambien rota: dos partidas con el mismo presidente no dicen lo mismo.
+      return Object.assign({}, p, { pista: p.pistas[Math.floor(Math.random() * p.pistas.length)], teclas: j12Shuffle(letras) });
+    }),
+  };
+}
+
+function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
+  const [b] = useStateG(() => j7t4R3Build());
+  const casos = b.casos;
+  const [esc, setEsc] = useStateG(() => casos.map(() => ""));
+  const [i, setI] = useStateG(0);
+  const [verified, setVerified] = useStateG(false);
+  const act = casos[i];
+
+  function teclear(c) {
+    if (verified || esc[i].length >= act.r.length) return;
+    setEsc((v) => { const o = v.slice(); o[i] = o[i] + c; return o; });
+    // Al completar un apellido, el foco salta solo al siguiente que falte.
+    if (esc[i].length + 1 === act.r.length) {
+      const sig = casos.map((_, k) => k).filter((k) => k !== i && esc[k].length < casos[k].r.length)[0];
+      if (sig !== undefined) setTimeout(() => setI(sig), 280);
+    }
+  }
+  function borrar() {
+    if (verified) return;
+    if (esc[i].length > 0) { setEsc((v) => { const o = v.slice(); o[i] = o[i].slice(0, -1); return o; }); return; }
+    const prev = casos.map((_, k) => k).filter((k) => k !== i && esc[k].length > 0).pop();
+    if (prev === undefined) return;
+    setI(prev);
+    setEsc((v) => { const o = v.slice(); o[prev] = o[prev].slice(0, -1); return o; });
+  }
+  const faltan = casos.filter((c, k) => esc[k].length < c.r.length).length;
+  useEffectG(() => {
+    if (!onClear) return undefined;
+    onClear(verified ? null : { fn: borrar, puede: esc.some((s) => s.length > 0) });
+    return () => onClear(null);
+  }, [esc, i, verified]);
+  useEffectG(() => {
+    if (!listo) return undefined;
+    listo(verified ? null : (faltan > 0 ? "Te " + (faltan === 1 ? "falta 1 apellido" : "faltan " + faltan + " apellidos") : null));
+    return () => listo(null);
+  }, [faltan, verified]);
+
+  function verificar() {
+    if (verified || faltan > 0) return;
+    setVerified(true);
+    const aciertos = casos.filter((c, k) => esc[k] === c.r).length;
+    onSolve(aciertos === casos.length, {
+      emoji: "💻", a: "Quién gobernó en cada caso",
+      userAnswer: casos.map((c, k) => esc[k]).join(" · "),
+      correctAnswer: casos.map((c) => c.n + " (" + c.a + ")").join(" · "),
+    }, aciertos);
+  }
+  verifyRef.current = verificar;
+
+  return (
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
+      <div style={{ pointerEvents: "none", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+        <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18, color: "#fff" }}>¿De qué presidente habla la pista?</span>
+      </div>
+
+      {/* LA PANTALLA ANTIGUA */}
+      <div style={{ width: 440, marginTop: 10, flexShrink: 0, boxSizing: "border-box", borderRadius: 14, border: "3px solid rgba(255,255,255,0.26)", background: "rgba(0,0,0,0.38)", padding: "10px 12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 62, height: 62, borderRadius: 9, overflow: "hidden", flexShrink: 0, background: "rgba(255,255,255,0.08)" }}>
+            <J7T3Fig src="assets/j7t5-www.jpg" emoji="🖥️" w="100%" h="100%" radius={8} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, borderRadius: 8, border: "2px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.1)", padding: "6px 9px" }}>
+              <span style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.5)" }}>http://</span>
+              <span data-qa="barra" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 15, letterSpacing: "0.18em", color: "#8fffcb" }}>
+                {act.r.split("").map((c, k) => (esc[i][k] ? esc[i][k] : "_")).join("")}
+              </span>
+            </div>
+            <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11, lineHeight: 1.22, color: "rgba(255,255,255,0.85)", marginTop: 5 }}>«{act.pista}»</div>
+          </div>
+        </div>
+
+        {/* EL TECLADO */}
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 10 }}>
+          {act.teclas.map((c) => (
+            <div key={c} data-qa="tecla" onClick={() => teclear(c)}
+              style={{ width: 32, height: 30, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", cursor: verified ? "default" : "pointer", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 14, color: "#2a1a00", background: "linear-gradient(180deg,#fff6d8,#f0dca6)", border: "2px solid rgba(0,0,0,0.2)", boxShadow: "0 2px 0 rgba(0,0,0,0.3)" }}>{c}</div>
+          ))}
+        </div>
+      </div>
+
+      {/* LOS TRES CASOS */}
+      <div style={{ display: "flex", gap: 8, marginTop: 10, width: 440, flexShrink: 0 }}>
+        {casos.map((c, k) => {
+          const ok = verified && esc[k] === c.r;
+          const esAct = !verified && k === i;
+          return (
+            <div key={c.id} data-qa="caso" onClick={() => { if (!verified) setI(k); }}
+              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", borderRadius: 10, padding: "6px 7px", textAlign: "center", cursor: verified ? "default" : "pointer",
+                border: "2px solid " + (verified ? (ok ? "#2ecc8f" : "#ff6b6b") : (esAct ? "#4fd8ff" : "rgba(255,255,255,0.22)")),
+                background: verified ? (ok ? "rgba(46,204,143,0.18)" : "rgba(255,107,107,0.16)") : (esAct ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.3)") }}>
+              <div style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10.5, letterSpacing: "0.06em", color: verified ? (ok ? "#8fffcb" : "#ffb3b3") : "rgba(255,255,255,0.8)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {esc[k] || "— — —"}
+              </div>
+              {verified && !ok && (
+                <div data-qa="era" style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "#ffd980", marginTop: 2 }}>ERA {c.r}</div>
+              )}
+              {verified && ok && (
+                <div style={{ fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 9, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>{c.a}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const L7T5_ROUNDS = [
+  { C: L7T5R1Rueda, verify: true, bubble: (<>Gira la rueda<br />hasta el año y<br />suelta el dedo.</>) },
+  { C: L7T5R2Ruta, verify: true, lento: true, bubble: (<>Apoya el dedo en<br />la fábrica y arrastra<br />por las casillas.</>) },
+  { C: L7T5R3Buscador, verify: true, bubble: (<>Toca las letras<br />para escribir<br />el apellido.</>) },
+];
+
+const J12_ROUNDS_POR_TEMA = { "l6-t1": L6T1_ROUNDS, "l6-t2": L6T2_ROUNDS, "l6-t3": L6T3_ROUNDS, "l7-t1": L7T1_ROUNDS, "l7-t2": L7T2_ROUNDS, "l7-t3": L7T3_ROUNDS, "l7-t4": L7T4_ROUNDS, "l7-t5": L7T5_ROUNDS };
 function GameScreen({ app, setApp, go }) {
   const cat = app.currentCategory || "l6-t1";
   const rounds = J12_ROUNDS_POR_TEMA[cat] || L6T1_ROUNDS;

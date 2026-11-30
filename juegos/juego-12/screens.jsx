@@ -147,6 +147,8 @@ const LIBROS = [
     { id: "l7-t1", label: "La Revolución Liberal", desc: "Alfaro, el Estado laico y el ferrocarril" },
     { id: "l7-t2", label: "Insurgencia y velasquismo", desc: "La crisis del cacao, la Revolución Juliana y el arte de los treinta" },
     { id: "l7-t3", label: "Transformación agraria", desc: "La guerra de 1941, el boom bananero y la reforma agraria" },
+    { id: "l7-t4", label: "Ecuador a fines del siglo XX", desc: "El petróleo, el Pacto Andino y el retorno a la democracia" },
+    { id: "l7-t5", label: "Los siglos XX y XXI", desc: "La caída del Muro, la crisis del fin de siglo y los gobiernos del Ecuador" },
   ] },
 ];
 
@@ -158,10 +160,10 @@ const LIBRO_CHAR = { "libro-6": "andi", "libro-7": "andi" };
 
 // Un libro sin temas todavía se ve apagado y no se puede abrir (patrón "Próximamente"
 // del estándar §8: nunca un botón que lleva a una pantalla vacía).
-function MenuButton({ label, grad, ink, active, disabled, onClick }) {
+function MenuButton({ label, grad, ink, active, disabled, compacto, onClick }) {
   return (
     <button onClick={disabled ? undefined : onClick} disabled={!!disabled} title={disabled ? "Próximamente" : label} style={{
-      padding: "14px 6px", minHeight: 60, borderRadius: 16, border: "none", background: grad, color: ink,
+      padding: compacto ? "10px 6px" : "14px 6px", minHeight: compacto ? 52 : 60, borderRadius: 16, border: "none", background: grad, color: ink,
       fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 15, letterSpacing: "0.02em",
       lineHeight: 1.1, textAlign: "center", cursor: disabled ? "not-allowed" : "pointer",
       opacity: disabled ? 0.55 : 1, filter: disabled ? "grayscale(0.3)" : "none",
@@ -180,6 +182,9 @@ function HomeScreen({ app, setApp, go }) {
   const [libroId, setLibroId] = useState(null);
   const [temaId, setTemaId] = useState(null);
   const libro = LIBROS.find((l) => l.id === libroId) || null;
+  // Con más de 3 temas la rejilla gana una fila y la columna entera baja: se aprieta
+  // un poco para que ENTRAR no acabe encima de la pastilla de visitas.
+  const compacto = !!(libro && libro.temas.length > 3);
 
   function openLibro(l) { setLibroId(l.id); setTemaId(l.temas.length === 1 ? l.temas[0].id : null); }
   function backToLibros() { setLibroId(null); setTemaId(null); }
@@ -200,7 +205,7 @@ function HomeScreen({ app, setApp, go }) {
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
       {/* pill de visitas */}
-      <div style={{ position: "absolute", bottom: 18, right: 22, display: "flex", alignItems: "center", gap: 8, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(242,194,96,0.3)", borderRadius: 999, padding: "6px 12px", backdropFilter: "blur(8px)", zIndex: 3 }}>
+      <div style={{ position: "absolute", bottom: 18, right: 22, display: "flex", alignItems: "center", gap: 8, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(242,194,96,0.3)", borderRadius: 999, padding: "6px 12px", backdropFilter: "blur(8px)", zIndex: 3, pointerEvents: "none" }}>
         <PeopleIcon size={16} color="#fce9a8" />
         <div style={{ fontFamily: "var(--ed-font-mono)", fontSize: 11, color: "#f2c260", letterSpacing: "0.06em" }}>
           {visitors.toLocaleString("es-CO")}<span style={{ color: "rgba(246,241,255,0.55)", marginLeft: 6 }}>visitas</span>
@@ -212,7 +217,7 @@ function HomeScreen({ app, setApp, go }) {
           <EdinunLogo size={300} />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 540 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: compacto ? 13 : 18, maxWidth: 540 }}>
           {!libro ? (
             /* ── Nivel 1: LIBROS ── */
             <>
@@ -223,7 +228,7 @@ function HomeScreen({ app, setApp, go }) {
               <div className="ed-label">Toca un libro para ver sus temas</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 {LIBROS.map((l, i) => (
-                  <MenuButton key={l.id} label={l.label} grad={GRAD_POS[i].grad} ink={GRAD_POS[i].ink}
+                  <MenuButton key={l.id} label={l.label} grad={GRAD_POS[i % GRAD_POS.length].grad} ink={GRAD_POS[i % GRAD_POS.length].ink}
                     disabled={l.temas.length === 0} onClick={() => openLibro(l)} />
                 ))}
               </div>
@@ -237,15 +242,15 @@ function HomeScreen({ app, setApp, go }) {
               <button className="ed-btn ed-btn-ghost" onClick={backToLibros} style={{ alignSelf: "flex-start", padding: "6px 14px", fontWeight: 800, letterSpacing: "0.04em" }}>← Libros</button>
               <div>
                 <div className="ed-label" style={{ color: "#4fd8ff", marginBottom: 8 }}>EDINUN · {libro.label}</div>
-                <h1 className="ed-h1" style={{ fontSize: 36, lineHeight: 1.05 }}>¡Bienvenido/a, <span style={gradText}>Estudiante!</span></h1>
+                <h1 className="ed-h1" style={{ fontSize: compacto ? 32 : 36, lineHeight: 1.05 }}>¡Bienvenido/a, <span style={gradText}>Estudiante!</span></h1>
               </div>
 
               {libro.temas.length > 1 && (
                 <div>
                   <div className="ed-label" style={{ marginBottom: 10 }}>Elige un tema</div>
-                  <div style={{ display: "grid", gridTemplateColumns: libro.temas.length === 3 ? "1fr 1fr 1fr" : "1fr 1fr", gap: libro.temas.length === 3 ? 10 : 12 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: (libro.temas.length === 3 || libro.temas.length >= 5) ? "1fr 1fr 1fr" : "1fr 1fr", gap: libro.temas.length === 4 ? 12 : 10 }}>
                     {libro.temas.map((t, i) => (
-                      <MenuButton key={t.id} label={t.label} grad={GRAD_POS[i].grad} ink={GRAD_POS[i].ink} active={temaId === t.id} onClick={() => setTemaId(t.id)} />
+                      <MenuButton key={t.id} label={t.label} grad={GRAD_POS[i % GRAD_POS.length].grad} ink={GRAD_POS[i % GRAD_POS.length].ink} active={temaId === t.id} compacto={compacto} onClick={() => setTemaId(t.id)} />
                     ))}
                   </div>
                 </div>

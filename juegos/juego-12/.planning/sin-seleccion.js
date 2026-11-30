@@ -18,6 +18,7 @@ const TEMAS = [
   ["La Revolución Liberal", "l7-t1"],
   ["Insurgencia y velasquismo", "l7-t2"],
   ["Transformación agraria", "l7-t3"],
+  ["Ecuador a fines del siglo XX", "l7-t4"],
 ];
 
 (async () => {

@@ -16,7 +16,7 @@ del elenco (`memory/orden-personajes.md`: 12 mod 4 = 0), no por temática.
 | Libro | Actividades | Estado |
 |---|:--:|---|
 | Libro 6 | 3 | ✅ las 3 hechas |
-| Libro 7 | 4 | ⏳ 3 de 4 hechas |
+| Libro 7 | 5 | ✅ las 5 hechas |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
@@ -26,7 +26,8 @@ del elenco (`memory/orden-personajes.md`: 12 mod 4 = 0), no por temática.
 | **7 · 1. La Revolución Liberal** | `l7-t1` | **11** | ✅ 3 rondas · 8 ⭐ |
 | **7 · 2. Insurgencia, cambio social y velasquismo** (D.C.D. CS.3.1.45 a 48) | `l7-t2` | **11** | ✅ 3 rondas · 9 ⭐ |
 | **7 · 3. Transformación agraria** (D.C.D. CS.3.1.52 a 56) | `l7-t3` | **11** | ✅ 3 rondas · 9 ⭐ |
-| 7 · 4 | — | — | ⏳ falta material |
+| **7 · 4. Ecuador a fines del siglo XX** (D.C.D. CS.3.1.57 a 59) | `l7-t4` | **11** | ✅ 3 rondas · 12 ⭐ |
+| **7 · 5. Transformaciones en los siglos XX y XXI** (D.C.D. CS.3.1.60 a 62) | `l7-t5` | **11** | ✅ 3 rondas · 10 ⭐ |
 
 ⚠ **El Libro 7 ya tiene DOS temas**, así que al entrar hay que **elegir uno**: con más de
 un tema `openLibro` no preselecciona y ENTRAR queda apagado. Cada vez que un libro estrena
@@ -1322,3 +1323,229 @@ Arreglado en **`styles.css` de juego-12**, así que vale para los **seis temas**
 
 Lo vigila `.planning/sin-seleccion.js`: hace doble clic en el tablero de los tres temas
 del Libro 7 y comprueba que no se selecciona nada, **y que el nombre del Home sí**.
+
+## Libro 7 · Tema 4 — "Ecuador a fines del siglo XX" (11 años)
+
+D.C.D. CS.3.1.57 · CS.3.1.58 · CS.3.1.59 (libro pp. 72-78 + cuaderno pp. 65-70,
+entregado 2026-11-24).
+
+⚠ **En el libro es el "Tema 1" de la Unidad 4**, igual que pasó con los temas 2 y 3;
+dentro del juego entra como Libro 7 · Tema 4.
+
+| Ronda | Mano | ⭐ |
+|---|---|:--:|
+| R1 `L7T4R1Mapa` "El mapa andino" | pintar con el dedo | 4 |
+| R2 `L7T4R2Oleoducto` "El oleoducto" | girar | 4 |
+| R3 `L7T4R3Domino` "El dominó de la crisis" | encajar piezas | 4 |
+
+**⭐ del tema: 4 + 4 + 4 = 12.** Las tres manos son nuevas en el Libro 7, que ya gastó
+*ordenar arrastrando*, *repartir en destinos*, *destapar pistas* (T1), *deformar una
+curva*, *hacer el gesto del juguete*, *tender hilos* (T2), *estirar una barra*, *apilar
+cajas* y *encender y apagar* (T3).
+
+**Invariantes de este tema:**
+
+- **R1 · el mapa sale de datos reales**, como el del Libro 6: Natural Earth
+  `ne_50m_admin_0_countries` (dominio público), proyección equirectangular con paralelo
+  estándar **20° S** —la que menos deforma el bloque andino— y Douglas-Peucker por país
+  (0,55 px en los seis que se juegan, 1,6 px en el resto, que solo son contexto). Fuera
+  del encuadre: Galápagos, Isla de Pascua y las islas sueltas del sur de Chile, que
+  estiraban el mapa sin aportar nada. **Nunca dibujar un mapa a ojo.** Los 12 contornos
+  ocupan 11 KB.
+  - ⚠ **Chile y Ecuador llevan una zona de agarre ancha** (una copia del contorno con un
+    trazo transparente de 11 px, debajo de los seis de verdad). Chile mide 3 px de ancho y
+    es la respuesta en dos de los tres ejercicios: sin eso, acertar dependía del pulso.
+  - ⚠ **Empezar sobre un país ya pintado BORRA** mientras se arrastra, en vez de pintar.
+    Por eso esta ronda **no registra BORRAR**: rectificar es parte del gesto.
+  - ⚠ **La ronda vale 4 ⭐ siempre**, aunque un ejercicio pida cinco países y otro dos: si
+    no, el máximo del tema cambiaría de partida en partida. Lo pintado **de más resta**.
+  - **Tres ejercicios** (los cinco de 1969 · el que entró y el que salió · los cuatro de
+    la CAN de hoy), los tres textuales de la p. 75. **Cap 1 sobre banco de 3**: deja dos
+    libres, así que no repite el anterior y tampoco es un carrusel.
+- **R2 · la rejilla se genera ENTERA en cada partida** (recorrido aleatorio por una malla
+  de 4×5), así que **no hay banco ni FIFO**: medido, 8 rejillas distintas de 8 partidas.
+  - ⚠ **Ninguna casilla nace resuelta**: el giro inicial siempre se desvía de la solución,
+    o la rejilla se vería medio armada al entrar.
+  - ⭐ **Los 4 solo se ganan LLEGANDO** a la refinería; si el petróleo se queda a medias,
+    cuenta hasta dónde llegó sobre el largo del camino sorteado (máximo 3).
+  - Las **cinco obras** de la p. 73 (carretera Quito-Tulcán, refinería de Esmeraldas,
+    repoblación forestal, Paute y FLOPEC) están abajo apagadas y **se encienden cuando el
+    petróleo llega**: son el premio, y de paso dicen para qué sirvió el oleoducto.
+- **R3 · la cadena es causa → consecuencia**, no una lista ordenada por fechas. Tres
+  cadenas (la muerte de Roldós · la plata del petróleo · las décadas perdidas), **cap 1**.
+  - **Los dos señuelos son pasos de las OTRAS cadenas del tema**, nunca inventados: así no
+    se acierta por descarte, porque todos suenan a este tema.
+  - **Nada se juzga al colocar**: todo se puede sacar y cambiar, y el veredicto llega
+    entero con ¡VERIFICAR! (regla "sin juicio antes de verificar").
+  - **El revelado va en la mecánica, sin cartel verde**: el ✗ dice que está mal y una
+    pastilla **"iba la 2ª" / "no iba"** dice dónde iba. La ficha correcta que se quedó en
+    la bandeja también lleva la suya. Es lo único que no se sabe viendo el ✗, y cabe en
+    dos palabras sin repetir la frase.
+- ⚠ **Ninguna cara de persona real.** Roldós, Hurtado, Febres Cordero, Borja, Durán
+  Ballén, Bucaram, Arteaga y Alarcón se **nombran** en los textos de la R3; no se ilustran.
+- ⚠ **Fuera del juego, a propósito:** el apresamiento de Monseñor Proaño y la matanza de
+  AZTRA (son del libro, p. 74, pero no se hace un juego con muertos) y las actividades de
+  respuesta abierta del cuaderno (los dos dibujos, la opinión sobre Roldós y la grupal).
+
+### Imágenes del tema
+
+**6 archivos `assets/j7t4-*.jpg`, todos 1:1**, entregados por la autora el 2026-11-24:
+`pozo`, `refineria`, `carretera`, `paute`, `flopec`, `bosque`. Llegaron a 1024×1024 y
+**3 082 KB**; a 180 px pesan **40 KB** y en pantalla se ven igual (las obras se muestran a
+40 px y el pozo y la refinería a 26).
+
+```bash
+node .planning/optimizar-j7t4.js <carpeta-de-respaldo-fuera-del-repo>
+```
+
+Como los de los temas anteriores, **respeta la proporción** y **nunca pisa un respaldo
+existente**. `J7T4Fig` cae a un emoji si falta el archivo, así que el tema se juega y se
+prueba sin esperar a las ilustraciones.
+
+⚠ **`J7T4Fig` no es `J7T3Fig`**: el emoji de respaldo va a escala del hueco (74 % del
+ancho). El de aquel está fijo en 34 px de tipo y aquí hay figuras de 26.
+
+### QA del tema
+
+```bash
+node juegos/juego-12/.planning/e2e-l7t4.js        # perfecta 12 ⭐ · fallada 0 ⭐ · 6 recargas
+node juegos/juego-12/.planning/espacios-l7t4.js   # solapes, 3 viewports, 9 estados
+node juegos/juego-12/.planning/variedad-l7t4.js 8
+node juegos/juego-12/.planning/shot-l7t4.js <carpeta>
+```
+
+**Verificado el 2026-11-24:** e2e perfecta **3/3 · 12 ⭐** y fallada **0/3 · 0 ⭐** con
+revelado en las tres rondas · detector de solapes limpio en **27 estados** (las tres
+rondas vacías, en su estado más lleno y reveladas, en 3 viewports) · variedad en 8
+partidas: **R1 3/8 · R2 8/8 · R3 3/8, 0 repeticiones seguidas** (3 es el techo real de la
+R1 y la R3: el libro da tres ejercicios de mapa y tres cadenas) · 0 errores de consola.
+
+⚠ **Ninguna respuesta puede ir escrita en los tests de este tema**: el mapa y la cadena se
+sortean de un banco y la rejilla de tubos se genera entera. Todo se lee de la pantalla por
+los asideros `data-ok` (R1), `data-sol`/`data-rot`/`data-tipo` (R2) y `data-sitio` (R3).
+
+### Lo que se arregló construyéndolo
+
+- 🐛 **El arrastre de la R3 no colocaba nada.** `onUp` medía el rectángulo del div que
+  captura el puntero, pero **lo que se mueve es el hijo** (lleva el `transform`): el padre
+  se queda quieto, así que se medía el sitio de SALIDA y la ficha no caía en ningún hueco.
+  Hay que sumarle el desplazamiento del gesto.
+- 🐛 **Sacaba la ficha que acababas de colocar.** Tras `pointerup` el navegador dispara el
+  `click` del hueco, que la devolvía a la bandeja. Un arrastre que se movió marca el click
+  siguiente para no hacer nada.
+- 🐛 **El botón ENTRAR quedó debajo de la pastilla de visitas** al pasar el Libro 7 a 4
+  temas: la rejilla gana una fila y la columna entera baja 56 px. Dos arreglos: la
+  pastilla **ya no recibe el puntero** (es decorativa y bloqueaba un botón) y con más de
+  3 temas el bloque va **compacto** (`gap` 13, h1 32, botones de 52).
+- **El texto de cada ficha de la R3 va en su propio `<span>`.** Suelto dentro del div, la
+  hoja de texto era la ficha entera (448 px) y rozaba la columna de Andi por 3 px, y el
+  sello ✓/✗ y la pastilla salían siempre como "superpuestos". Lo cazó `espacios-l7t4.js`.
+- **El rojo del revelado de la R1 salía MARRÓN** sobre el verde del tablero: al 60 % de
+  opacidad el fondo se mezclaba. Subió a 0,85 y al tono #e74c3c.
+
+## Libro 7 · Tema 5 — "Transformaciones en los siglos XX y XXI" (11 años)
+
+D.C.D. CS.3.1.60 · CS.3.1.61 · CS.3.1.62 (libro pp. 92-98 + cuaderno pp. 87-90,
+entregado 2026-11-24).
+
+⚠ **En el libro es el "Tema 1" de la Unidad 5**, igual que los temas 2, 3 y 4; dentro del
+juego entra como Libro 7 · Tema 5. La autora lo pidió como "tema 5" y tenía razón: lo que
+llamaba así era esta unidad, y el Tema 4 lo estaba construyendo **otra sesión en paralelo**
+al mismo tiempo. **El Libro 7 pasa de 4 a 5 actividades** y el juego, a 8.
+
+| Ronda | Mano | ⭐ |
+|---|---|:--:|
+| R1 `L7T5R1Rueda` "La rueda del siglo" | girar un dial hasta el año | 3 |
+| R2 `L7T5R2Ruta` "La ruta de la crisis" | trazar un camino sin levantar el dedo | 4 |
+| R3 `L7T5R3Buscador` "Buscador 1999" | teclear el apellido | 3 |
+
+**⭐ del tema: 3 + 4 + 3 = 10.**
+
+⚠ **"Girar" roza con la R2 del Tema 4** (el oleoducto). No es el mismo gesto —allí se
+**toca** una pieza y salta 90°, aquí se **arrastra** la rueda y la aguja sigue al dedo—
+pero la palabra se repite y conviene decírselo a la autora antes de dar el libro por
+cerrado.
+
+**Invariantes de este tema:**
+
+- **R1 · la rueda enseña los NUEVE años del banco**, no es un campo libre, y los hechos ya
+  puestos se quedan abajo con su año: el chico razona "esto fue antes que aquello". Si la
+  rueda no los enseñara, la ronda solo se acertaría de memoria.
+  - ⚠ **Un año por hecho en todo el banco.** Si dos hechos compartieran año habría dos
+    muescas válidas. Por eso 1990 lleva en **una sola ficha** la reunificación de Alemania
+    y la salida de Mandela, que el libro fecha igual.
+  - ⚠ **Un año no puede quedar en dos fichas**: al ponerlo en una se libera de la otra.
+  - ⚠ El ángulo se saca del **rect real** (`getBoundingClientRect`), no de los 186 lógicos:
+    el lienzo va escalado con `transform`.
+- **R2 · la línea engancha LO QUE TOQUES, en el orden en que lo toques.** El primer boceto
+  la hacía **rechazar** la casilla equivocada y se le dijo a la autora por qué no: rechazar
+  hace **imposible fallar** (la ronda se aprobaría sola) y además juzga antes de
+  ¡VERIFICAR!, que es regla de la casa. El veredicto llega al verificar y la ruta correcta
+  sale en **dorado encima** de la del chico, como en los hilos del Tema 2.
+  - "Quiebran las empresas" entra **siempre** y es el arranque: sin punto de partida fijo
+    no hay cadena, solo un amasijo de flechas.
+  - El **orden del array `J7T5_CADENA` ES la respuesta** y sale del relato de la p. 94, de
+    la quiebra a las remesas. No reordenarlo sin releer esa página.
+  - ⚠ **El "estoy trazando" vive en una REFERENCIA, no en estado**, y **no se usa
+    `setPointerCapture`**: con la captura puesta en la casilla, los `pointermove` dejaban de
+    contarse sobre las demás y la línea se quedaba en la primera.
+- **R3 · el teclado lleva SIEMPRE las letras de la respuesta** y se completa con rellenos
+  hasta 12: sin eso habría que adivinar letras que no están. Respuestas **sin tilde**
+  (GUTIERREZ), porque el teclado no tiene tildes.
+  - ⚠ **Daniel Noboa queda FUERA del banco a propósito**: su apellido es el mismo que el de
+    Gustavo Noboa y la respuesta tecleada sería ambigua. Se nombra en los textos.
+  - La **pista rota dentro de cada presidente** (dos por cabeza), así que dos partidas con
+    el mismo presidente no dicen lo mismo.
+- ⚠ **Ninguna cara de persona real se dibuja ni se genera.** Mandela, Gorbachov y los ocho
+  presidentes se **nombran**. Si la autora recorta los retratos del libro (pp. 95-98) se
+  enchufan; mientras tanto la R3 se juega con la pista escrita, que ya la hace resoluble.
+- ⚠ **Dos choques del propio libro**, anotados para que nadie los "corrija" a ciegas: la
+  p. 96 cuenta que Gutiérrez venció en las elecciones de **2002** y el cuaderno (p. 88) lo
+  fecha **"2003-2005"** —el juego usa el período de gobierno—, y la p. 90 escribe "octubre
+  de 2022" donde la p. 98 dice **octubre de 2023**; con ese dato no se juega.
+
+### Imágenes del tema
+
+**13 archivos `assets/j7t5-*.jpg`**, entregados por la autora el 2026-11-24: `muro`,
+`urss`, `urna`, `valla`, `paz`, `www`, `fabrica`, `banco`, `carrito`, `foco`, `maleta`,
+`sobre`, `banda`. Llegaron a 1024×1024 y **5 476 KB**; a 360 px pesan **231 KB**.
+
+```bash
+node .planning/optimizar-j7t5.js <carpeta-de-respaldo-fuera-del-repo>
+```
+
+⚠ **Se renombraron de `j7t4-` a `j7t5-`**: la autora las generó cuando este tema todavía
+se creía el 4, y ese prefijo se lo quedó el tema del petróleo, que se construía en
+paralelo. Las seis de aquel (`pozo`, `refineria`, `carretera`, `paute`, `flopec`, `bosque`)
+no se tocaron.
+
+### QA del tema
+
+```bash
+node juegos/juego-12/.planning/e2e-l7t5.js        # perfecta 10 ⭐ · fallada 0 ⭐
+node juegos/juego-12/.planning/espacios-l7t5.js   # solapes, 3 viewports, 9 estados
+node juegos/juego-12/.planning/variedad-l7t5.js 8
+```
+
+**Verificado el 2026-11-30:** format-lint 15/15 · e2e perfecta **3/3 · 10 ⭐** y fallada
+**0/3 · 0 ⭐** con revelado en las tres rondas · solapes limpios en **27 estados** · variedad
+en 8 partidas: **R1 7/8 · R2 7/8 · R3 7/8 · 0 repeticiones seguidas** · 0 errores de
+consola · e2e de los Temas 1, 3 y 4 en verde después del cambio.
+
+### Dos fallos que destapó construirlo, y los dos eran de TODO el juego
+
+- 🐛 **El menú se caía con cinco temas.** Los gradientes de los botones son **cuatro**
+  (`GRAD_POS`) y el quinto pedía `GRAD_POS[4]`, que no existe: la pantalla entera reventaba
+  al abrir el Libro 7 y no salía ningún botón de tema. Ahora el color **cicla**
+  (`i % GRAD_POS.length`) y la rejilla usa **tres columnas** con 3, 5 o 6 temas (y 2×2 con
+  cuatro). **Cada vez que un libro estrena tema hay que mirar esta pantalla**, no solo los
+  scripts de QA de los temas anteriores.
+- 🐛 **La ilustración se tragaba el gesto.** Al apoyar el dedo sobre la imagen de una
+  casilla, el navegador arrancaba su **arrastre nativo de imagen** y los `pointermove`
+  dejaban de llegar: la ruta se quedaba en la primera casilla. `J7T3Fig` lleva ahora
+  `draggable={false}`, `pointerEvents: "none"` y `WebkitUserDrag: "none"` — **lo mismo que
+  ya tenía `J12Img`**, que por eso nunca dio este problema. Afecta a los Temas 3 y 5.
+
+⚠ **Trampa del e2e, apuntada:** `text=ERA` en Playwright casa por **subcadena y sin
+distinguir mayúsculas**, así que lo encontraba dentro de *primera*, *considera* o
+*gobernaron*. El año revelado lleva su propio asidero `data-qa="era"`.
