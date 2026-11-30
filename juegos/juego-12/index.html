@@ -5510,12 +5510,17 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
   verifyRef.current = verificar;
 
   const act = hechos.filter((h) => h.id === activo)[0] || hechos[0];
-  const falla = verified ? hechos.filter((h) => puesto[h.id] !== h.y)[0] : null;
+
   // ⚠ NO HAY BANDA ABAJO en esta ronda (2026-11-30): reservarle sitio dejaba una franja
   //   vacia de 85 px al pie del carril y la autora la marco en rojo. El revelado se mete
   //   en la COLUMNA IZQUIERDA, que al verificar cambia al hecho fallado -su foto, su
   //   titulo y su dato-, asi el carril queda lleno mientras se juega y al revelar.
-  const muestra = verified ? (falla || hechos[0]) : act;
+  // ⚠ NO SALTA AL VERIFICAR (2026-11-30, la autora: *"se regresa al primer ejercicio,
+  //   deberia quedarse en el ultimo"*). Antes la columna cambiaba al primer hecho fallado
+  //   y, como el primero suele ser otro, soltaba un dato que no venia a cuento del
+  //   ejercicio que el chico acababa de resolver. Ahora se queda en el hecho activo: lo
+  //   que fallo cada ficha ya lo canta su pastilla ERA ---- de abajo.
+  const muestra = act;
 
   return (
     // ⚠ space-between sobre el alto COMPLETO del carril: nada de un bloque corto centrado

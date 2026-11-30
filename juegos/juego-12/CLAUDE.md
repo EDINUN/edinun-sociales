@@ -1967,3 +1967,9 @@ ronda seguía jugándose tres veces. Ahora es **un presidente y una estrella**, 
 baja de **10 a 8 ⭐** (3 rueda + 4 ruta + 1 buscador) — lo eligió la autora sabiendo el
 cambio. Cayeron el salto automático al siguiente apellido y el borrado que retrocedía de
 caso. `e2e-l7t5` espera ya 8/0.
+
+**R1 · el revelado ya no salta (2026-11-30).** La columna izquierda cambiaba al *primer
+hecho fallado*, así que soltaba el dato de un hecho que no era el que el chico acababa de
+resolver (la autora: *"no debería decir nada de la caída del comunismo"*). Ahora
+`muestra = act`: se queda en el hecho activo. Lo que falló cada ficha ya lo canta su
+pastilla `ERA ----`.
