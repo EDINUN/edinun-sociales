@@ -125,7 +125,8 @@ async function r2(p, bien) {
 // ── R3 · buscador 1999 (teclear el apellido) ──
 async function r3(p, bien) {
   await p.waitForSelector("text=¿De qué presidente habla la pista?");
-  for (let n = 0; n < 3; n++) {
+  // ⚠ UN SOLO presidente desde el 2026-11-30 (antes eran tres seguidos).
+  for (let n = 0; n < 1; n++) {
     const pista = await p.evaluate(() => {
       const d = Array.from(document.querySelectorAll("div")).filter((x) => x.children.length === 0 && x.textContent.indexOf("«") === 0);
       return d.length ? d[d.length - 1].textContent : "";
@@ -161,7 +162,9 @@ async function r3(p, bien) {
     await r2(p, bien); await p.waitForTimeout(3800);   // ⚠ esta ronda va en `lento`
     await r3(p, bien);
     const e = await estrellas(p);                      // ⚠ leer YA: luego salta a resultados
-    const esperado = bien ? 10 : 0;
+    // 3 (rueda) + 4 (ruta) + 1 (buscador) = 8. Fueron 10 mientras el buscador
+    // preguntaba tres presidentes.
+    const esperado = bien ? 8 : 0;
     const ok = e === esperado && !errores.length;
     if (!ok) fallos++;
     console.log((bien ? "PERFECTA" : "FALLADA ") + "  ⭐ " + e + " (esperado " + esperado + ")  " + (errores.length ? "errores: " + errores.join(" | ") : "sin errores de consola") + "  " + (ok ? "OK" : "X"));

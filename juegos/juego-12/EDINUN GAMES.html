@@ -5557,7 +5557,7 @@ function L7T5R1Rueda({ onSolve, verifyRef, listo }) {
             <line x1={J7T5_DIAL / 2} y1={J7T5_DIAL / 2} x2={px(aguja, J7T5_RM - 10)} y2={py(aguja, J7T5_RM - 10)} stroke="#4fd8ff" strokeWidth="4" strokeLinecap="round" opacity={verified ? 0.3 : 0.95} />
             <circle cx={J7T5_DIAL / 2} cy={J7T5_DIAL / 2} r="19" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.3)" strokeWidth="2" />
           </svg>
-          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.75)", pointerEvents: "none", letterSpacing: "0.1em" }}>GIRA</div>
+          <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", fontFamily: "var(--ed-font-mono)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.75)", pointerEvents: "none", letterSpacing: "0.1em", textIndent: "0.1em" }}>GIRA</div>
         </div>
       </div>
 
@@ -5639,8 +5639,13 @@ const J7T5_CADENA = [
 // Cinco huecos fijos: tres arriba y dos abajo, centrados. Que ficha cae en cual se sortea.
 // ⚠ Las casillas dejan 28 px de aire entre si: pegadas, al arrastrar en diagonal el
 //   dedo cruzaba la casilla de en medio y la enganchaba sin querer.
-const J7T5_CW = 132, J7T5_CH = 112;
-const J7T5_HUECOS = [{ x: 0, y: 0 }, { x: 160, y: 0 }, { x: 320, y: 0 }, { x: 80, y: 182 }, { x: 240, y: 182 }];
+const J7T5_CW = 132, J7T5_CH = 124;
+// ⚠ PASILLO DE 24 PX entre filas (2026-11-30). Eran 70 y la autora los marco en rojo:
+//   una franja vacia a lo ancho del tablero. Se pusieron anchos para que un arrastre en
+//   diagonal no enganchara la casilla del medio, pero de eso ya se encarga la zona viva
+//   CENTRADA de cada casilla (20% / 18% de margen), asi que el pasillo sobraba. Los 46 px
+//   liberados van a las casillas (112 -> 124 de alto) y al hueco antes de la tira.
+const J7T5_HUECOS = [{ x: 0, y: 0 }, { x: 160, y: 0 }, { x: 320, y: 0 }, { x: 80, y: 148 }, { x: 240, y: 148 }];
 const J7T5_R2_KEY = "edinun_j12_l7t5_r2_v1";
 
 function j7t4R2Build() {
@@ -5790,7 +5795,7 @@ function L7T5R2Ruta({ onSolve, verifyRef, onClear, listo }) {
     // ⚠ De ARRIBA ABAJO con huecos fijos, no "space-between": asi la banda del revelado
     //   no necesita reservar sitio (dejaba una franja vacia al pie) y al salir no empuja
     //   nada de lo de arriba.
-    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 12, height: "100%", width: "100%", paddingTop: 14, paddingBottom: 2, boxSizing: "border-box" }}>
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 16, height: "100%", width: "100%", paddingTop: 14, paddingBottom: 2, boxSizing: "border-box" }}>
       {/* ⚠ Alto FIJO (56): debajo del titulo va el subtitulo mientras se juega y el dato
           del libro al verificar. Mismo sitio, asi el tablero no se mueve al revelar y no
           hace falta reservar una banda al pie (la franja vacia que cazo la autora). */}
@@ -5913,9 +5918,12 @@ const J7T5_RELLENO = "ABCDEFGHILMNOPRSTUVZ";
 const J7T5_R3_KEY = "edinun_j12_l7t5_r3_v1";
 
 function j7t4R3Build() {
-  // 7 sobre 3 = 35 ternas. FIFO de 3, nunca cap = K.
-  const idx = j12PickIdx(J7T5_PRES, 3, J7T5_R3_KEY);
-  j12Commit(J7T5_R3_KEY, idx, 3);
+  // ⚠ UN SOLO PRESIDENTE POR PARTIDA (2026-11-30, la autora: *"solo quiero que se pueda
+  //   jugar una sola vez"*). Antes eran tres seguidos. Con la ronda valiendo 1 estrella
+  //   en vez de 3, el tema baja de 10 a 8; lo eligio ella sabiendo el cambio.
+  //   Para UN item el tope del FIFO es banco-1 = 6: asi nunca se agota la bolsa.
+  const idx = j12PickIdx(J7T5_PRES, 1, J7T5_R3_KEY);
+  j12Commit(J7T5_R3_KEY, idx, 6);
   return {
     casos: idx.map((i) => {
       const p = J7T5_PRES[i];
@@ -5940,19 +5948,11 @@ function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
   function teclear(c) {
     if (verified || esc[i].length >= act.r.length) return;
     setEsc((v) => { const o = v.slice(); o[i] = o[i] + c; return o; });
-    // Al completar un apellido, el foco salta solo al siguiente que falte.
-    if (esc[i].length + 1 === act.r.length) {
-      const sig = casos.map((_, k) => k).filter((k) => k !== i && esc[k].length < casos[k].r.length)[0];
-      if (sig !== undefined) setTimeout(() => setI(sig), 280);
-    }
   }
   function borrar() {
     if (verified) return;
-    if (esc[i].length > 0) { setEsc((v) => { const o = v.slice(); o[i] = o[i].slice(0, -1); return o; }); return; }
-    const prev = casos.map((_, k) => k).filter((k) => k !== i && esc[k].length > 0).pop();
-    if (prev === undefined) return;
-    setI(prev);
-    setEsc((v) => { const o = v.slice(); o[prev] = o[prev].slice(0, -1); return o; });
+    if (esc[i].length === 0) return;
+    setEsc((v) => { const o = v.slice(); o[i] = o[i].slice(0, -1); return o; });
   }
   const faltan = casos.filter((c, k) => esc[k].length < c.r.length).length;
   useEffectG(() => {
@@ -5962,7 +5962,7 @@ function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
   }, [esc, i, verified]);
   useEffectG(() => {
     if (!listo) return undefined;
-    listo(verified ? null : (faltan > 0 ? "Te " + (faltan === 1 ? "falta 1 apellido" : "faltan " + faltan + " apellidos") : null));
+    listo(verified ? null : (faltan > 0 ? "Falta el apellido" : null));
     return () => listo(null);
   }, [faltan, verified]);
 
@@ -5971,15 +5971,15 @@ function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
     setVerified(true);
     const aciertos = casos.filter((c, k) => esc[k] === c.r).length;
     onSolve(aciertos === casos.length, {
-      emoji: "💻", a: "Quién gobernó en cada caso",
+      emoji: "💻", a: "Quién gobernó en este caso",
       userAnswer: casos.map((c, k) => esc[k]).join(" · "),
       correctAnswer: casos.map((c) => c.n + " (" + c.a + ")").join(" · "),
     }, aciertos);
   }
   verifyRef.current = verificar;
 
-  // Para la banda: el primer caso fallado (o el primero, si no hubo fallos) y su OTRA pista.
-  const revelar = casos.filter((c, k) => esc[k] !== c.r)[0] || casos[0];
+  // El cierre cuenta la OTRA pista del libro sobre ese presidente.
+  const revelar = casos[0];
   const otraPista = (revelar.pistas || []).filter((x) => x !== revelar.pista)[0] || revelar.pista;
   verifyRef.current = verificar;
 
@@ -6042,12 +6042,12 @@ function L7T5R3Buscador({ onSolve, verifyRef, onClear, listo }) {
         )}
       </div>
 
-      {/* ⚠ NI PUNTOS NI CUADRITOS (2026-11-30, la autora por segunda vez: *"quiero que
-          haya un solo caso, no asi como se muestran 3 casos"*). En pantalla hay UNA
-          busqueda y nada mas: que falten apellidos ya lo canta el aviso del boton
-          VERIFICAR ("Te faltan 2 apellidos"), y los tres resultados salen juntos dentro
-          de la pantalla antigua al verificar. Tampoco hay banda abajo: reservarle sitio
-          dejaba una franja vacia como la que la autora marco en rojo en la R1. */}
+      {/* ⚠ UNA SOLA BUSQUEDA, y de verdad (2026-11-30, tercera vuelta). Primero se
+          quitaron los puntos y el rotulo "CASO 1 DE 3", pero la ronda seguia jugandose
+          tres veces seguidas; la autora: *"solo quiero que se pueda jugar una sola vez"*.
+          Ahora la ronda es UN presidente y vale 1 estrella: el tema baja de 10 a 8.
+          Tampoco hay banda abajo: reservarle sitio dejaba una franja vacia como la que la
+          autora marco en rojo en la R1. */}
     </div>
   );
 }

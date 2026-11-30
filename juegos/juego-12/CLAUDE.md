@@ -1947,3 +1947,23 @@ La culpa era del detector: medía **sin esperar a `document.fonts.ready`**. Si m
 del intercambio de fuentes, el texto va en la de respaldo, su caja tiene otro tamaño y
 salen solapes que no existen. Los ocho detectores `espacios-*.js` esperan ya a las
 tipografías dentro de `medir()`. Si alguno vuelve a marcar algo, va en serio.
+
+### Tercera vuelta del 2026-11-30 — el pasillo, la rueda y el caso único
+
+**R1 · la palabra GIRA.** La autora la vio descentrada. Se midió sobre los *píxeles* del
+rótulo (no sobre su caja) en seis tamaños de ventana: se desvía entre **0,4 y 0,6 px de
+lienzo** hacia la izquierda, que es exactamente el espaciado entre letras sobrante detrás
+de la «A». Compensado con `textIndent: "0.1em"`. Si vuelve a verse torcido, no es esto.
+
+**R2 · el pasillo entre filas.** Eran **70 px** y la autora los marcó en rojo. Bajan a
+**24**. Los 46 liberados: las casillas pasan de 112 a **124 px de alto** y queda un hueco
+de **33 px** entre la última fila y la tira de la ruta. El carril queda lleno (sobra 1 px;
+antes se desbordaba 13 por abajo). El pasillo ancho estaba para que un arrastre diagonal
+no enganchara la casilla del medio — de eso ya se encarga la **zona viva centrada** de
+cada casilla (20 % / 18 % de margen), así que sobraba.
+
+**R3 · un solo presidente.** Quitar los puntos y el rótulo «CASO 1 DE 3» no bastó: la
+ronda seguía jugándose tres veces. Ahora es **un presidente y una estrella**, y el tema
+baja de **10 a 8 ⭐** (3 rueda + 4 ruta + 1 buscador) — lo eligió la autora sabiendo el
+cambio. Cayeron el salto automático al siguiente apellido y el borrado que retrocedía de
+caso. `e2e-l7t5` espera ya 8/0.
