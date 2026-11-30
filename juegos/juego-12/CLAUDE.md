@@ -1701,6 +1701,13 @@ al mismo tiempo. **El Libro 7 pasa de 4 a 5 actividades** y el juego, a 8.
 
 **⭐ del tema: 3 + 4 + 3 = 10.**
 
+⚠ **La R3 vale 3 ⭐ preguntando UN SOLO presidente.** Rompe a propósito la regla de
+«+1 ⭐ por elemento resuelto»: al pasar la ronda de tres presidentes a uno, el tema cayó a
+8 ⭐, y la autora quiso volver a 10 **sin tocar cómo se juega** (2026-11-30), así que lo
+que se cambió es el PESO de la ronda. El reparto se calcula `3 * aciertos / casos.length`,
+de modo que si algún día vuelven a ser varios presidentes sigue cuadrando.
+📌 Consecuencia asumida: con un solo caso la ronda es **todo o nada**, 3 ⭐ o 0.
+
 ⚠ **"Girar" roza con la R2 del Tema 4** (el oleoducto). No es el mismo gesto —allí se
 **toca** una pieza y salta 90°, aquí se **arrastra** la rueda y la aguja sigue al dedo—
 pero la palabra se repite y conviene decírselo a la autora antes de dar el libro por
@@ -1874,9 +1881,9 @@ que queda bajo el enunciado (teclas 50×48, monitor 132).
 - **La R3 no enseña ni tres cuadritos ni tres puntos.** En pantalla hay **una sola
   búsqueda**. Que falten apellidos ya lo canta el aviso del botón VERIFICAR (*"Te faltan 2
   apellidos"*), y los tres resultados salen **juntos al verificar**, dentro de la pantalla.
-  ⚠ Siguen siendo **tres presidentes por partida** (3 ⭐ de las 10 del tema): lo que cambió
-  es que se juegan **de uno en uno**. Si alguna vez se quiere un único presidente por
-  ronda hay que rehacer el reparto de estrellas del tema entero.
+  ⚠ **Y acabaron siendo UNO SOLO.** Primero se jugaban los tres de uno en uno; ese mismo
+  día la autora pidió *"solo quiero que se pueda jugar una sola vez"*, así que la ronda
+  vale **1 ⭐** y el tema **8**, no 10.
 
 **Verificado otra vez el 2026-11-30:** format-lint 15/15 · e2e perfecta **10 ⭐** y fallada
 **0 ⭐** · solapes limpios en 27 estados y 3 viewports · variedad sin repetir · e2e de los

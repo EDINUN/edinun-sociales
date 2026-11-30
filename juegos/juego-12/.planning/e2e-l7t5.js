@@ -162,9 +162,11 @@ async function r3(p, bien) {
     await r2(p, bien); await p.waitForTimeout(3800);   // ⚠ esta ronda va en `lento`
     await r3(p, bien);
     const e = await estrellas(p);                      // ⚠ leer YA: luego salta a resultados
-    // 3 (rueda) + 4 (ruta) + 1 (buscador) = 8. Fueron 10 mientras el buscador
-    // preguntaba tres presidentes.
-    const esperado = bien ? 8 : 0;
+    // 3 (rueda) + 4 (ruta) + 3 (buscador) = 10.
+    // ⚠ El buscador pregunta UN SOLO presidente y aun así vale 3: la autora quiso
+    // recuperar las 10 del tema sin tocar como se juega, asi que se cambio el PESO de la
+    // ronda, no la mecanica. Con un solo caso es todo o nada: 3 o 0.
+    const esperado = bien ? 10 : 0;
     const ok = e === esperado && !errores.length;
     if (!ok) fallos++;
     console.log((bien ? "PERFECTA" : "FALLADA ") + "  ⭐ " + e + " (esperado " + esperado + ")  " + (errores.length ? "errores: " + errores.join(" | ") : "sin errores de consola") + "  " + (ok ? "OK" : "X"));
