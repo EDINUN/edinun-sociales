@@ -57,12 +57,15 @@ function L8Enunciado({ children }) {
     </div>
   );
 }
-// ⚠ 266 y no 318: con la bandeja llena (seis rótulos, que ocupan dos filas) el
-//   contenido subía por encima del carril y el enunciado se metía debajo del
-//   bloque RONDA del HUD. Lo cazó espacios-l8t4.js en los tres viewports, en el
-//   estado "R1 sin colocar", que es justo el más alto. Bajó de 286 a 266 al
-//   meter el enunciado en su cuadro celeste, que ocupa ~20 px más de alto.
-const J11_L8_MAPA_H = 266;
+// Alto del mapa dentro del carril de 462. La cuenta del peor caso (bandeja con
+// los seis rótulos, que ocupan DOS filas, + pie escrito tras verificar):
+//   enunciado 34 + 10 + MAPA + 10 + bandeja 62 = 116 + MAPA.
+// Con 330 quedan 446 de 462. Antes estaba en 266 y dejaba una franja muerta
+// debajo del mapa que la autora señaló el 2026-12-01.
+// ⚠ Si se toca el enunciado o la bandeja, rehacer esta cuenta y volver
+//   a pasar espacios-l8t4.js en los tres viewports (el estado más alto es
+//   "R1 sin colocar").
+const J11_L8_MAPA_H = 330;
 const J11_L8_MAPA_W = Math.round((J11_L8_MAPA.w * J11_L8_MAPA_H) / J11_L8_MAPA.h);
 
 // Los 18 rótulos del banco, con el nombre que ve el chico (el del libro) y el
@@ -95,6 +98,8 @@ const J11_L8_ROTULOS = [
 //   espacios-l8t4.js. Si cambia el banco o el tamaño de la pastilla, se vuelve a
 //   generar y la lista se actualiza sola.
 const J11_L8_CHOCAN = J11_L8_MAPA.choques;
+// Recorta un valor a un tramo. Para que las pastillas del mapa no se salgan.
+const j11L8Dentro = (v, min, max) => Math.max(min, Math.min(max, v));
 const J11_L8_R1_KEY = "j11-l8t4-r1";
 const J11_L8_GRUPOS = ["relieve", "rios", "lagos", "cumbres", "aguas"];
 
@@ -214,7 +219,7 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
     if (verificado) return;
     e.preventDefault();
     setEnMano(clave);
-    setArrastre({ x: e.clientX, y: e.clientY, clave });
+    setArrastre({ x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, clave, desde: null });
     const R = rotulos.find((r) => r.k === clave);
     if (say && R) say("En la mano:\n" + R.n);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
@@ -222,21 +227,33 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
   function mover(e) { if (arrastre) setArrastre((a) => (a ? { ...a, x: e.clientX, y: e.clientY } : a)); }
   function soltar(e) {
     if (!arrastre) return;
-    const destino = chinchetaEn(e.clientX, e.clientY);
+    // ⚠ Si el rótulo salió de una chincheta y el dedo NO se movió, es un TOQUE
+    //   seco: el rótulo se queda en la mano y vuelve a la bandeja. Sin esto, la
+    //   chincheta de origen queda debajo del dedo al soltar y se lo traga otra
+    //   vez, así que no habría forma de quitar un rótulo tocándolo.
+    const quieto = arrastre.desde && Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0) < 7;
+    const destino = quieto ? null : chinchetaEn(e.clientX, e.clientY);
     soltarEn(arrastre.clave, destino);
     setArrastre(null);
     if (destino) setEnMano(null);
   }
 
-  // Respaldo táctil: rótulo en la mano + toque en la chincheta.
-  function tocarChincheta(clave) {
+  // Una chincheta OCUPADA se puede volver a arrastrar: el rótulo se despega y
+  // viaja con el dedo, así que se MUEVE de una chincheta a otra sin pasar por la
+  // bandeja (lo pidió la autora el 2026-12-01). Si se suelta fuera de toda
+  // chincheta vuelve a la bandeja, en la mano — y un toque seco (bajar y subir
+  // en el sitio) cae justo en ese caso, que es el respaldo táctil de siempre.
+  function tocarChincheta(clave, e) {
     if (verificado) return;
     if (puesto[clave]) {
-      // Tocar una chincheta ocupada devuelve su rótulo a la bandeja, en la mano.
       const vuelve = puesto[clave];
       setPuesto((p) => { const o = {}; Object.keys(p).forEach((k) => { if (k !== clave) o[k] = p[k]; }); return o; });
       setOrden((o) => o.filter((k) => k !== clave));
       setEnMano(vuelve);
+      if (e) {
+        setArrastre({ x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, clave: vuelve, desde: clave });
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       const R = rotulos.find((r) => r.k === vuelve);
       if (say && R) say("En la mano:\n" + R.n);
       return;
@@ -298,12 +315,25 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
           // Ámbar mientras se juega; verde/rojo SOLO al verificar (regla 20).
           const col = acierto ? "#2ecc8f" : fallo ? "#ff6b6b" : ocupada ? "#f2c260" : "rgba(255,255,255,0.55)";
           const puesta = rotulos.find((x) => x.k === ocupada);
+          // ⚠ La PASTILLA se mete dentro del mapa aunque la chincheta esté al
+          //   borde: centrada en el punto, al Océano Atlántico (x=389) se le
+          //   salía media palabra por la derecha y al revelado de los Andes
+          //   (y=411) se le cortaba el borde de abajo. Se recorta la posición,
+          //   no el texto — el desplazamiento es de pocos píxeles y la
+          //   chincheta sigue quedando debajo de su pastilla.
+          const px = j11L8Dentro(pin.x, 48, J11_L8_MAPA.w - 48);
+          const pyAlto = j11L8Dentro(pin.y, 23, J11_L8_MAPA.h);
+          const pyBajo = j11L8Dentro(pin.y, 0, J11_L8_MAPA.h - 31);
           return (
-            <g key={r.k} data-qa="chincheta" data-k={r.k} onPointerDown={(e) => { e.stopPropagation(); tocarChincheta(r.k); }} style={{ cursor: verificado ? "default" : "pointer" }}>
+            <g key={r.k} data-qa="chincheta" data-k={r.k}
+              onPointerDown={(e) => { e.stopPropagation(); tocarChincheta(r.k, e); }}
+              onPointerMove={(e) => { e.stopPropagation(); mover(e); }}
+              onPointerUp={(e) => { e.stopPropagation(); soltar(e); }}
+              style={{ cursor: verificado ? "default" : (ocupada ? "grab" : "pointer") }}>
               <circle cx={pin.x} cy={pin.y} r={13} fill="transparent" />
               <circle cx={pin.x} cy={pin.y} r={ocupada ? 5.5 : 5} fill={col} stroke="#0b1430" strokeWidth="1.4" />
               {ocupada && (
-                <g transform={`translate(${pin.x}, ${pin.y - 10})`}>
+                <g transform={`translate(${px}, ${pyAlto - 10})`}>
                   <rect x={-46} y={-11} width={92} height={16} rx={8} fill={col} />
                   <text x={0} y={1} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8, fill: "#06303f", pointerEvents: "none" }}>
                     {puesta ? puesta.n : ""}
@@ -313,7 +343,7 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
               {/* ⚠ Al revelar, la correcta GRITA (regla 33): verde sólido bajo la
                   chincheta, sin borrar lo que puso el chico, que sigue arriba. */}
               {(fallo || vacia) && (
-                <g transform={`translate(${pin.x}, ${pin.y + 13})`}>
+                <g transform={`translate(${px}, ${pyBajo + 13})`}>
                   <rect x={-46} y={0} width={92} height={16} rx={8} fill="#2ecc8f" />
                   <text x={0} y={12} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8, fill: "#06381f", pointerEvents: "none" }}>
                     {r.n}
@@ -325,8 +355,21 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
         })}
       </svg>
 
-      {/* Bandeja de rótulos */}
-      <div data-qa="bandeja" style={{ width: 452, minHeight: 44, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", justifyContent: "center" }}>
+      {/* Bandeja de rótulos. ⚠ 410 y no 452: a 452 el rótulo del extremo
+          izquierdo pisa el nombre de la guía, que acaba en x=228. */}
+      <div data-qa="bandeja" style={{ width: 410, minHeight: 44, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", justifyContent: "center" }}>
+        {/* ⚠ La bandeja vacía NO se queda muda. Al colocar el último rótulo el
+            hueco se quedaba en blanco y no se veía que ya tocaba seguir; lo pidió
+            la autora el 2026-12-01 ("debería verse algo así como de listo").
+            Ocupa el mismo sitio que ocupaban los rótulos, así que no mueve nada.
+            ⚠ Es un AVISO, no una corrección: no dice si están bien puestos. */}
+        {!verificado && enBandeja.length === 0 && (
+          <div data-qa="bandeja-lista" style={{
+            padding: "6px 16px", borderRadius: 999, background: "rgba(242,194,96,0.16)",
+            border: "1.5px solid rgba(242,194,96,0.6)", fontFamily: "var(--ed-font-ui)",
+            fontWeight: 800, fontSize: 12, color: "#fce9a8", whiteSpace: "nowrap",
+          }}>Ya están todos. Pulsa ¡VERIFICAR!</div>
+        )}
         {enBandeja.map((r) => (
           <div key={r.k} data-qa="rotulo"
             onPointerDown={(e) => tomar(r.k, e)} onPointerMove={mover} onPointerUp={soltar}
@@ -340,11 +383,6 @@ function L8T4R1Mapa({ onSolve, verifyRef, say, onClear, listo }) {
               color: enMano === r.k ? "#3a2608" : "#fce9a8", whiteSpace: "nowrap",
             }}>{r.n}</div>
         ))}
-      </div>
-
-      {/* ⚠ 410 y no 452: a 452 el pie pisa el nombre de la guía, que acaba en 228. */}
-      <div data-qa="pie" style={{ width: 410, minHeight: 26, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado ? "En verde, el nombre que iba en cada chincheta." : ""}
       </div>
 
       {arrastre && (() => {
@@ -456,20 +494,38 @@ function L8T4R2Balanzas({ onSolve, verifyRef, say, onClear, listo }) {
     const fallo = verificado && elegido && !esGanador;
     // ⚠ Al revelar, la correcta GRITA aunque el chico no la hubiera tocado.
     const revela = verificado && !elegido && esGanador;
-    const borde = acierto || revela ? "#2ecc8f" : fallo ? "#ff6b6b" : elegido ? "#f2c260" : "rgba(242,194,96,0.4)";
-    const fondo = acierto || revela ? "rgba(46,204,143,0.28)" : fallo ? "rgba(255,107,107,0.25)" : elegido ? "rgba(242,194,96,0.2)" : "rgba(0,0,0,0.34)";
+    // ⚠ Al revelar, la correcta GRITA (regla 33) y la fallada se ve fallada.
+    //   Con los dos lados en color translúcido sobre el fondo verde del juego
+    //   quedaban casi iguales — la autora lo cazó el 2026-12-01: "quiero que se
+    //   note más cuál fue la correcta y cuál la incorrecta". Ahora el que gana
+    //   va en VERDE SÓLIDO con letra oscura y su ✓, el fallado en ROJO SÓLIDO
+    //   con su ✗, y el lado que no entra en juego se apaga para que el contraste
+    //   sea máximo. El que eligió el chico sigue viéndose, no se borra.
+    const ganador = verificado && esGanador;
+    const apagado = verificado && !esGanador && !elegido;
+    const borde = ganador ? "#1b9c6c" : fallo ? "#c4392f" : elegido ? "#f2c260" : "rgba(242,194,96,0.4)";
+    const fondo = ganador ? "#2ecc8f" : fallo ? "#ff6b6b" : elegido ? "rgba(242,194,96,0.2)" : "rgba(0,0,0,0.34)";
+    const tinta = ganador ? "#06381f" : fallo ? "#4a0f0f" : "#fce9a8";
+    const cifra = ganador || fallo ? tinta : "#fff";
     return (
       <div data-qa="ficha" onClick={() => tocar(i, lado)}
         style={{
-          width: 176, padding: "6px 8px", borderRadius: 12, cursor: verificado ? "default" : "pointer",
-          background: fondo, border: "1.5px solid " + borde,
-          boxShadow: acierto || revela ? "0 0 14px rgba(46,204,143,0.55)" : "none",
+          position: "relative", width: 182, padding: "13px 10px", borderRadius: 12,
+          cursor: verificado ? "default" : "pointer",
+          background: fondo, border: (ganador || fallo ? 2.5 : 1.5) + "px solid " + borde,
+          boxShadow: ganador ? "0 0 20px rgba(46,204,143,0.8)" : fallo ? "0 0 12px rgba(255,107,107,0.45)" : "none",
+          opacity: apagado ? 0.4 : 1,
           transform: volcado[i] ? (elegido ? "translateY(5px)" : "translateY(-5px)") : "none",
-          transition: "transform 0.25s ease, background 0.2s, border-color 0.2s",
+          transition: "transform 0.25s ease, background 0.2s, border-color 0.2s, opacity 0.2s",
           textAlign: "center",
         }}>
-        <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10.5, color: "#fce9a8", lineHeight: 1.15 }}>{f.n}</div>
-        <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13, color: "#fff", lineHeight: 1.2 }}>{f.v}</div>
+        {/* ⚠ El ✓/✗ va EN LA MISMA LÍNEA del nombre, no de sello suelto: como
+            sello pisaba el rótulo del récord y, metido dentro, el nombre del
+            país (lo cazó espacios-l8t4.js las dos veces). */}
+        <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 12, color: tinta, lineHeight: 1.2 }}>
+          {(ganador ? "✓ " : fallo ? "✗ " : "") + f.n}
+        </div>
+        <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 15, color: cifra, lineHeight: 1.25 }}>{f.v}</div>
       </div>
     );
   }
@@ -480,198 +536,320 @@ function L8T4R2Balanzas({ onSolve, verifyRef, say, onClear, listo }) {
         Inclina cada balanza hacia el que gana.
       </div>
 
-      <div style={{ width: 452, display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* El carril da 462 de alto y las tres balanzas ocupaban ~320: sobraba una
+          franja muerta abajo que la autora señaló el 2026-12-01. Se reparte ese
+          aire dentro de las balanzas (fichas y rótulos más grandes, más hueco
+          entre ellas), no en márgenes vacíos. */}
+      <div style={{ width: 452, display: "flex", flexDirection: "column", gap: 16 }}>
         {duelos.map((d, i) => (
-          <div key={i} data-qa="balanza" style={{ padding: "7px 10px 9px", borderRadius: 14, background: "rgba(0,0,0,0.26)", border: "1.5px solid rgba(242,194,96,0.3)" }}>
-            <div style={{ textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10, letterSpacing: "0.05em", color: "#9fe8ff", textTransform: "uppercase", marginBottom: 5 }}>{d.t}</div>
+          <div key={i} data-qa="balanza" style={{ padding: "12px 12px 14px", borderRadius: 14, background: "rgba(0,0,0,0.26)", border: "1.5px solid rgba(242,194,96,0.3)" }}>
+            <div style={{ textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11, letterSpacing: "0.05em", color: "#9fe8ff", textTransform: "uppercase", marginBottom: 9 }}>{d.t}</div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               <Ficha d={d} i={i} lado="izq" />
-              <div style={{ width: 36, textAlign: "center", fontSize: 17, lineHeight: 1, color: volcado[i] ? "#f2c260" : "rgba(255,255,255,0.45)", transform: volcado[i] === "izq" ? "rotate(-12deg)" : volcado[i] === "der" ? "rotate(12deg)" : "none", transition: "transform 0.25s ease, color 0.2s" }}>⚖️</div>
+              <div style={{ width: 32, textAlign: "center", fontSize: 20, lineHeight: 1, color: volcado[i] ? "#f2c260" : "rgba(255,255,255,0.45)", transform: volcado[i] === "izq" ? "rotate(-12deg)" : volcado[i] === "der" ? "rotate(12deg)" : "none", transition: "transform 0.25s ease, color 0.2s" }}>⚖️</div>
               <Ficha d={d} i={i} lado="der" />
             </div>
           </div>
         ))}
       </div>
-
-      <div data-qa="pie" style={{ width: 410, minHeight: 24, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado ? "En verde, el que gana cada récord." : ""}
-      </div>
     </div>
   );
 }
 
+
 // ══════════════════════════════════════════════════════════════════
-// R3 · "Infla la burbuja" — ESTIRAR hasta una magnitud.
+// R3 · "La lupa viajera" — BUSCAR con una lupa sobre el mapa.
 //
-// El gráfico de burbujas de la p. 97, tocable. Tres burbujas de referencia ya
-// puestas con su cifra y tres vacías: se estiran hasta el tamaño que les toca.
-// UNA SOLA JUGADA (regla 8).
+// El mapa está MUDO: ningún país dice su nombre. Se arrastra una lupa por
+// encima y solo lo que queda debajo se destapa (nombre + habitantes). Arriba
+// hay tres pistas con una cifra; hay que barrer el mapa hasta dar con el país
+// de cada una y soltar la lupa ahí. UNA SOLA JUGADA: las tres y a verificar.
 //
-// ⚠ SE RESUELVE MIRANDO (regla 18): las de referencia dan la escala.
-// ⚠ El ÁREA es proporcional a la población, como el gráfico del libro — por eso
-//   el radio va con la raíz cuadrada, no con el número.
+// ⚠ POR QUÉ ESTA Y NO "INFLA LA BURBUJA" (2026-12-01): estirar una burbuja
+//   hasta una cifra es, para las manos, lo mismo que inclinar la balanza de la
+//   R2 — mirar dos números y compararlos. La autora lo dijo sin rodeos: "se me
+//   hace aburrida". Aquí el gesto es BUSCAR, y el dato está escondido.
+// ⚠ Y POR QUÉ NO SE PARECE A LA R1 aunque las dos usen mapa: en la R1 TRAES un
+//   nombre y lo COLOCAS; aquí no traes nada, lo BUSCAS. La información no está
+//   a la vista hasta que la lupa pasa por encima.
+// ⚠ SE RESUELVE MIRANDO (regla 18): la cifra de la pista está escrita en el
+//   propio país, bajo la lupa. No hay que saberse la tabla.
+// ⚠ TODO SE PUEDE QUITAR (regla 19): soltar la lupa sobre un país ya marcado lo
+//   desmarca, y BORRAR saca la última marca.
+// ⚠ NADA VERDE NI ROJO ANTES DE VERIFICAR (regla 20): marcado = ÁMBAR.
+// ⚠ Las cifras son las de la tabla de la p. 97. Ninguna inventada (regla 10).
+// ⚠ El mapa sale de Natural Earth (.planning/gen-mapa-lupa-l8.js), país por
+//   país, con el ancla de cada marca sacada del interior de su geometría.
 // ══════════════════════════════════════════════════════════════════
 
-// Los diez países más poblados de la p. 97, en millones de habitantes.
-const J11_L8_POBLACION = [
-  { n: "Estados Unidos", v: 329.1 }, { n: "Brasil", v: 211.1 }, { n: "México", v: 127.6 },
-  { n: "Colombia", v: 50.3 }, { n: "Argentina", v: 44.8 }, { n: "Canadá", v: 37.4 },
-  { n: "Venezuela", v: 32.5 }, { n: "Perú", v: 28.5 }, { n: "Chile", v: 19.0 },
-  { n: "Guatemala", v: 17.6 },
-];
-// Radio = K * raiz(poblacion). K sale de que la mayor (329,1) mida 56 px.
-const J11_L8_K = 56 / Math.sqrt(329.1);
-const j11L8Radio = (v) => J11_L8_K * Math.sqrt(v);
-const J11_L8_RMIN = 8, J11_L8_RMAX = 62;
-// ⚠ TOLERANCIA sobre el RADIO, no sobre la población: es lo que el chico mueve.
-//   Y con un SUELO de 3,5 px: un 12 % de la burbuja más chica del banco
-//   (Guatemala, 17,6 millones -> 12,9 px) son 1,5 px de lienzo, que a esa escala
-//   es puntería imposible con el dedo. El suelo no la regala: estirar al mínimo
-//   (8 px) sigue estando fuera.
-const J11_L8_TOL = 0.12, J11_L8_TOL_MIN = 3.5;
-const j11L8Acierta = (r, ok) => r !== null && Math.abs(r - ok) <= Math.max(ok * J11_L8_TOL, J11_L8_TOL_MIN);
-const J11_L8_R3_KEY = "j11-l8t4-r3";
+const J11_L8_LUPA_W = 350;
+const J11_L8_LUPA_H = Math.round((J11_L8_LUPA.h * J11_L8_LUPA_W) / J11_L8_LUPA.w);
+const J11_L8_LUPA_R = 26;          // radio de la lupa, en unidades del mapa
 
-function j11L8R3Build() {
-  const idx = j11PickIdx(J11_L8_POBLACION, 3, J11_L8_R3_KEY);
-  j11Commit(J11_L8_R3_KEY, idx, 5);
-  const pedidos = idx.map((i) => J11_L8_POBLACION[i]);
-  // Las referencias son otras tres, repartidas de grande a pequeña para que la
-  // escala se lea de un vistazo.
-  const resto = J11_L8_POBLACION.filter((p) => !pedidos.some((q) => q.n === p.n))
-    .sort((a, b) => b.v - a.v);
-  const refs = [resto[0], resto[Math.floor(resto.length / 2)], resto[resto.length - 1]];
-  return { pedidos, refs };
+// Los diez de la tabla de población de la p. 97, en millones de habitantes.
+const J11_L8_PAISES = {
+  USA: { n: "Estados Unidos", v: 329.1 }, BRA: { n: "Brasil", v: 211.1 },
+  MEX: { n: "México", v: 127.6 }, COL: { n: "Colombia", v: 50.3 },
+  ARG: { n: "Argentina", v: 44.8 }, CAN: { n: "Canadá", v: 37.4 },
+  VEN: { n: "Venezuela", v: 32.5 }, PER: { n: "Perú", v: 28.5 },
+  CHL: { n: "Chile", v: 19.0 }, GTM: { n: "Guatemala", v: 17.6 },
+};
+// ⚠ Guatemala se destapa con la lupa pero NUNCA se pide: a esta escala mide
+//   10 px y acertarla sería puntería, no geografía.
+const J11_L8_LUPA_BANCO = ["USA", "BRA", "MEX", "COL", "ARG", "CAN", "VEN", "PER", "CHL"];
+const J11_L8_LUPA_KEY = "j11-l8t4-r3-lupa";
+const j11L8Cifra = (v) => String(v).replace(".", ",");
+// El nombre lo da el mapa (están TODOS los países de América); la cifra, solo
+// los diez que publica la tabla de la p. 97.
+const j11L8Nombre = (iso) => J11_L8_LUPA.nombres[iso] || iso;
+const j11L8Hab = (iso) => (J11_L8_PAISES[iso] ? j11L8Cifra(J11_L8_PAISES[iso].v) + " millones" : null);
+
+function j11L8LupaBuild() {
+  const idx = j11PickIdx(J11_L8_LUPA_BANCO, 3, J11_L8_LUPA_KEY);
+  // Cap 5 sobre banco de 9. ⚠ Nunca cap = 3 (= K): partiría el banco en grupos
+  // fijos que se alternarían idénticos en cada recarga.
+  j11Commit(J11_L8_LUPA_KEY, idx, 5);
+  return idx.map((i) => J11_L8_LUPA_BANCO[i]);
 }
 
-function L8T4R3Burbujas({ onSolve, verifyRef, say, onClear, listo }) {
-  const [{ pedidos, refs }] = useStateG(j11L8R3Build);
-  const [radios, setRadios] = useStateG(() => pedidos.map(() => null));
-  const [estirando, setEstirando] = useStateG(null);
+function L8T4R3Lupa({ onSolve, verifyRef, say, onClear, listo }) {
+  const [pistas] = useStateG(j11L8LupaBuild);
+  const [puesto, setPuesto] = useStateG({});      // ISO -> índice de pista
+  const [orden, setOrden] = useStateG([]);        // para que BORRAR saque la última
+  const [lupa, setLupa] = useStateG({ x: 52, y: 232 });   // en unidades del mapa
+  const [moviendo, setMoviendo] = useStateG(false);
   const [verificado, setVerificado] = useStateG(false);
-  const cajaRef = useRefG(null);
+  const svgRef = useRefG(null);
+  const paisRef = useRefG({});
 
-  const faltan = radios.filter((r) => r === null).length;
+  const asignadas = pistas.map((p, i) => Object.keys(puesto).find((k) => puesto[k] === i) || null);
+  const activa = asignadas.indexOf(null);
+  const faltan = asignadas.filter((a) => a === null).length;
 
   useEffectG(() => {
-    if (listo) listo(verificado ? null : (faltan > 0 ? "Falta estirar " + faltan : null));
+    if (listo) listo(verificado ? null : (faltan > 0 ? "Falta encontrar " + faltan : null));
   }, [faltan, verificado, listo]);
-  useEffectG(() => { if (onClear) onClear(null); }, [onClear]);
 
-  // Cada burbuja editable vive en su celda; el radio es la distancia del dedo al
-  // centro de la celda. ⚠ Por el scale() del lienzo, todo pasa por el rect real.
-  function radioDesde(i, clientX, clientY) {
-    const celda = cajaRef.current.querySelector('[data-celda="' + i + '"]');
-    if (!celda) return null;
-    const r = celda.getBoundingClientRect();
-    const escala = r.width / 142;  // 142 = ancho lógico de la celda
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const d = Math.hypot(clientX - cx, clientY - cy) / escala;
-    return Math.max(J11_L8_RMIN, Math.min(J11_L8_RMAX, d));
+  useEffectG(() => {
+    if (!onClear) return;
+    onClear(verificado ? null : { puede: orden.length > 0, fn: quitarUltima });
+  }, [orden, verificado, onClear]);
+
+  function quitar(iso) {
+    setPuesto((p) => { const o = {}; Object.keys(p).forEach((k) => { if (k !== iso) o[k] = p[k]; }); return o; });
+    setOrden((o) => o.filter((k) => k !== iso));
   }
-  function abajo(i, e) {
+  function quitarUltima() {
+    if (!orden.length) return;
+    quitar(orden[orden.length - 1]);
+    if (say) say(null);
+  }
+
+  // ⚠ El lienzo va escalado con transform: scale(), así que un píxel de pantalla
+  //   NO es un píxel del dibujo: todo pasa por el rect real del SVG.
+  function enMapa(cx, cy) {
+    const r = svgRef.current.getBoundingClientRect();
+    return {
+      x: ((cx - r.left) / r.width) * J11_L8_LUPA.w,
+      y: ((cy - r.top) / r.height) * J11_L8_LUPA.h,
+    };
+  }
+  // Qué país hay bajo un punto. Se le pregunta al propio trazado del país, que
+  // es quien sabe su forma; la caja solo sirve de respaldo.
+  // ⚠ Si el punto cae dentro de VARIOS países, gana el MÁS PEQUEÑO. El trazado
+  //   aligerado de un país grande se come al vecino chico por el borde: así la
+  //   lupa decía "Perú" estando sobre Ecuador, que fue justo donde se atascó la
+  //   autora. El pequeño nunca se traga al grande, así que el desempate por
+  //   tamaño siempre acierta.
+  function paisEn(x, y) {
+    const claves = Object.keys(J11_L8_LUPA.paises);
+    const area = (k) => J11_L8_LUPA.cajas[k][2] * J11_L8_LUPA.cajas[k][3];
+    let mejor = null;
+    claves.forEach((k) => {
+      const el = paisRef.current[k];
+      let dentro = false;
+      if (el && el.isPointInFill) {
+        try { dentro = el.isPointInFill(new DOMPoint(x, y)); } catch (err) { dentro = false; }
+      } else {
+        const c = J11_L8_LUPA.cajas[k];   // respaldo si no hay isPointInFill
+        dentro = x >= c[0] && x <= c[0] + c[2] && y >= c[1] && y <= c[1] + c[3];
+      }
+      if (dentro && (mejor === null || area(k) < area(mejor))) mejor = k;
+    });
+    return mejor;
+  }
+
+  const bajoLupa = paisEn(lupa.x, lupa.y);
+
+  function abajo(e) {
     if (verificado) return;
     e.preventDefault();
-    setEstirando(i);
-    const r = radioDesde(i, e.clientX, e.clientY);
-    if (r !== null) setRadios((rs) => rs.map((x, j) => (j === i ? r : x)));
-    if (say) say("Estirando\n" + pedidos[i].n);
+    setMoviendo(true);
+    setLupa(enMapa(e.clientX, e.clientY));
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
   }
   function mueve(e) {
-    if (estirando === null || verificado) return;
-    const r = radioDesde(estirando, e.clientX, e.clientY);
-    if (r !== null) setRadios((rs) => rs.map((x, j) => (j === estirando ? r : x)));
+    if (!moviendo || verificado) return;
+    setLupa(enMapa(e.clientX, e.clientY));
   }
-  function arriba() { setEstirando(null); if (say) say(null); }
+  function arriba(e) {
+    if (!moviendo || verificado) return;
+    setMoviendo(false);
+    const p2 = enMapa(e.clientX, e.clientY);
+    const p = paisEn(p2.x, p2.y);
+    if (!p) { if (say) say(null); return; }
+    if (puesto[p] !== undefined) { quitar(p); if (say) say(null); return; }
+    if (activa < 0) { if (say) say("Ya están las tres.\nSuelta la lupa en una\npara cambiarla."); return; }
+    setPuesto((o) => { const n = {}; Object.keys(o).forEach((k) => { n[k] = o[k]; }); n[p] = activa; return n; });
+    setOrden((o) => o.concat(p));
+    if (say) say(null);
+  }
 
   function verificar() {
     if (verificado) return;
     setVerificado(true);
+    setMoviendo(false);
     if (say) say(null);
     if (listo) listo(null);
-    const bien = pedidos.filter((p, i) => j11L8Acierta(radios[i], j11L8Radio(p.v))).length;
+    if (onClear) onClear(null);
+    const bien = pistas.filter((iso, i) => asignadas[i] === iso).length;
     setTimeout(() => {
-      onSolve(bien === pedidos.length, {
-        emoji: "🫧", a: "Qué tamaño le toca a cada país por su población",
-        userAnswer: pedidos.map((p, i) => {
-          const ok = j11L8Radio(p.v);
-          if (radios[i] === null) return p.n + " (sin estirar)";
-          if (j11L8Acierta(radios[i], ok)) return p.n + " (bien)";
-          return p.n + (radios[i] > ok ? " (se pasó)" : " (se quedó corto)");
-        }).join(" · "),
-        correctAnswer: pedidos.map((p) => p.n + " " + String(p.v).replace(".", ",") + " millones").join(" · "),
+      onSolve(bien === pistas.length, {
+        emoji: "🔎", a: "Qué país es el de cada cifra de población",
+        userAnswer: pistas.map((iso, i) => j11L8Hab(iso) + ": " +
+          (asignadas[i] ? j11L8Nombre(asignadas[i]) : "sin buscar")).join(" · "),
+        correctAnswer: pistas.map((iso) => j11L8Hab(iso) + ": " + j11L8Nombre(iso)).join(" · "),
       }, bien);
     }, 1800);
   }
   verifyRef.current = verificar;
 
-  function Celda({ p, i, editable }) {
-    const ok = j11L8Radio(p.v);
-    const r = editable ? radios[i] : ok;
-    const dentro = editable && j11L8Acierta(r, ok);
-    // Ámbar mientras se juega (regla 20); verde/rojo solo al verificar.
-    const col = !editable ? "#4a7fb5"
-      : verificado ? (dentro ? "#2ecc8f" : "#ff6b6b")
-      : r === null ? "rgba(255,255,255,0.22)" : "#f2c260";
-    return (
-      <div data-celda={editable ? i : undefined} data-qa={editable ? "burbuja" : "referencia"}
-        onPointerDown={editable ? (e) => abajo(i, e) : undefined}
-        onPointerMove={editable ? mueve : undefined}
-        onPointerUp={editable ? arriba : undefined}
-        style={{
-          position: "relative", width: 142, height: 136, touchAction: "none",
-          cursor: editable && !verificado ? "ew-resize" : "default",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-        <svg width={142} height={136} viewBox="0 0 142 136" style={{ position: "absolute", inset: 0 }}>
-          {/* ⚠ Al verificar, el contorno DORADO enseña el tamaño que tocaba: de un
-              vistazo se ve si se quedó corto o se pasó (regla 33). */}
-          {editable && verificado && (
-            <circle cx={71} cy={62} r={ok} fill="none" stroke="#fce9a8" strokeWidth="2" strokeDasharray="5 4" />
-          )}
-          <circle cx={71} cy={62} r={r === null ? J11_L8_RMIN : r}
-            fill={col} fillOpacity={editable ? 0.55 : 0.4}
-            stroke={col} strokeWidth="2"
-            style={{ transition: estirando === i ? "none" : "r 0.18s ease, fill 0.2s, stroke 0.2s" }} />
-        </svg>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 2, textAlign: "center", pointerEvents: "none" }}>
-          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10, color: editable ? "#fce9a8" : "rgba(255,255,255,0.7)", lineHeight: 1.1 }}>{p.n}</div>
-          <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 12, color: "#fff", lineHeight: 1.15 }}>{String(p.v).replace(".", ",")}</div>
-        </div>
-      </div>
-    );
+  // Color de cada país. Ámbar mientras se juega; verde/rojo SOLO al verificar.
+  function colorPais(iso) {
+    const i = puesto[iso];
+    if (verificado) {
+      if (pistas[i] === iso) return "#2ecc8f";                 // la marcó bien
+      if (i !== undefined) return "#ff6b6b";                   // la marcó mal
+      if (pistas.indexOf(iso) >= 0) return "#2ecc8f";          // era esta y no la encontró
+      return "#d9d0b2";
+    }
+    if (i !== undefined) return "#f2c260";
+    if (iso === bajoLupa) return "#fff6d8";                    // destapada por la lupa
+    return "#d9d0b2";
   }
 
+  const fichaX = Math.max(52, Math.min(J11_L8_LUPA.w - 52, lupa.x));
+  const fichaY = lupa.y > 64 ? lupa.y - J11_L8_LUPA_R - 24 : lupa.y + J11_L8_LUPA_R + 6;
+
   return (
-    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
       <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
-        Dale a cada país el tamaño que le corresponde.
+        Encuentra el país de cada pista.
       </div>
 
-      <div ref={cajaRef} style={{ width: 452, borderRadius: 14, background: "rgba(0,0,0,0.26)", border: "1.5px solid rgba(242,194,96,0.3)", padding: "6px 4px", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", justifyItems: "center" }}>
-        {refs.map((p, i) => <Celda key={"ref" + i} p={p} i={i} editable={false} />)}
-        {pedidos.map((p, i) => <Celda key={"ped" + i} p={p} i={i} editable={true} />)}
+      {/* Las tres pistas. La que toca va encendida; debajo, el país que se le ha
+          puesto, para poder cambiarlo antes de verificar. */}
+      <div style={{ width: 452, display: "flex", gap: 7, justifyContent: "center" }}>
+        {pistas.map((iso, i) => {
+          const mia = asignadas[i];
+          const bien = verificado && mia === iso;
+          const mal = verificado && mia !== iso;
+          const viva = !verificado && i === activa;
+          const borde = bien ? "#2ecc8f" : mal ? "#ff6b6b" : viva ? "#f2c260" : "rgba(242,194,96,0.35)";
+          return (
+            <div key={i} data-qa="pista" style={{
+              width: 146, boxSizing: "border-box", padding: "5px 6px", borderRadius: 11,
+              background: viva ? "rgba(242,194,96,0.18)" : "rgba(0,0,0,0.3)",
+              border: "1.5px solid " + borde,
+              boxShadow: viva ? "0 0 10px rgba(242,194,96,0.45)" : "none", textAlign: "center",
+            }}>
+              <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9.5, color: viva ? "#fce9a8" : "#9fe8ff", letterSpacing: "0.04em" }}>
+                {(i + 1) + " · AQUÍ VIVEN"}
+              </div>
+              <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13.5, color: "#fff", lineHeight: 1.15 }}>
+                {j11L8Hab(iso)}
+              </div>
+              <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10, lineHeight: 1.2, minHeight: 13, color: bien ? "#9df5cd" : mal ? "#ffc2c2" : "#fce9a8" }}>
+                {verificado && mia !== iso ? j11L8Nombre(iso) : (mia ? j11L8Nombre(mia) : "")}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* ⚠ 410 y no 452: a 452 esta línea llega a 224 px del borde izquierdo del
-          lienzo y roza el nombre de la guía, que acaba en 228. Se vio al meter el
-          cuadro celeste del enunciado, que baja el bloque ~17 px. Mismo arreglo que
-          el pie de las rondas del Libro 4. */}
-      <div style={{ width: 410, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10, letterSpacing: "0.05em", color: "rgba(255,255,255,0.6)", textTransform: "uppercase" }}>
-        millones de habitantes · arriba, las que ya están puestas
-      </div>
+      <svg ref={svgRef} data-qa="mapa-lupa" width={J11_L8_LUPA_W} height={J11_L8_LUPA_H}
+        viewBox={"0 0 " + J11_L8_LUPA.w + " " + J11_L8_LUPA.h}
+        onPointerDown={abajo} onPointerMove={mueve} onPointerUp={arriba}
+        style={{ touchAction: "none", cursor: verificado ? "default" : "grab", borderRadius: 14, border: "1.5px solid rgba(242,194,96,0.45)", background: "#0f2a5e" }}>
+        {Object.keys(J11_L8_LUPA.paises).map((iso) => (
+          <path key={iso} data-qa="pais" data-iso={iso}
+            ref={(el) => { paisRef.current[iso] = el; }}
+            d={J11_L8_LUPA.paises[iso]}
+            fill={colorPais(iso)}
+            stroke={!verificado && iso === bajoLupa ? "#f2c260" : "#6f6448"}
+            strokeWidth={!verificado && iso === bajoLupa ? 2 : 0.5}
+            style={{ pointerEvents: "none", transition: "fill 0.15s" }} />
+        ))}
 
-      <div data-qa="pie" style={{ width: 410, minHeight: 24, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado ? "El contorno dorado es el tamaño que le tocaba a cada una." : ""}
-      </div>
+        {/* Las marcas: el número de la pista sobre el país elegido. */}
+        {Object.keys(puesto).map((iso) => {
+          const a = J11_L8_LUPA.anclas[iso];
+          const i = puesto[iso];
+          const bien = verificado && pistas[i] === iso;
+          const col = verificado ? (bien ? "#0b3b26" : "#5e1414") : "#3a2608";
+          return (
+            <g key={iso} data-qa="marca" data-iso={iso} style={{ pointerEvents: "none" }}>
+              <circle cx={a[0]} cy={a[1]} r={9} fill="#fff" opacity="0.92" />
+              <text x={a[0]} y={a[1] + 4} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11, fill: col }}>{i + 1}</text>
+            </g>
+          );
+        })}
+
+        {/* ⚠ Al revelar, la correcta GRITA (regla 33): el país que tocaba queda
+            verde y además se le pone el nombre encima. */}
+        {verificado && pistas.map((iso, i) => (
+          asignadas[i] === iso ? null : (
+            <g key={"rev" + i} style={{ pointerEvents: "none" }}>
+              <rect x={J11_L8_LUPA.anclas[iso][0] - 44} y={J11_L8_LUPA.anclas[iso][1] + 11} width={88} height={15} rx={7} fill="#2ecc8f" />
+              <text x={J11_L8_LUPA.anclas[iso][0]} y={J11_L8_LUPA.anclas[iso][1] + 22} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8.5, fill: "#06381f" }}>
+                {(i + 1) + " · " + j11L8Nombre(iso)}
+              </text>
+            </g>
+          )
+        ))}
+
+        {/* La lupa y su ficha: lo único que destapa el mapa. */}
+        {!verificado && (
+          <g style={{ pointerEvents: "none" }}>
+            <circle cx={lupa.x} cy={lupa.y} r={J11_L8_LUPA_R} fill="rgba(255,255,255,0.14)" stroke="#fff" strokeWidth="2.5" />
+            <circle cx={lupa.x} cy={lupa.y} r={J11_L8_LUPA_R - 4} fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1" />
+            <circle cx={lupa.x} cy={lupa.y} r={1.8} fill="#fff" />
+            {bajoLupa && (
+              <g data-qa="ficha-lupa">
+                <rect x={fichaX - 50} y={fichaY} width={100} height={j11L8Hab(bajoLupa) ? 22 : 13} rx={6.5} fill="#0b1430" stroke="#f2c260" strokeWidth="1.2" />
+                <text x={fichaX} y={fichaY + 9.5} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8.5, fill: "#fce9a8" }}>
+                  {j11L8Nombre(bajoLupa)}
+                </text>
+                {/* ⚠ El país que la tabla de la p. 97 no publica enseña SOLO su
+                    nombre: ninguna cifra se inventa (regla 10). Y así se ve de
+                    un vistazo que ese no puede ser el de la pista. */}
+                {j11L8Hab(bajoLupa) && (
+                  <text x={fichaX} y={fichaY + 18.5} textAnchor="middle" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5, fill: "#fff" }}>
+                    {j11L8Hab(bajoLupa)}
+                  </text>
+                )}
+              </g>
+            )}
+          </g>
+        )}
+      </svg>
     </div>
   );
 }
 
 // ── Las tres rondas del tema ────────────────────────────────────────────────
 const L8T4_ROUNDS = [
-  { C: L8T4R1Mapa, verify: true, bubble: "Arrastra cada rótulo\na su chincheta.\nPuedes cambiarlos\nantes de verificar." },
+  { C: L8T4R1Mapa, verify: true, bubble: "Arrastra al lugar\ncorrecto." },
   { C: L8T4R2Balanzas, verify: true, bubble: "Toca el lado que gana.\nLas cifras están\nen cada ficha." },
-  { C: L8T4R3Burbujas, verify: true, bubble: "Estira la burbuja.\nLas de arriba\nte dan la medida." },
+  { C: L8T4R3Lupa, verify: true, bubble: "Pasea la lupa\npor el mapa.\nSuéltala en el país." },
 ];

@@ -17,7 +17,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 |---|:--:|---|:--:|---|
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
 | **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
-| **Libro 9** | 2 | 3º azul | 13 (por confirmar) | ⏳ sin material |
+| **Libro 9** | 2 | 3º azul | **13** | ⏳ sin material |
 | **Libro 10** | 3 | 4º violeta | 14 (por confirmar) | ⏳ sin material |
 
 | Libro · Tema | id | Edad | Estado |
@@ -58,7 +58,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | Libro · Tema | R1 | R2 | R3 |
 |---|---|---|---|
 | **4 · T2** | deslizar una línea | trazar una ruta continua | encajar piezas |
-| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | estirar hasta una magnitud |
+| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
 
 Diseño: `.planning/juego-11-design.md`. Audiencia: `memory/audiencia_por_juego.md`.
 Preferencias del usuario: `USER.md`.
@@ -82,6 +82,7 @@ comentario**; reescribe desde `<script type="text/babel">` hasta `</html>`.
 P=.planning/piezas
 cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) .planning/mapas-generados.js \
     <(echo) .planning/mapas-l8-generados.js \
+    <(echo) .planning/mapa-lupa-l8-generado.js \
     <(echo) $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx \
     <(echo) $P/orquestador.jsx <(echo) $P/despacho.jsx \
     <(echo) $P/resultados.jsx > game-screens.jsx
@@ -124,6 +125,17 @@ Lo que produce:
 node .planning/gen-mapas-l8.js <carpeta-con-los-geojson>
 node .planning/comprobar-pines-l8.js    # ¿cada chincheta cae sobre su accidente?
 ```
+
+El mapa de la **R3 (la lupa)** lo genera otro script, porque necesita los países SUELTOS:
+
+```bash
+node .planning/gen-mapa-lupa-l8.js <ne_50m_admin_0_countries.geojson>
+```
+
+Escribe `.planning/mapa-lupa-l8-generado.js` con `J11_L8_LUPA = {w,h,resto,paises,cajas,anclas}`:
+los diez países de la tabla de la p. 97 por separado y el resto de América como contexto.
+El **ancla** de cada país (donde va su marca) se saca muestreando su INTERIOR con un
+trazado de rayo — el centro de la caja de EE. UU. cae en Canadá por culpa de Alaska.
 
 Escribe `.planning/mapas-l8-generados.js`. Necesita cinco capas de Natural Earth en una
 misma carpeta: `ne_50m_admin_0_countries`, `ne_50m_rivers_lake_centerlines`,
@@ -267,9 +279,22 @@ rondas se resuelven **leyendo lo que hay en pantalla**, no recordando.
     prohibidas.
   - ⚠ **Variedad:** uno de cada grupo (relieve · ríos · lagos · cumbres · aguas) + un
     sexto. **Cap del FIFO = banco del grupo − 1**, nunca = banco.
-  - ⚠ **El mapa mide 286 px de alto, no 318.** Con la bandeja llena (seis rótulos en dos
-    filas) el contenido subía y el enunciado se metía bajo el bloque RONDA del HUD. Lo
-    cazó `espacios-l8t4.js` en el estado *"R1 sin colocar"*, que es el más alto.
+  - ⚠ **El mapa mide 330 px de alto** (`J11_L8_MAPA_H`). La cuenta del peor caso
+    —bandeja de dos filas— es `116 + MAPA ≤ 462`. Si se toca el enunciado o la bandeja,
+    rehacerla y volver a pasar `espacios-l8t4.js` en el estado *"R1 sin colocar"*, que
+    es el más alto.
+  - ⚠ **Las tres rondas del Libro 8 NO llevan pie.** Yo había puesto una línea bajo la
+    mecánica explicando el revelado (*"En verde, el nombre que iba en cada chincheta"*) y
+    la autora la mandó quitar el 2026-12-01: no la pidió nadie (regla 30). El revelado se
+    explica solo, en el propio dibujo.
+  - ⚠ **La bandeja vacía avisa**: al colocar el último rótulo, en el hueco que dejan
+    aparece *"Ya están todos. Pulsa ¡VERIFICAR!"*. Lo pidió la autora el 2026-12-01; es
+    un AVISO, no una corrección — no dice si están bien puestos.
+  - ⚠ **Un rótulo YA PUESTO se vuelve a arrastrar** y salta de una chincheta a otra sin
+    pasar por la bandeja (lo pidió la autora el 2026-12-01). Un **toque seco** sobre la
+    chincheta (bajar y subir sin mover, umbral de 7 px) lo devuelve a la bandeja: sin ese
+    umbral la chincheta de origen queda bajo el dedo al soltar y se lo traga otra vez.
+    Lo comprueba `mover-rotulos-l8t4.js`.
 
 - **R2 `L8T4R2Balanzas` — VOLCAR una balanza + ¡VERIFICAR!.** Tres balanzas con dos fichas
   de datos cada una; se inclina hacia el que gana. **Una sola jugada**: se completan las
@@ -278,22 +303,48 @@ rondas se resuelven **leyendo lo que hay en pantalla**, no recordando.
   - ⚠ **Hay un duelo de sentido invertido**: en *mortalidad infantil más BAJA* gana el
     número menor. El rótulo lo dice con todas las letras, y esa rama hay que probarla a
     propósito (regla 13), no esperar a que salga por azar.
+  - ⚠ **Al revelar, los dos lados tienen que distinguirse de lejos** (2026-12-01): el que
+    gana va en **verde sólido** con letra oscura y un **✓** delante del nombre, el fallado
+    en **rojo sólido** con **✗**, y el lado que no entra en juego se apaga al 40 %. Con
+    colores translúcidos sobre el fondo verde del juego los dos lados se veían casi
+    iguales. ⚠ El ✓/✗ va **en la misma línea del nombre**: como sello suelto pisaba el
+    rótulo del récord y, metido en la esquina, el nombre del país.
   - ⚠ **El lado ganador se sortea** en cada partida: no está siempre a la izquierda.
   - Volver a tocar el lado elegido devuelve la balanza a recta (regla 19). Esta ronda no
     acumula nada, así que **no pide botón BORRAR**.
 
-- **R3 `L8T4R3Burbujas` — ESTIRAR hasta una magnitud + ¡VERIFICAR!.** El gráfico de
-  burbujas de la p. 97, tocable: tres de referencia ya puestas y tres que se estiran.
-  **Una sola jugada.** **+1 ⭐ por burbuja dentro de la tolerancia.**
-  - ⚠ Es la **única ronda del repo donde se manipula una MAGNITUD** y no una posición.
-  - ⚠ **El área va con la población, no el radio** (`r = K·√pob`), como el gráfico del
-    libro. Si alguien lo cambia a lineal, la ronda deja de enseñar proporción.
-  - ⚠ **Tolerancia ±12 % SOBRE EL RADIO**, que es lo que el chico mueve. Al verificar, el
-    **contorno dorado** enseña el tamaño que tocaba: de un vistazo se ve si se quedó corto
-    o se pasó.
-  - ⚠ **Las burbujas de países menos poblados (en miles) no entran**: en la misma escala
-    que las de millones serían puntos invisibles — que es justo lo que el libro avisa con
-    su nota de «escala ampliada».
+- **R3 `L8T4R3Lupa` — BUSCAR con una lupa + ¡VERIFICAR!.** El mapa de América está
+  **mudo**; se arrastra una lupa y solo lo que queda debajo se destapa (país + habitantes,
+  tabla de la p. 97). Tres pistas con una cifra; hay que barrer hasta dar con cada país y
+  soltar la lupa ahí. **Una sola jugada.** **+1 ⭐ por pista.**
+  - ⚠ **Sustituye a "Infla la burbuja"** (2026-12-01). La autora la encontró aburrida y
+    tenía razón: estirar una burbuja hasta una cifra es, para las manos, lo mismo que
+    inclinar la balanza de la R2 — mirar dos números y comparar. La ronda retirada se
+    guarda en `.planning/piezas/_retirado-burbujas-l8t4.jsx` (NO se concatena).
+  - ⚠ **No repite a la R1 aunque las dos usen mapa**: en la R1 TRAES un nombre y lo
+    COLOCAS; aquí no traes nada, lo BUSCAS, y el dato está escondido hasta que la lupa
+    pasa por encima. Si alguien añade rótulos fijos al mapa, mata la ronda.
+  - ⚠ **Están TODOS los países de América, no solo los diez de la tabla.** El que la
+    p. 97 no publica se destapa con **su nombre y sin cifra** (ninguna se inventa,
+    regla 10) — y así se ve de un vistazo que no puede ser el de la pista. La autora se
+    atascó con la primera versión: *"no puedo seleccionar Ecuador"*, porque el resto del
+    continente iba pintado de una sola pieza.
+  - ⚠ **Guatemala se destapa pero NUNCA se pide**: a esta escala mide 10 px y acertarla
+    sería puntería, no geografía. Por eso el banco de pistas tiene 9 países, no 10.
+  - ⚠ **Quién está bajo la lupa lo decide el propio trazado del país**
+    (`isPointInFill`), no la caja: la de EE. UU. abarca Alaska y la de Chile, media
+    Argentina. La caja solo es respaldo si el navegador no trae `isPointInFill`.
+  - ⚠ **Si el punto cae en varios, gana el MÁS PEQUEÑO.** El trazado aligerado de un
+    país grande se come al vecino chico por el borde: así la lupa decía *"Perú"* estando
+    sobre Ecuador. Un país pequeño nunca se traga al grande, así que el desempate por
+    tamaño siempre acierta. Lo comprueba `lupa-destapa-l8t4.js` **país por país**.
+  - ⚠ **A un país pequeño se le aligera menos el contorno**: con una tolerancia fija se
+    esfumaban Belice, El Salvador, Jamaica, Puerto Rico, Bahamas y Trinidad.
+  - ⚠ **El mapa pesa 38 KB y va inline en los dos HTML.** Los diez países de la tabla van
+    finos y el resto de América, basto (`TOL` vs `TOL_RESTO` en el generador). Si se
+    pasa de ~45 KB, el HTML cruza los 500 KB y Babel escupe un aviso en consola que el
+    humo cuenta como error.
+
 
 ## Fuera del juego, a propósito
 
@@ -315,6 +366,9 @@ node .planning/e2e-l8t4.js            # partida perfecta (9 ⭐) y fallada; 0 er
 node .planning/espacios-l8t4.js       # solapes, 9 estados × 3 viewports + las pastillas del mapa
 node .planning/variedad-l8t4.js       # ¿se repite el ejercicio al recargar?
 node .planning/comprobar-pines-l8.js  # ¿cada chincheta cae sobre su accidente?
+node .planning/mover-rotulos-l8t4.js  # poner · mover entre chinchetas · quitar con un toque
+node .planning/pastillas-dentro-l8t4.js # ninguna pastilla se sale del mapa (los 18 rótulos)
+node .planning/lupa-destapa-l8t4.js   # la lupa destapa el país que toca en los diez
 node .planning/humo-l8t4.js           # arranque rápido
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11

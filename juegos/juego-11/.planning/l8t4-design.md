@@ -28,7 +28,7 @@ ninguna repite mano del Libro 4.
 |---|---|---|
 | R1 | deslizar una línea hasta su sitio | **colocar rótulos sobre un mapa** |
 | R2 | trazar una ruta continua | **volcar una balanza** |
-| R3 | encajar piezas | **estirar hasta una magnitud** |
+| R3 | encajar piezas | **buscar con una lupa** |
 
 Seis manos distintas. La R3 es la única del repo entero donde se manipula un
 **tamaño** y no una posición.
@@ -211,54 +211,34 @@ infantil gana el **más bajo**, y el rótulo lo dice con todas las letras.
 
 ---
 
-## R3 · «Infla la burbuja» — *estirar hasta una magnitud*
+## R3 · «La lupa viajera» — *buscar con una lupa*
 
-El gráfico de burbujas de la p. 97, tocable. Quedan **tres burbujas de
-referencia ya puestas** con su país y su cifra, y **tres vacías** con el nombre y
-la cifra del país pero sin tamaño. Se estira cada una hasta que su área
-corresponda a su número. Una sola jugada, un solo VERIFICAR.
+> **Sustituye a «Infla la burbuja»** el 2026-12-01. La autora la jugó y la encontró
+> aburrida, con razón: estirar una burbuja hasta una cifra es, para las manos, lo mismo
+> que inclinar la balanza de la R2 (mirar dos números y comparar). El diseño retirado
+> queda en `.planning/piezas/_retirado-burbujas-l8t4.jsx`.
 
-```
-┌──────────────────────── 900×540 ────────────────────────┐
-│ [logo]            Ronda ● ● ●              ⏱     ⭐     │
-│       Dale a cada país el tamaño que le corresponde      │
-│  ┌──────────────────────────────────────────┐  ┌──────┐ │
-│  │   ⬤⬤⬤⬤⬤                                 │  │VERIF.│ │
-│  │  ⬤ EE.UU. ⬤      ⬤⬤⬤          ·         │  ├──────┤ │
-│  │  ⬤  329,1 ⬤     ⬤ MÉX ⬤     BRASIL      │  │REINIC│ │
-│  │   ⬤⬤⬤⬤⬤        ⬤ 127,6⬤     211,1      │  ├──────┤ │
-│  │                  ⬤⬤⬤       ◀━━●━━▶      │  │SALIR │ │
-│  │      ·              ·                    │  └──────┘ │
-│  │   COLOMBIA        PERÚ                   │           │
-│  │     50,3          28,5                   │           │
-│  │   ◀━━●━━▶       ◀━━●━━▶                  │           │
-│  └──────────────────────────────────────────┘           │
-│ [Sisa+bocadillo]              millones de habitantes     │
-└─────────────────────────────────────────────────────────┘
-```
+El mapa de América **está mudo**: ningún país dice su nombre. Se arrastra una **lupa**
+por encima y solo lo que queda debajo se destapa — nombre y habitantes, de la tabla de
+la p. 97. Arriba hay **tres pistas** con una cifra (*"1 · AQUÍ VIVEN 127,6 millones"*);
+se barre el mapa hasta dar con el país de la pista encendida y se suelta la lupa ahí.
+Queda marcado con su número y se enciende la siguiente. Las tres y ¡VERIFICAR!.
 
-- **Se resuelve mirando**: las tres de referencia dan la escala. Si 329,1 mide
-  así de grande, 211,1 tiene que quedar entre esa y la de 127,6. El chico está
-  leyendo proporción, que es el objetivo de esa página.
-- **Área proporcional a la población**, como el gráfico del libro (radio ∝ √pob),
-  y así lo dice el pie: *millones de habitantes*.
-- **Tolerancia**: acierta si el radio queda dentro del **±12 %** del correcto, **con un
-  suelo de 3,5 px**. El suelo hizo falta: un 12 % de la burbuja más chica del banco
-  (Guatemala, 12,9 px) son 1,5 px de lienzo, puntería imposible con el dedo. No la
-  regala: estirar al mínimo sigue fallando.
-- Mientras se estira, la burbuja va **ámbar**; nada de verde en vivo (regla 20).
-- **Al verificar**, encima de cada burbuja aparece en **dorado el contorno del
-  tamaño correcto**, para que se vea de un vistazo si se quedó corto o se pasó.
-- **Se puede rehacer** cuantas veces se quiera antes de verificar (regla 19).
+- **Se resuelve mirando** (regla 18): la cifra de la pista está escrita en el propio
+  país, bajo la lupa. No hace falta saberse la tabla.
+- **Todo se puede quitar** (regla 19): soltar la lupa sobre un país ya marcado lo
+  desmarca; **BORRAR** saca la última marca.
+- **Nada verde ni rojo antes de verificar** (regla 20): marcado = ámbar.
+- **Al verificar** (regla 33): el país que tocaba se pinta de verde y se le pone el
+  nombre encima, aunque el chico no lo hubiera encontrado; el que marcó mal, rojo.
+- **Guatemala se destapa pero nunca se pide**: a esta escala mide 10 px.
+- **Anti-repetición**: banco de 9 países, se piden 3, cap 5 (nunca 3).
 
-**Banco:** los 10 países más poblados de la p. 97. Cada partida fija 3 de
-referencia y pide 3, nunca los mismos de la partida anterior.
+**⭐ 3** — una por pista encontrada.
 
-**⭐ 3** — una por burbuja dentro de la tolerancia.
-
-**Las menos pobladas (en miles) se quedan fuera**: mezclarlas con las de millones
-en una misma escala las volvería puntos invisibles, que es justo lo que el propio
-libro señala con su nota de «escala ampliada».
+**Por qué no repite a la R1** aunque las dos usen mapa: en la R1 *traes* un nombre y lo
+*colocas*; aquí no traes nada, lo *buscas*, y el dato está escondido hasta que la lupa
+pasa por encima.
 
 ---
 
@@ -302,7 +282,8 @@ prompts de paisaje que pidió quedan **opcionales y sin usar por ahora**.
 | R1: chinchetas que se pisan entre sí | **resuelto**: el generador calcula las parejas prohibidas midiendo la huella de la pastilla, y el reparto las respeta; lo comprueba `espacios-l8t4.js` con una pasada dedicada a los rótulos SVG |
 | R1: rótulos largos (`Cordillera de los Andes`) | medir antes; si estira la tira, se parte en dos renglones, nunca se encoge la fuente por debajo del estándar |
 | R2: el sentido invertido de la mortalidad infantil | el rótulo dice **más baja**; y se prueba esa rama a propósito (regla 13) |
-| R3: tolerancia mal calibrada | **ajustada**: ±12 % con suelo de 3,5 px; el e2e comprueba que el radio exacto acierta y que el mínimo falla |
-| R3: estirar en móvil | el tirador es grande y la zona viva va centrada; se comprueba en 667×375 y 375×667 |
+| R3: países que no se pueden tocar por pequeños | Guatemala se destapa pero **nunca se pide**; `lupa-destapa-l8t4.js` comprueba los diez |
+| R3: el ancla de la marca fuera del país | se muestrea el **interior** de su geometría, no el centro de la caja (la de EE. UU. abarca Alaska) |
+| R3: el mapa engorda el HTML | países de la tabla finos y resto de América basto; pasados los 500 KB, Babel avisa en consola |
 | Mapas | Natural Earth, nunca a ojo ni generados (regla del repo) |
 | Cifras | todas de las pp. 94-98, ninguna inventada (regla 10) |

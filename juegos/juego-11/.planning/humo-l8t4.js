@@ -32,12 +32,12 @@ const URL = "file:///" + path.join(__dirname, "..", "index.html").split(path.sep
   const esperado = [
     "Pon cada nombre en su lugar del mapa.",
     "Inclina cada balanza hacia el que gana.",
-    "Dale a cada país el tamaño que le corresponde.",
+    "Encuentra el país de cada pista.",
   ];
   const piezas = [
     ["[data-qa=rotulo]", 6, "rótulos en la bandeja"],
     ["[data-qa=balanza]", 3, "balanzas"],
-    ["[data-qa=burbuja]", 3, "burbujas para estirar"],
+    ["[data-qa=pista]", 3, "pistas que buscar"],
   ];
   let fallos = 0;
 

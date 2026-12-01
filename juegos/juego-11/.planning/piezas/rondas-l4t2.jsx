@@ -97,6 +97,12 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
   const [agarrada, setAgarrada] = useStateG(null);
   const svgRef = useRefG(null);
   const D = 2 * J11_GLOBO_R;
+  // ⚠ El globo se dibuja al 110 % de su caja: a tamaño 1 sobraban ~70 px de carril
+  // por debajo. El viewBox NO cambia, así que `yDesde` (que mide sobre el rect real)
+  // y la tolerancia siguen igual. Lo que topa NO es el alto, es la pastilla del rótulo
+  // por la derecha contra la columna de botones: para llegar al 128 % hubo que meterla
+  // 34 px sobre el borde del disco. Si se agranda la pastilla, se vuelven a pisar.
+  const ESC1 = 1.28;
 
   useEffectG(() => { if (listo) listo(null); }, [listo]);
 
@@ -147,7 +153,7 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
         {lineas.length === 2 ? "¿Por dónde pasan estas dos líneas?" : "¿Por dónde pasa esta línea?"}
       </div>
 
-      <svg ref={svgRef} width={D} height={D} viewBox={`0 0 ${D} ${D}`}
+      <svg ref={svgRef} width={D * ESC1} height={D * ESC1} viewBox={`0 0 ${D} ${D}`}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         style={{ display: "block", touchAction: "none", overflow: "visible" }}>
         <defs>
@@ -177,7 +183,7 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
         <circle cx={J11_GLOBO_R} cy={J11_GLOBO_R} r={J11_GLOBO_R} fill="none" stroke="#2b4a5e" strokeWidth="2.5" />
 
         {/* Rótulo fijo de Greenwich */}
-        <text x={J11_GLOBO_R + J11_GLOBO_R * 0.80} y={16} textAnchor="middle"
+        <text x={J11_GLOBO_R * 2 - 12} y={46} textAnchor="end"
           style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 9, fill: "#0d2b3a", paintOrder: "stroke", stroke: "rgba(255,255,255,0.85)", strokeWidth: 3 }}>
           Meridiano de Greenwich
         </text>
@@ -200,7 +206,7 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
               {/* ⚠ La pastilla mide 104 y arranca en D+4: a la derecha del carril solo
                   hay 47 px de aire antes de la columna de botones, y con 124 el rótulo
                   llegaba a tocar ¡VERIFICAR!. Si se ensancha, se vuelven a pisar. */}
-              <g style={{ transition: verificado ? "all 0.5s ease" : "none" }} transform={`translate(${D + 4}, ${y})`}>
+              <g style={{ transition: verificado ? "all 0.5s ease" : "none" }} transform={`translate(${D - 34}, ${y})`}>
                 <rect x={0} y={-12} width={104} height={24} rx={8} fill={col} opacity={verificado ? 1 : 0.95} />
                 <text x={52} y={3.5} textAnchor="middle"
                   style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8, fill: "#06303f", pointerEvents: "none" }}>
@@ -212,14 +218,6 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
         })}
       </svg>
 
-      {/* ⚠ 410 y no 452: a 452 el pie llega a 224 px del borde izquierdo del lienzo y
-          pisa el nombre de la guía, que acaba en 228. Lo cazó espacios-l4t2.js en los
-          tres viewports con el revelado de la R1, que es el texto más largo. */}
-      <div data-qa="pie" style={{ width: 410, minHeight: 30, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado
-          ? (hayEqui ? "El Ecuador tiene una parte pequeña al norte de la línea y la mayor parte al sur." : "Cada línea quedó en su sitio.")
-          : ""}
-      </div>
     </div>
   );
 }
@@ -257,7 +255,7 @@ const J11_SA_NOMBRE = {
 // ⚠ Las coordenadas son del mapa generado (240×341). Si se cambia `SA_ESC` en
 // gen-mapas.js hay que volver a medirlas: no son proporciones, son píxeles.
 const J11_SA_FUERA = {
-  ecu: [-50, 72], chl: [-44, 253], guy: [248, 24], sur: [248, 44],
+  ecu: [-34, 72], chl: [-34, 253], guy: [248, 24], sur: [248, 44],
   guf: [248, 64], ury: [196, 232],
 };
 const J11_R2_KEY = "edinun_j11_l4t2_r2_v1";
@@ -275,6 +273,39 @@ function j11R2Build() {
   const idx = j11PickIdx(J11_TRAMOS, 1, J11_R2_KEY);
   j11Commit(J11_R2_KEY, idx, 6);
   return J11_TRAMOS[idx[0]];
+}
+
+// ⚠ CHILE Y ARGENTINA VALEN EN CUALQUIER ORDEN. El libro los lista "…Bolivia, Chile
+// y Argentina", pero ese orden, para esos dos, NO existe sobre el mapa: los Andes SON
+// la frontera entre ellos, están lado a lado, no uno encima del otro. Un chico que
+// baje la montaña puede llegar antes a cualquiera de los dos y acierta igual. Lo cazó
+// la autora jugando. Para los otros cinco el orden sí es de norte a sur de verdad.
+function j11Variantes(tramo) {
+  const i = tramo.indexOf("chl");
+  if (i === -1 || tramo[i + 1] !== "arg") return [tramo];
+  const otro = tramo.slice();
+  otro[i] = "arg"; otro[i + 1] = "chl";
+  return [tramo, otro];
+}
+
+// ⚠ SALTARSE UNO NO ECHA A PERDER LO DEMÁS. Antes se comparaba puesto por puesto, así
+// que empezar en Colombia en vez de Venezuela corría toda la fila y los seis países
+// restantes, pisados bien, contaban como fallados: 0 ⭐ por un despiste del arranque.
+// Ahora se recorre la ruta en orden y vale todo país del tramo que llegue DESPUÉS del
+// último acertado. Lo que falta sigue faltando; lo que sobra sigue sobrando.
+function j11Cotejo(ruta, tramo) {
+  let mejor = null;
+  for (const t of j11Variantes(tramo)) {
+    const bien = {};
+    let j = 0;
+    for (const k of ruta) {
+      const p = t.indexOf(k, j);
+      if (p !== -1) { bien[k] = true; j = p + 1; }
+    }
+    const aciertos = Object.keys(bien).length;
+    if (!mejor || aciertos > mejor.aciertos) mejor = { bien, aciertos, orden: t };
+  }
+  return mejor;
 }
 
 function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
@@ -330,11 +361,22 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
       return r.concat([id]);
     });
   }
+  // Tocar un país YA marcado lo deshace, y con él todo lo que vino después: el
+  // recorrido es una fila, así que quitar uno de en medio dejaría un salto. Solo
+  // deshace el toque — arrastrando hacia atrás no se borra nada, que si no el dedo
+  // se comería su propia ruta al volver.
   function onDown(e) {
     if (verificado) return;
     e.preventDefault();
+    const id = paisBajoElDedo(e);
+    const i = id ? rutaRef.current.indexOf(id) : -1;
+    if (i !== -1) {
+      setRuta((r) => r.slice(0, i));
+      if (say) say("Quitaste\n" + J11_SA_NOMBRE[id]);
+      return;
+    }
     setTrazando(true);
-    anotar(paisBajoElDedo(e));
+    anotar(id);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
   }
   function onMove(e) { if (trazando && !verificado) anotar(paisBajoElDedo(e)); }
@@ -346,8 +388,8 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
     if (say) say(null);
     if (onClear) onClear(null);
     const r = rutaRef.current;
-    let aciertos = 0;
-    for (let i = 0; i < tramo.length; i++) if (r[i] === tramo[i]) aciertos++;
+    const cot = j11Cotejo(r, tramo);
+    const aciertos = cot.aciertos;
     const perfecta = aciertos === tramo.length && r.length === tramo.length;
     // ⚠ La ronda vale 4 ⭐ SEA CUAL SEA el largo del tramo, repartidas entre sus
     // países: si no, una partida de 7 valdría casi el doble que una de 4 y el tema
@@ -357,13 +399,18 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
       onSolve(perfecta, {
         emoji: "⛰️", a: "Por qué países baja la cordillera",
         userAnswer: r.length ? r.map((k) => J11_SA_NOMBRE[k]).join(" → ") : "(no marcó ninguno)",
-        correctAnswer: tramo.map((k) => J11_SA_NOMBRE[k]).join(" → "),
+        correctAnswer: cot.orden.map((k) => J11_SA_NOMBRE[k]).join(" → "),
       }, gana);
     }, 1800);
   }
   verifyRef.current = verificar;
 
-  const ESC = 1.0;
+  // ⚠ El mapa se dibuja al 112 %: a tamaño 1 sobraban ~60 px de carril por debajo.
+  // Lo que topa es el rótulo "Ecuador", que cuelga por la izquierda hacia el nombre
+  // de la guía — por eso se arrimó de -50 a -34 en J11_SA_FUERA.
+  const ESC = 1.12;
+  // El mapa se pinta con EL MISMO criterio con el que se puntúa.
+  const cot = verificado ? j11Cotejo(ruta, tramo) : null;
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
       <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
@@ -374,10 +421,17 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         style={{ display: "block", touchAction: "none", overflow: "visible" }}>
         <rect x={-100} y={0} width={J11_SA_W + 200} height={J11_SA_H} fill="rgba(13,45,66,0.55)" rx={10} />
+        <defs>
+          {/* La textura de la cordillera: una montañita por baldosa. */}
+          <pattern id="j11-andes" x="0" y="0" width="7" height="6" patternUnits="userSpaceOnUse">
+            <path d="M0 6 L3.5 1 L7 6" fill="none" stroke="#2e2014" strokeWidth="0.9"
+              strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+          </pattern>
+        </defs>
         {Object.keys(J11_SA_D).map((k) => {
           const i = ruta.indexOf(k);
           const esDelTramo = tramo.indexOf(k) !== -1;
-          const bien = verificado && esDelTramo && ruta[tramo.indexOf(k)] === k;
+          const bien = verificado && esDelTramo && !!cot.bien[k];
           const falto = verificado && esDelTramo && !bien;
           const sobra = verificado && i !== -1 && !esDelTramo;
           let fill = "#51696f";
@@ -391,11 +445,21 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
               style={{ transition: "fill 0.25s ease", cursor: verificado ? "default" : "pointer" }} />
           );
         })}
-        {/* La cordillera, encima de los países: es lo que hay que seguir. */}
-        <path d={J11_ANDES} fill="#a9754a" opacity={verificado ? 0.45 : 0.8} stroke="#5e3c22" strokeWidth="0.6" style={{ pointerEvents: "none" }} />
+        {/* La cordillera, encima de los países: es lo que hay que seguir.
+            ⚠ NI MACIZA NI CAFÉ. Lo era, y la autora leyó Argentina como marcada sin
+            haberla tocado: el café (#a9754a) y el ámbar de "lo marcaste tú" (#e8a33d)
+            son el mismo tono, y encima la mancha tapaba Chile y Argentina enteros, así
+            que marcarlos no se notaba — la ronda dejaba de resolverse mirando. Ahora
+            es un rayado de montañitas sobre un velo oscuro: se lee como montañas y el
+            ámbar del país marcado se ve A TRAVÉS. Si alguna vez se vuelve a rellenar
+            en macizo, vuelve el mismo fallo. */}
+        <g style={{ pointerEvents: "none" }} opacity={verificado ? 0.5 : 1}>
+          <path d={J11_ANDES} fill="rgba(46,32,20,0.26)" stroke="#5e3c22" strokeWidth="0.8" />
+          <path d={J11_ANDES} fill="url(#j11-andes)" stroke="none" />
+        </g>
         {/* Al verificar, el recorrido correcto se traza en dorado por encima. */}
         {verificado && (
-          <polyline points={tramo.map((k) => (J11_SA_ROT[k] || [0, 0]).join(",")).join(" ")}
+          <polyline points={cot.orden.map((k) => (J11_SA_ROT[k] || [0, 0]).join(",")).join(" ")}
             fill="none" stroke="#fce9a8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
             strokeDasharray="7 5" style={{ pointerEvents: "none", filter: "drop-shadow(0 0 5px rgba(252,233,168,0.8))" }} />
         )}
@@ -424,14 +488,6 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
         })}
       </svg>
 
-      {/* ⚠ 410 y no 452: a 452 el pie llega a 224 px del borde izquierdo del lienzo y
-          pisa el nombre de la guía, que acaba en 228. Lo cazó espacios-l4t2.js en los
-          tres viewports con el revelado de la R1, que es el texto más largo. */}
-      <div data-qa="pie" style={{ width: 410, minHeight: 28, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado
-          ? "La cordillera pasa por " + tramo.map((k) => J11_SA_NOMBRE[k]).join(", ") + "."
-          : ""}
-      </div>
     </div>
   );
 }
@@ -463,6 +519,31 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
 // el mundo entero a lo ancho del carril, América Central medía 38 px.
 // ══════════════════════════════════════════════════════════════════
 
+// ⚠ DÓNDE SE POSA UNA TARJETA. La tarjeta NO dice dónde está el país: dice a qué
+// parte lo mandó el chico. Estaba cayendo en el centro de la caja de su parte, y el
+// centro de América del Norte es la frontera de Estados Unidos con Canadá — así que
+// "Estados Unidos" parecía estar señalando el sitio equivocado. Ahora cada parte
+// aparca sus tarjetas en el MAR de al lado, sobre agua, donde no pueden leerse como
+// la posición de un país. Son grados reales del mapa generado (x = (lon+170)*2,
+// y = (83-lat)*2, 330×278): si se cambia la ventana en gen-mapas.js, se recalculan.
+// Cada parte tiene su RANURA en el mar de al lado: una placa con el nombre de la
+// parte y, debajo, los países que el chico mandó ahí. Idea de la autora — antes los
+// tres nombres solo salían DESPUÉS de verificar, cuando ya no servían de nada, y el
+// chico tenía que adivinar dónde empieza América Central.
+// `x` centro · `t` borde de arriba de la placa · los nombres en dos líneas (parejos).
+// Las tarjetas se apilan desde t+28, de 13 en 13: caben las tres (solo hay tres) sin
+// llegar a la ranura de abajo ni salirse del tablero por abajo. Va justo: la de sur
+// con sus tres tarjetas acaba en 276 de 278.
+// ⚠ Son píxeles del mapa generado (330×278) y TODO cae sobre agua: lo comprueba
+// .planning/sonda-r3-tarjetas.js. Si se cambia la ventana en gen-mapas.js, se rehacen.
+const J11_PARTE_ANCLA = {
+  // ⚠ La de norte NO puede subir: por encima de la latitud 48 se mete en Alaska, que
+  // en esta ventana llega hasta la izquierda del todo. Va frente a California.
+  norte: { x: 45, t: 84, n: ["América", "del Norte"] },
+  central: { x: 92, t: 150, n: ["América Central", "y el Caribe"] },  // Pacífico, ante Centroamérica
+  sur: { x: 118, t: 216, n: ["América", "del Sur"] },                 // Pacífico, frente a Chile
+};
+
 const J11_PARTES = [
   { id: "norte", n: "América del Norte", img: "l4t2-norte.jpg", col: "#5f8f6f" },
   { id: "central", n: "América Central y el Caribe", img: "l4t2-central.jpg", col: "#c98a4b" },
@@ -482,8 +563,6 @@ const J11_R3_KEY = "edinun_j11_l4t2_r3_v1";
 const J11_SNAP = 30;           // px: lo cerca que hay que dejarla para que encaje
 
 function j11R3Build() {
-  const kIn = Object.keys(J11_INTRUSO);
-  const intruso = kIn[Math.floor(Math.random() * kIn.length)];
   // Una tarjeta por parte: así cada subcontinente recibe exactamente una y no hay
   // partidas en que una parte se quede sin nada que colocar.
   const idx = j11PickIdx(J11_PAISES_PARTE.central, 1, J11_R3_KEY + "_c");
@@ -497,7 +576,7 @@ function j11R3Build() {
     { id: "t-central", pais: J11_PAISES_PARTE.central[idx[0]], parte: "central" },
     { id: "t-sur", pais: J11_PAISES_PARTE.sur[idxS[0]], parte: "sur" },
   ]);
-  return { intruso, tarjetas, orden: j11Shuffle(J11_PARTES.map((p) => p.id).concat([intruso])) };
+  return { tarjetas, orden: j11Shuffle(J11_PARTES.map((p) => p.id)) };
 }
 
 // Una pieza con su paisaje dentro, recortado por la forma del continente. Si la
@@ -584,9 +663,15 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
       setHistorial((h) => h.filter((x) => !(x.tipo === "parte" && x.id === id)));
       return;
     }
+    // Un país ya colocado se puede VOLVER A ARRASTRAR: sale de su ranura y viaja con
+    // el dedo, así que se corrige llevándolo a otra ranura sin pasar por la bandeja.
+    // Si se suelta fuera del tablero, vuelve a la bandeja él solo. Antes, tocarlo lo
+    // devolvía a la bandeja de golpe y había que volver a arrastrarlo desde abajo.
     if (tipo === "carta" && cartas[id]) {
       setCartas((c) => { const q = { ...c }; delete q[id]; return q; });
       setHistorial((h) => h.filter((x) => !(x.tipo === "carta" && x.id === id)));
+      setArrastre({ id, tipo, x: e.clientX, y: e.clientY });
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
       return;
     }
     setArrastre({ id, tipo, x: e.clientX, y: e.clientY });
@@ -606,13 +691,10 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
     const [bx, by] = aCoordenadasDelTablero(e);
     if (a.tipo === "parte") {
       const caja = J11_PIEZA_CAJA[a.id];
-      if (!caja) { if (say) say("Esa pieza\nno es de América"); return; }
       const cx = caja[0] + caja[2] / 2, cy = caja[1] + caja[3] / 2;
       if (Math.hypot(bx - cx, by - cy) <= J11_SNAP + Math.max(caja[2], caja[3]) * 0.25) {
         setPuestas((p) => ({ ...p, [a.id]: true }));
         setHistorial((h) => h.concat([{ tipo: "parte", id: a.id }]));
-        const P = J11_PARTES.find((x) => x.id === a.id);
-        if (say) say("Encajó\n" + (P ? P.n : ""));
       }
       return;
     }
@@ -623,9 +705,20 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
     // Norteamérica. Con elementFromPoint se acierta lo que el chico ve.
     const bajoElDedo = document.elementFromPoint(e.clientX, e.clientY);
     const grupo = bajoElDedo && bajoElDedo.closest ? bajoElDedo.closest("[data-qa^=parte-]") : null;
-    const idSobre = grupo ? grupo.getAttribute("data-qa").replace("parte-", "") : null;
+    // Soltar encima de una tarjeta YA posada cuenta como soltarla en la parte de esa
+    // tarjeta: si no, apilar dos en la misma parte no acertaba nada y el chico se
+    // quedaba sin saber por qué no se pegaba.
+    const grupoCarta = bajoElDedo && bajoElDedo.closest ? bajoElDedo.closest("[data-qa^=carta-]") : null;
+    // También vale soltarla sobre la RANURA (la placa con el nombre de la parte).
+    const grupoRan = bajoElDedo && bajoElDedo.closest ? bajoElDedo.closest("[data-qa^=ranura-]") : null;
+    const idSobre = grupo ? grupo.getAttribute("data-qa").replace("parte-", "")
+      : grupoRan ? grupoRan.getAttribute("data-qa").replace("ranura-", "")
+      : grupoCarta ? estado.current.cartas[grupoCarta.getAttribute("data-qa").replace("carta-", "")] || null
+      : null;
     const sobre = J11_PARTES.find((p) => p.id === idSobre && estado.current.puestas[p.id]);
-    if (!sobre) { if (say) say("Primero encaja\nesa parte"); return; }
+    // ⚠ El bocadillo de esta ronda NO CAMBIA (lo pidió la autora): nada de avisos
+    // sueltos. Que la parte deba estar encajada antes ya lo dice el bocadillo fijo.
+    if (!sobre) return;
     setCartas((c) => ({ ...c, [a.id]: sobre.id }));
     setHistorial((h) => h.concat([{ tipo: "carta", id: a.id }]));
     if (say) say(null);
@@ -651,18 +744,20 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
   verifyRef.current = verificar;
 
   const BW = J11_MUNDO_W, BH = J11_MUNDO_H;
-  // ⚠ El tablero se dibuja al 92 % de su caja. Es la ronda con MENOS aire del tema
-  // (enunciado + tablero + bandeja + pie), y el cuadro celeste del enunciado cuesta
-  // ~17 px más: a tamaño completo el enunciado se subía contra el bloque RONDA en los
-  // tres viewports. El viewBox no cambia, así que las piezas siguen encajando igual.
-  const ESC3 = 0.92;
+  // ⚠ El tablero se dibuja a tamaño 1. El viewBox no cambia, así que las
+  // piezas siguen encajando igual. Es la ronda con MENOS aire del tema (enunciado +
+  // tablero + bandeja + pie): no subir sin volver a pasar espacios-l4t2.js, porque lo
+  // primero que se rompe es el enunciado subiéndose al bloque RONDA: a 1.04 se rompía
+  // ya en los tres viewports, con la bandeja llena (las 4 piezas + los 3 países
+  // ocupan DOS filas, no una).
+  const ESC3 = 1.06;
   const enBandeja = cfg.orden.filter((id) => (J11_PARTES.some((p) => p.id === id) ? !puestas[id] : true));
 
   return (
     <div onPointerMove={onMoveGlobal} onPointerUp={onUpGlobal} onPointerCancel={() => setArrastre(null)}
       style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, touchAction: "none" }}>
       <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
-        Arma el continente americano y pon cada país en su parte.
+        Arma el continente americano y pon cada país en su región.
       </div>
 
       {/* ── el tablero ── */}
@@ -692,27 +787,52 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
         {cfg.tarjetas.map((t) => {
           const destino = cartas[t.id];
           if (!destino) return null;
-          const c = J11_PIEZA_CAJA[destino];
+          const A = J11_PARTE_ANCLA[destino];
           const i = cfg.tarjetas.filter((x) => cartas[x.id] === destino).indexOf(t);
           const ok = verificado && destino === t.parte;
           const mal = verificado && destino !== t.parte;
           return (
-            <g key={t.id} data-qa={"carta-" + t.id} transform={`translate(${c[0] + c[2] / 2}, ${c[1] + c[3] / 2 + i * 17})`}
+            <g key={t.id} data-qa={"carta-" + t.id} transform={`translate(${A.x}, ${A.t + 28 + i * 13})`}
               onPointerDown={(e) => onDownPieza(t.id, "carta", e)} style={{ cursor: verificado ? "default" : "pointer" }}>
-              <rect x={-44} y={-8} width={88} height={16} rx={6}
+              <rect x={-43} y={-6} width={86} height={12} rx={5}
                 fill={ok ? "#2ecc8f" : mal ? "#ff6b6b" : "#e8a33d"} stroke="rgba(0,0,0,0.5)" strokeWidth="0.8" />
-              <text y={4} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 8.5, fill: "#06303f", pointerEvents: "none" }}>{t.pais}</text>
+              <text y={2.9} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: "#06303f", pointerEvents: "none" }}>{t.pais}</text>
             </g>
           );
         })}
-        {/* al verificar, el nombre de cada parte encendido */}
-        {verificado && J11_PARTES.map((p) => {
-          const c = J11_PIEZA_CAJA[p.id];
+        {/* ⚠ AL FALLAR SE REVELA LA CORRECTA SIN BORRAR LO QUE ELIGIÓ EL CHICO (regla 6).
+            El país mal colocado se queda en rojo donde él lo puso, y además aparece su
+            sombra verde en la ranura a la que SÍ pertenecía. Antes solo se ponía rojo:
+            se enteraba de que estaba mal, pero no de cuál era la respuesta. */}
+        {verificado && cfg.tarjetas.filter((t) => cartas[t.id] !== t.parte).map((t) => {
+          const A = J11_PARTE_ANCLA[t.parte];
+          const puestasAhi = cfg.tarjetas.filter((x) => cartas[x.id] === t.parte).length;
+          const entreSombras = cfg.tarjetas.filter((x) => cartas[x.id] !== x.parte && x.parte === t.parte).indexOf(t);
+          const i = puestasAhi + entreSombras;
           return (
-            <text key={"n" + p.id} x={c[0] + c[2] / 2} y={c[1] - 4} textAnchor="middle"
-              style={{ fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5, fill: puestas[p.id] ? "#fce9a8" : "#f1c40f", paintOrder: "stroke", stroke: "rgba(6,20,28,0.9)", strokeWidth: 3 }}>
-              {p.n}
-            </text>
+            <g key={"f" + t.id} data-qa={"correcta-" + t.id} style={{ pointerEvents: "none" }}
+              transform={`translate(${A.x}, ${A.t + 28 + i * 13})`}>
+              <rect x={-43} y={-6} width={86} height={12} rx={5}
+                fill="rgba(46,204,143,0.2)" stroke="#2ecc8f" strokeWidth="1.1" strokeDasharray="3 2" />
+              <text y={2.9} textAnchor="middle" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: "#9ff0cd" }}>{t.pais}</text>
+            </g>
+          );
+        })}
+
+        {/* Las tres ranuras, desde el principio: el nombre ya no sale solo al verificar. */}
+        {J11_PARTES.map((p) => {
+          const A = J11_PARTE_ANCLA[p.id];
+          return (
+            <g key={"ran" + p.id} data-qa={"ranura-" + p.id}>
+              <rect x={A.x - 43} y={A.t} width={86} height={20} rx={7}
+                fill="rgba(4,22,32,0.5)" stroke={puestas[p.id] ? "rgba(79,216,255,0.5)" : "rgba(255,255,255,0.2)"} strokeWidth="0.9" />
+              {A.n.map((ln, k) => (
+                <text key={k} x={A.x} y={A.t + 8.5 + k * 8.8} textAnchor="middle"
+                  style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: puestas[p.id] ? "#cfe9f5" : "rgba(207,233,245,0.55)", pointerEvents: "none" }}>
+                  {ln}
+                </text>
+              ))}
+            </g>
           );
         })}
       </svg>
@@ -726,8 +846,7 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
       <div data-qa="bandeja" style={{ width: 452, minHeight: 76, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
         {enBandeja.map((id) => {
           const P = J11_PARTES.find((p) => p.id === id);
-          const caja = P ? J11_PIEZA_CAJA[id] : J11_INTRUSO_CAJA[id];
-          const d = P ? J11_PIEZA[id] : J11_INTRUSO[id];
+          const caja = J11_PIEZA_CAJA[id], d = J11_PIEZA[id];
           if (!caja || !d) return null;
           // ⚠ CADA PIEZA SE ESCALA A LA MISMA ALTURA, no con un factor común. Con un
           // factor fijo, Nueva Zelanda salía de 10 px —imposible de agarrar y, peor,
@@ -742,10 +861,18 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
               onPointerDown={(e) => onDownPieza(id, "parte", e)}
               style={{ display: "block", cursor: verificado ? "default" : "grab", opacity: arrastre && arrastre.id === id ? 0.3 : 1 }}>
               <path d={d} fill="#efe7d4" stroke="#efe7d4" strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" />
-              <path d={d} fill={P ? P.col : "#8a94a0"} stroke="rgba(8,24,32,0.75)" strokeWidth="0.8" />
+              <path d={d} fill={P.col} stroke="rgba(8,24,32,0.75)" strokeWidth="0.8" />
             </svg>
           );
         })}
+        {/* Colocado todo, la bandeja no se queda en blanco: lo pidió la autora.
+            ⚠ NI VERDE NI ROJO: todavía no hay veredicto (regla 20). Va en el dorado
+            del juego, que solo dice "ya está, puedes verificar". */}
+        {enBandeja.length === 0 && faltanCartas === 0 && !verificado && (
+          <div data-qa="listo" style={{ padding: "7px 18px", borderRadius: 10, background: "rgba(0,0,0,0.35)", border: "1.5px solid rgba(252,233,168,0.55)", color: "#fce9a8", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 15, letterSpacing: 0.5 }}>
+            ¡Listo!
+          </div>
+        )}
         {cfg.tarjetas.filter((t) => !cartas[t.id]).map((t) => (
           <div key={t.id} data-qa={"chip-" + t.id} onPointerDown={(e) => onDownPieza(t.id, "carta", e)}
             style={{ padding: "6px 11px", borderRadius: 8, background: "rgba(0,0,0,0.4)", border: "1.5px solid rgba(242,194,96,0.6)", color: "#fce9a8", fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11, cursor: verificado ? "default" : "grab", opacity: arrastre && arrastre.id === t.id ? 0.3 : 1 }}>
@@ -754,14 +881,6 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
         ))}
       </div>
 
-      {/* ⚠ 410 y no 452: a 452 el pie llega a 224 px del borde izquierdo del lienzo y
-          pisa el nombre de la guía, que acaba en 228. Lo cazó espacios-l4t2.js en los
-          tres viewports con el revelado de la R1, que es el texto más largo. */}
-      <div data-qa="pie" style={{ width: 410, minHeight: 26, textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: verificado ? "#fce9a8" : "rgba(255,255,255,0.75)" }}>
-        {verificado
-          ? "América tiene tres partes: del Norte, Central y el Caribe, y del Sur."
-          : faltanPartes > 0 ? "Una de las piezas no es de América." : ""}
-      </div>
 
       {/* la pieza que viaja con el dedo */}
       {arrastre && (() => {
@@ -774,8 +893,7 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
             </PortalToBody>
           );
         }
-        const caja = P ? J11_PIEZA_CAJA[arrastre.id] : J11_INTRUSO_CAJA[arrastre.id];
-        const d = P ? J11_PIEZA[arrastre.id] : J11_INTRUSO[arrastre.id];
+        const caja = J11_PIEZA_CAJA[arrastre.id], d = J11_PIEZA[arrastre.id];
         if (!caja || !d) return null;
         const m = 5;
         return (
@@ -784,7 +902,7 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
               viewBox={`${caja[0] - m} ${caja[1] - m} ${caja[2] + 2 * m} ${caja[3] + 2 * m}`}
               style={{ position: "fixed", left: arrastre.x, top: arrastre.y, transform: "translate(-50%,-50%)", zIndex: 900, pointerEvents: "none", filter: "drop-shadow(0 8px 20px rgba(0,0,0,0.5))" }}>
               <path d={d} fill="#efe7d4" stroke="#efe7d4" strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" />
-              <path d={d} fill={P ? P.col : "#8a94a0"} stroke="rgba(8,24,32,0.75)" strokeWidth="0.8" />
+              <path d={d} fill={P.col} stroke="rgba(8,24,32,0.75)" strokeWidth="0.8" />
             </svg>
           </PortalToBody>
         );
@@ -796,6 +914,6 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
 // ── Las tres rondas del tema ────────────────────────────────────────────────
 const L4T2_ROUNDS = [
   { C: L4T2R1Globo, verify: true, bubble: "Arrastra la línea\nhasta su lugar." },
-  { C: L4T2R2Andes, verify: true, bubble: "Pasa el dedo\npor las montañas." },
-  { C: L4T2R3Puzzle, verify: true, bubble: "Lleva cada parte\na su hueco." },
+  { C: L4T2R2Andes, verify: true, bubble: "Sigue las montañas\nde arriba abajo." },
+  { C: L4T2R3Puzzle, verify: true, bubble: "Primero las piezas,\ndespués los países." },
 ];

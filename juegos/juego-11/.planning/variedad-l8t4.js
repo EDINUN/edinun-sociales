@@ -83,9 +83,9 @@ function informe(nombre, lista, total) {
     await p.click("button:has-text('¡VERIFICAR!')");
     await p.waitForTimeout(9000);
 
-    // R3: qué tres países hay que estirar.
-    await p.waitForSelector("[data-qa=burbuja]");
-    const paises = (await p.$$eval("[data-qa=burbuja]", (es) =>
+    // R3: qué tres pistas (qué tres países) toca buscar.
+    await p.waitForSelector("[data-qa=pista]");
+    const paises = (await p.$$eval("[data-qa=pista]", (es) =>
       es.map((e) => e.textContent.replace(/\s+/g, " ").trim()).sort())).join(" · ");
     r3.push(paises);
   }
@@ -93,7 +93,7 @@ function informe(nombre, lista, total) {
   console.log("\n── " + N + " recargas seguidas, mismo navegador ──");
   const a = informe("R1 los seis rótulos", r1, "");
   const b = informe("R2 los tres duelos", r2, 120);
-  const c = informe("R3 los tres países", r3, 120);
+  const c = informe("R3 las tres pistas", r3, 120);
   if (chocan) console.log("\n✗ " + chocan + " partida(s) sacaron juntas dos chinchetas que chocan");
   else console.log("\n✓ ninguna partida sacó juntas dos chinchetas que chocan");
   await br.close(); srv.close();

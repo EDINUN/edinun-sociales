@@ -3,7 +3,7 @@
 // cada ronda, no solo al entrar:
 //   R1 sin colocar · R1 con los seis puestos · R1 revelada
 //   R2 sin volcar  · R2 las tres volcadas    · R2 revelada
-//   R3 sin estirar · R3 las tres al máximo   · R3 revelada
+//   R3 sin buscar  · R3 las tres puestas    · R3 revelada
 // El medidor del DOM es copia literal del de `espacios-l4t2.js`.
 //
 // ⚠ Y ADEMÁS un medidor APARTE para las pastillas de la R1: el medidor general
@@ -159,20 +159,27 @@ async function colocarTodo(p) {
     console.log(await medir(p, et + "R2 revelada", fallos));
     await p.waitForTimeout(8000);
 
-    // ── R3 · las burbujas ──
-    await p.waitForSelector("[data-qa=burbuja]");
-    console.log(await medir(p, et + "R3 sin estirar", fallos));
-    // ⚠ PEOR ESTADO: las tres estiradas AL MÁXIMO. Es cuando una burbuja puede
-    //   invadir la celda de al lado y tapar el nombre de su vecina.
-    for (let i = 0; i < 3; i++) {
-      const caja = await p.locator("[data-qa=burbuja]").nth(i).boundingBox();
-      const cx = caja.x + caja.width / 2, cy = caja.y + caja.height / 2;
-      await p.mouse.move(cx, cy); await p.mouse.down();
-      await p.mouse.move(cx + caja.width, cy, { steps: 5 }); await p.mouse.up();
-      await p.waitForTimeout(60);
+    // ── R3 · la lupa ──
+    await p.waitForSelector("[data-qa=pista]");
+    console.log(await medir(p, et + "R3 sin buscar", fallos));
+    // ⚠ PEOR ESTADO: la lupa arriba del todo (su ficha se da la vuelta y cae
+    //   DEBAJO, que es cuando puede tapar algo) y las tres pistas resueltas,
+    //   que es cuando los chips llevan nombre de país y más estiran la fila.
+    const svg = await p.locator("[data-qa=mapa-lupa]").boundingBox();
+    const ancho = await p.evaluate(() => J11_L8_LUPA.w);
+    const esc = svg.width / ancho;
+    const claves = await p.evaluate(() => Object.keys(J11_L8_LUPA.paises).filter((k) => k !== "GTM").slice(0, 3));
+    for (let i = 0; i < claves.length; i++) {
+      const pt = await p.evaluate((k) => J11_L8_LUPA.anclas[k], claves[i]);
+      await p.mouse.move(svg.x + 20, svg.y + svg.height - 20);
+      await p.mouse.down();
+      await p.mouse.move(svg.x + pt[0] * esc, svg.y + pt[1] * esc, { steps: 6 });
+      await p.mouse.up();
+      await p.waitForTimeout(70);
     }
-    await p.waitForTimeout(300);
-    console.log(await medir(p, et + "R3 las tres al máximo", fallos));
+    await p.mouse.move(svg.x + svg.width / 2, svg.y + 6);
+    await p.waitForTimeout(250);
+    console.log(await medir(p, et + "R3 las tres puestas", fallos));
     const vb = p.locator("button:has-text('¡VERIFICAR!')");
     if (await vb.isEnabled().catch(() => false)) { await vb.click(); await p.waitForTimeout(1300); console.log(await medir(p, et + "R3 revelada", fallos)); }
     await p.context().close();

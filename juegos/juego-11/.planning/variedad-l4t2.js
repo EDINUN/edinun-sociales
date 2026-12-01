@@ -63,14 +63,15 @@ function informe(nombre, lista, total) {
 
     await p.waitForSelector("[data-qa^=chip-]");
     const chips = (await p.$$eval("[data-qa^=chip-]", (es) => es.map((e) => e.textContent.trim()).sort())).join(" · ");
-    const intruso = await p.$$eval("[data-qa^=bandeja-]", (es) => es.map((e) => e.getAttribute("data-qa")).filter((k) => ["norte", "central", "sur"].indexOf(k.replace("bandeja-", "")) === -1).join(""));
-    r3.push(chips + " | " + intruso);
+    // Ya no hay pieza intrusa (la quitó la autora): la variedad de la R3 sale solo
+    // de los tres países, que son 1521 tríos posibles.
+    r3.push(chips);
   }
 
   console.log("\n── " + N + " recargas seguidas, mismo navegador ──");
   const a = informe("R1 las dos líneas", r1, 10);
   const b = informe("R2 el tramo de los Andes", r2, 10);
-  const c = informe("R3 países + intrusa", r3, "1521");
+  const c = informe("R3 los tres países", r3, "1521");
   console.log("\nejemplos R2: " + Array.from(new Set(r2)).slice(0, 4).join(" / "));
   console.log("ejemplos R3: " + Array.from(new Set(r3)).slice(0, 3).join("  //  "));
   await br.close(); srv.close();

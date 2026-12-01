@@ -126,3 +126,270 @@ descartar ninguna.
    mayúsculas **por CSS**, así que el `textContent` conserva el texto original. Comparando
    en mayúsculas no encontraba el duelo y el test "perfecto" tiraba al azar, dando 6 ⭐ en
    vez de 9.
+
+## 2026-12-01 — Reparto del espacio en las tres rondas del Libro 4
+
+La autora mandó tres capturas con el hueco marcado en rojo. Lo que se hizo:
+
+1. **R1 — el globo se dibuja al 110 %** (300 → 330 px). Lo que impide subir más no es
+   el alto, es la **pastilla del rótulo** por la derecha: para ganar esos 30 px hubo que
+   arrimarla de `D+4` a `D-6`. El `viewBox` no cambia, así que `yDesde` y la tolerancia
+   en grados siguen valiendo igual.
+2. **R2 — el mapa se dibuja al 108 %** (341 → 368 px de alto). Aquí el tope es el
+   rótulo **"Ecuador"**, que cuelga por la izquierda hacia el nombre de la guía: hubo
+   que arrimarlo de x −50 a −34 (y "Chile" con él) para que el mapa pudiera crecer.
+3. **R3 — el tablero al 98 %** y, sobre todo, **la pista de la pieza intrusa ya no se
+   apaga**. Estaba colgada de `faltanPartes > 0`: encajadas las tres partes, la frase
+   desaparecía y quedaba una pieza huérfana en la bandeja sin ninguna explicación.
+   La autora lo dijo tal cual: *"no encuentro en dónde va lo que está encerrado en
+   rojo"*. Ahora se lee hasta que se verifica, y de paso llena el pie, que era la
+   mitad del hueco que ella marcó.
+
+**⚠ El 104 % en la R3 NO entra**: `espacios-l4t2.js` lo tumbó en los tres viewports.
+Con la bandeja llena, las 4 piezas más los 3 países ocupan **dos filas**, no una, y el
+enunciado se sube al bloque RONDA. El techo real es 98 %.
+
+**También se cambió el bocadillo de la R2** a *"Baja sin saltarte ningún país."* La
+autora trazó Colombia → Ecuador → Perú en un tramo que iba de Venezuela a Chile y no
+entendió el fallo: el enunciado nombra los dos extremos, pero *"Pasa el dedo por las
+montañas"* no decía que los extremos también se pisan.
+
+---
+
+## 2026-12-01 · La autora jugó el Libro 8 · Tema 4 (tres arreglos)
+
+1. **El carril se usa entero.** Marcó en rojo la franja muerta bajo el mapa de la R1 y
+   el hueco de abajo de la R2. El mapa sube a **296** y las balanzas reparten el aire
+   **dentro** (fichas y rótulos más grandes, más hueco entre ellas), no en márgenes.
+   Medido sobre el DOM: R1 444/462, R2 411/462, R3 428/462, con el sobrante partido
+   por igual arriba y abajo. ⚠ Que no haya solapes no dice nada del aire que sobra:
+   `espacios-l8t4.js` daba verde con la R2 ocupando 322 de 462.
+
+2. **Un rótulo puesto se mueve a otra chincheta** sin pasar por la bandeja. El
+   quid está en distinguir el arrastre del toque: al soltar, la chincheta de origen
+   sigue bajo el dedo y se traga el rótulo otra vez, así que por debajo de 7 px de
+   recorrido se trata como toque y el rótulo vuelve a la bandeja. Lo comprueba
+   `mover-rotulos-l8t4.js` (poner · mover · quitar).
+
+3. **La R3 no se entendía.** *"dice Colombia y no se puede jugar, no sé cómo es"*: las
+   seis burbujas iban en una sola rejilla, y la que hay que estirar era un punto de
+   8 px que no parecía tocable (regla 32). Ahora cada fila lleva su rótulo —*"Estas ya
+   están puestas · mírales el tamaño"* / *"Estira estas tres con el dedo"*— y la burbuja
+   vacía trae aro de agarre punteado con la flecha ↔.
+
+**El bocadillo de la R1 queda en *"Arrastra al lugar correcto."*** — lo pidió corto.
+
+**Y fuera el pie de las tres rondas** (mismo día): yo había puesto bajo la mecánica una
+línea explicando el revelado —*"En verde, el nombre que iba en cada chincheta"*— y la
+autora no la entendió ni la había pedido: *"¿quién te dijo que la respuesta correcta o no
+sé qué es eso debe mostrarse abajo? quita eso"*. **Regla 30 otra vez: el texto que no
+pidió, no va.** El revelado ya se explica solo en el dibujo. Los 26 px que ocupaba el pie
+se los quedó la mecánica (mapa 296 → **330**, balanzas con más aire), no un margen vacío.
+
+## 2026-12-01 — Fuera el texto de debajo del ejercicio, y el globo al 128 %
+
+**La autora quitó de raíz el texto que yo había puesto debajo de cada ronda**
+(*"¿quién te dijo que la respuesta correcta debe mostrarse abajo?"*). No lo había
+pedido nunca. **Ninguna ronda de este tema lleva ya texto bajo el ejercicio**, ni
+siquiera una pista: lo que hay que saber va en el enunciado, en el bocadillo de la
+guía, o lo enseña la mecánica al revelar. La pista de la pieza intrusa se la quité
+también cuando volvió a verla — la enseña el bocadillo al soltarla sobre el tablero.
+
+**El globo subió a 128 %.** Lo que limita no es el alto del carril: es la **pastilla
+del rótulo**, que choca por la derecha con la columna de botones. Para llegar al 128 %
+hubo que meterla **34 px sobre el borde del disco**.
+
+### ⚠ El medidor general NO ve lo que está dentro de un `<svg>`
+
+Es la misma trampa que ya mordió en el Libro 8, y volvió a morder aquí: la pastilla
+del **Círculo polar ártico** se pintaba encima del rótulo **"Meridiano de Greenwich"**
+—y el ártico descansa justo ahí, y=12 es su sitio correcto, así que al verificar el
+solape se quedaba fijo— y `espacios-l4t2.js` lo daba todo OK. Lo cazó la autora en una
+captura, no la prueba. Greenwich se movió a `(2R−12, 46)` anclado a la derecha, lejos
+de las cinco posiciones correctas, y **se escribió `.planning/sonda-r1-svg.js`**, que
+mide cada pastilla en tres alturas contra Greenwich, los botones y el nombre de la
+guía. Pasarla siempre que se toque el tamaño del globo o de las pastillas.
+
+### La R2 se deshace tocando
+
+Pedido suyo: **tocar un país ya marcado lo quita, y con él todo lo que vino después**
+(el recorrido es una fila; quitar uno de en medio dejaría un salto). Solo deshace el
+**toque**: arrastrando hacia atrás no se borra nada, que si no el dedo se comería su
+propia ruta al volver. Comprobado por `.planning/sonda-r2-deshacer.js`.
+
+## 2026-12-01 — La cordillera, y el puzle sin intrusa
+
+**La cordillera ya no es una mancha café maciza.** La autora leyó Argentina como
+marcada sin haberla tocado, y tenía razón: el café `#a9754a` y el ámbar de "lo
+marcaste tú" `#e8a33d` son el mismo tono, y encima la mancha se pinta POR ENCIMA del
+país, así que Chile y Argentina —casi enteros bajo los Andes— se veían igual los
+marcaras o no. **La ronda no se resolvía mirando.** Ahora es un rayado de montañitas
+(`<pattern>`) sobre un velo oscuro traslúcido: se lee como montañas y el ámbar se ve
+a través. ⚠ Si alguna vez se vuelve a rellenar en macizo, vuelve el mismo fallo.
+Eligió **no rotularla**.
+
+**Fuera la pieza intrusa** (*"si esa parte que sobra no va en ningún lugar mejor no la
+muestro"*). La bandeja trae las tres partes y los tres países. `J11_INTRUSO` y
+`J11_INTRUSO_CAJA` siguen generados en el bloque de mapas pero **ya no se usan**.
+
+### Dónde se posa una tarjeta — y por qué no es donde está el país
+
+Preguntó por qué "Estados Unidos" quedaba en la frontera con Canadá. **La tarjeta no
+dice dónde está el país: dice a qué parte lo mandó el chico**, y se aparcaba en el
+centro de la caja de su parte — que en América del Norte es justo esa frontera.
+
+**No puede ponerse en el sitio real del país**: la tarjeta tiene que quedarse donde la
+soltaron, aunque esté mal, o se cantaría el veredicto antes de ¡VERIFICAR! (regla 20).
+Así que cada parte aparca ahora sus tarjetas **en el mar de al lado** (`J11_PARTE_ANCLA`,
+en grados reales del mapa generado), donde no pueden leerse como una posición.
+Comprobado por `.planning/sonda-r3-tarjetas.js`, que mide las nueve combinaciones con
+`isPointInFill` contra las formas reales.
+
+**Y salió un fallo que no se veía:** soltar una tarjeta ENCIMA de otra ya posada no
+acertaba nada, porque `closest("[data-qa^=parte-]")` no encuentra nada sobre una
+tarjeta. Ahora cuenta como soltarla en la parte de esa tarjeta.
+
+## 2026-12-01 — Las dos reglas del cotejo de la R2 (las pidió la autora jugando)
+
+**1 · Chile y Argentina valen en cualquier orden.** El libro los lista *"…Bolivia,
+Chile y Argentina"*, pero **ese orden, para esos dos, no existe sobre el mapa**: los
+Andes SON la frontera entre ellos, están lado a lado, no uno encima del otro. Un chico
+que baje la montaña con el dedo puede llegar antes a cualquiera de los dos y acierta
+igual. Para los otros cinco el orden sí es de norte a sur de verdad. Lo cazó ella
+jugando, preguntando *"como dice solo hasta Argentina, ¿por qué debía ser también
+Chile?"*. ⚠ No extender la excepción a más parejas sin mirar el mapa.
+
+**3 · Saltarse uno no echa a perder lo demás.** Se comparaba **puesto por puesto**, así
+que empezar en Colombia en vez de Venezuela corría toda la fila y los seis países
+restantes, pisados bien, contaban como fallados: **0 ⭐ por un despiste del arranque**.
+Ahora `j11Cotejo` recorre la ruta en orden y vale todo país del tramo que llegue
+después del último acertado. Lo que falta sigue faltando y lo que sobra sigue sobrando.
+
+**El mapa se pinta con la MISMA función con la que se puntúa.** Antes eran dos caminos
+separados (el `verificar` contaba por índice y el render repetía la cuenta a mano), que
+es justo por donde se cuelan las incoherencias.
+
+Comprobado por `.planning/sonda-r2-orden.js`, que lee `j11Variantes` y `j11Cotejo` del
+propio `game-screens.jsx` —no copia el código— y pasa once casos.
+
+### Pendiente que ella NO ha decidido
+
+- **Que Sisa diga el resultado al verificar** (*"Te faltaron Chile y Argentina"*). Los
+  tres colores del revelado —verde acertado, amarillo faltó, rojo sobró— **no los
+  explica nadie en pantalla**, y ella misma preguntó qué significaban.
+
+### Decisión de la autora: EL ORDEN SE MANTIENE
+
+Preguntó si exigir el orden o dejar pintar como uno se acuerde, y eligió **mantenerlo**.
+El razonamiento que se le dio y que ella aceptó: **el orden es la ronda**. Sin él, el
+ejercicio pasa a ser *"marca los países de los Andes"* — clasificar, que es justo lo
+que hace la R3 del puzle, y quedarían dos rondas pidiendo lo mismo con otro disfraz.
+Además el gesto es **arrastrar el dedo por la montaña**: jugando así el orden sale
+solo, siguiendo el relieve; solo "cuesta" a quien va tocando país por país.
+
+⚠ Con las dos excepciones de arriba (Chile/Argentina en cualquier orden, y saltarse
+uno no arrastra), **el orden que se exige es solo el que se puede ver en el dibujo**.
+Si alguna vez se quita el orden, hay que cambiar también el enunciado: "La cordillera
+baja de X a Y" está prometiendo un recorrido.
+
+## 2026-12-01 — Las tres RANURAS de la R3 (idea de la autora)
+
+No le terminaba de gustar la ronda: *"los nombres no se colocan donde deberían"*. Y
+tenía razón de raíz — **el tablero es un mapa, y sobre un mapa cualquier sitio donde
+pongas un nombre dice algo**. La tarjeta tiene que quedarse donde la soltaron aunque
+esté mal (regla 20), así que no puede ir al sitio real del país; aparcarla en el mar
+quitaba la mentira pero la dejaba sin significado.
+
+Se le propusieron dos salidas (cajones bajo el mapa · cajones y al verificar los
+nombres vuelan a su país real) y **ella propuso una mejor**: que el mapa diga dónde
+está cada parte, para colocar los países según eso.
+
+**Resultado:** cada parte tiene su **ranura** en el mar de al lado — una placa con el
+nombre de la parte, visible **desde el principio**, y debajo los países que el chico
+mandó ahí. Antes los tres nombres solo salían DESPUÉS de verificar, cuando ya no
+servían de nada, y había que adivinar dónde empieza América Central. Se puede soltar
+sobre la parte o sobre la placa. La placa va apagada hasta que su parte está encajada.
+
+⚠ **La ranura de norte no puede subir**: por encima de la latitud 48 se mete en
+**Alaska**, que en esta ventana llega hasta el borde izquierdo. Va frente a California.
+⚠ **La de sur va justa**: con sus tres tarjetas acaba en **276 de 278** px de tablero.
+Por eso `sonda-r3-tarjetas.js` comprueba ahora también que nada se salga del tablero,
+además de medir las tres placas contra la tierra con `isPointInFill`.
+
+## 2026-12-01 (tarde) · Fuera "Infla la burbuja", entra "La lupa viajera"
+
+La autora jugó la R3 y dijo *"se me hace aburrida, ¿cómo la podemos mejorar?"*. El
+diagnóstico no era el dibujo: **era el verbo**. Estirar una burbuja hasta una cifra es,
+para las manos, lo mismo que inclinar la balanza de la R2 — mirar dos números y
+comparar. Dos rondas seguidas con el mismo gesto se hacen pesadas por mucho que cambien
+de forma. (Y con la R1 ya iban tres rondas de "mira y coloca".)
+
+**Lo que la arregla es esconder el dato.** En la lupa el mapa está mudo y la información
+solo aparece bajo el cristal: el chico tiene que **barrer** el mapa para encontrar el
+país de cada cifra. Mismo contenido (la tabla de población de la p. 97), gesto nuevo.
+
+**No repite a la R1 aunque las dos usen mapa:** en la R1 TRAES un nombre y lo COLOCAS;
+aquí no traes nada, lo BUSCAS. Si alguien le pone rótulos fijos al mapa, la ronda muere.
+
+Dos cosas técnicas que costaron:
+- **El ancla de cada país se muestrea del interior**, no del centro de su caja: la caja
+  de EE. UU. abarca Alaska y su centro cae en Canadá. Mismo método que las chinchetas.
+- **El peso del mapa decide si Babel se queja.** Con los 54 KB del primer intento el HTML
+  pasó de 500 KB y el humo contó el aviso de Babel como error de consola. Se afina el
+  trazo solo donde importa: países de la tabla finos, resto de América basto (38 KB).
+
+La ronda retirada se guarda en `.planning/piezas/_retirado-burbujas-l8t4.jsx`.
+
+## 2026-12-01 — Últimos retoques de la R3, todos pedidos por la autora
+
+1. **Se revela la respuesta correcta de los países.** Antes el país mal colocado solo
+   se ponía rojo: te enterabas de que estaba mal, pero no de cuál era la respuesta.
+   Ahora el rojo **se queda donde lo puso el chico** y además sale **su sombra verde,
+   con borde de puntos, en la ranura a la que sí pertenecía** (regla 6).
+2. **"¡Listo!" en la bandeja** cuando ya está todo colocado, para que no se quede en
+   blanco. ⚠ En dorado, NI VERDE NI ROJO: todavía no hay veredicto (regla 20).
+3. **Un país colocado se vuelve a arrastrar**, de una ranura a otra sin pasar por la
+   bandeja; soltado fuera del tablero vuelve a la bandeja. Antes, tocarlo lo devolvía
+   abajo de golpe y había que arrastrarlo otra vez desde cero.
+   Comprobado por `.planning/sonda-r3-recolocar.js`.
+4. **⚠ EL BOCADILLO DE LA R3 NO CAMBIA.** Lo pidió ella explícitamente: *"no me gusta
+   cómo el bocadillo va cambiando, deja algo establecido"*. Se quitaron los `say()` de
+   la ronda ("Encajó…", "Primero encaja esa parte"). **No volver a meter avisos
+   sueltos ahí.** Lo que decía el aviso lo dice ahora el bocadillo fijo:
+   **"Primero las piezas, después los países."**
+5. **El enunciado ya no dice "parte"** (no le gustaba): *"Arma el continente americano
+   y pon cada país en **su región**"*. Se eligió *región* por ser la palabra del área
+   y la de las placas del mapa.
+6. **El bocadillo de la R2** pasó a **"Sigue las montañas de arriba abajo."** El
+   anterior ("Baja sin saltarte ningún país") era una regla, no un gesto, y repetía lo
+   que ya promete el enunciado.
+
+**Pendiente:** las R1 y R2 SÍ siguen con bocadillo cambiante ("Pasaste por Perú",
+"Quitaste Bolivia", "Moviendo…"). Se le preguntó si quiere fijarlos también; no ha
+contestado.
+
+## 2026-12-01 (noche) · Tres cosas que salieron de jugarlo
+
+1. **La bandeja vacía no puede quedarse muda.** Al colocar el último rótulo de la R1, el
+   hueco se quedaba en blanco: *"debería verse algo así como de listo"*. Ahora en ese
+   mismo hueco sale **"Ya están todos. Pulsa ¡VERIFICAR!"** — aviso, no corrección: no
+   dice si están bien puestos.
+
+2. **Dos colores translúcidos sobre el verde del juego no se distinguen.** En el revelado
+   de la R2, el acierto y el fallo se veían casi igual: *"quiero que se note más cuál fue
+   la correcta y cuál la incorrecta"*. Lo que lo arregla es **color sólido con letra
+   oscura** (verde el que gana, rojo el fallado), **✗/✓ delante del nombre** y **apagar al
+   40 %** el lado que no entra en juego. El contraste lo da el relleno, no el borde.
+
+3. **"No puedo seleccionar Ecuador."** Dos fallos en el mismo sitio, y los dos míos:
+   - El mapa de la lupa solo tenía **vivos los diez países de la tabla**; el resto era un
+     único trazo de decorado, así que Ecuador no existía para el juego. Ahora están **los
+     31 países de América sueltos**: el que el libro no tabula se destapa con **su nombre
+     y sin cifra** (no se inventa ninguna), y así además se ve que no puede ser el de la
+     pista.
+   - Y el trazado **aligerado** del Perú se comía al Ecuador por el borde, así que la lupa
+     decía "Perú" estando sobre Ecuador. Regla nueva: **si el punto cae en varios países,
+     gana el más pequeño** — el chico nunca se traga al grande.
+   - De paso: **a un país pequeño hay que aligerarle menos el contorno**, o desaparece.
+     Con tolerancia fija se esfumaban Belice, El Salvador, Jamaica, Puerto Rico, Bahamas
+     y Trinidad.

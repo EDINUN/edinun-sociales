@@ -85,27 +85,39 @@ async function r2(p, bien) {
   await verificar(p);
 }
 
-// ── R3: estira cada burbuja ────────────────────────────────────────────────
+// ── R3: busca con la lupa el país de cada pista ────────────────────────────
 async function r3(p, bien) {
-  const celdas = await p.locator("[data-qa=burbuja]").count();
-  for (let i = 0; i < celdas; i++) {
-    const celda = p.locator("[data-qa=burbuja]").nth(i);
-    const caja = await celda.boundingBox();
-    const texto = (await celda.textContent()).trim();
-    const v = parseFloat((texto.match(/([\d]+,[\d]+|[\d]+)\s*$/) || [])[1].replace(",", "."));
-    const escala = caja.width / 142;
-    // "bien" = el radio exacto; "mal" = el minimo, que para el pais mas chico
-    // del banco (17,6 millones) ya se queda un 38 % corto.
-    const r = bien ? K * Math.sqrt(v) : 8;
-    const cx = caja.x + caja.width / 2, cy = caja.y + caja.height / 2;
-    await p.mouse.move(cx, cy);
+  const n = await p.locator("[data-qa=pista]").count();
+  // La cifra de cada pista identifica a su país: la misma tabla de la p. 97 que
+  // usa la ronda, leída del objeto global, no de la pantalla.
+  const justos = [];
+  for (let i = 0; i < n; i++) {
+    const texto = (await p.locator("[data-qa=pista]").nth(i).textContent()).trim();
+    const iso = await p.evaluate((t) => {
+      const v = parseFloat((t.match(/([\d]+,[\d]+|[\d]+)\s*millones/) || [])[1].replace(",", "."));
+      return Object.keys(J11_L8_PAISES).find((k) => Math.abs(J11_L8_PAISES[k].v - v) < 0.05) || null;
+    }, texto);
+    if (!iso) throw new Error("no identifico la pista: " + texto);
+    justos.push(iso);
+  }
+  // Para fallar: a cada pista se le da el país de la SIGUIENTE. Todos distintos
+  // (si se repitiera uno, soltar la lupa encima lo desmarcaría) y todos mal.
+  const destinos = bien ? justos : justos.map((x, i) => justos[(i + 1) % justos.length]);
+
+  const svg = await p.locator("[data-qa=mapa-lupa]").boundingBox();
+  const ancho = await p.evaluate(() => J11_L8_LUPA.w);
+  const esc = svg.width / ancho;
+  for (let i = 0; i < destinos.length; i++) {
+    const pt = await p.evaluate((k) => J11_L8_LUPA.anclas[k], destinos[i]);
+    await p.mouse.move(svg.x + 20, svg.y + svg.height - 20);
     await p.mouse.down();
-    await p.mouse.move(cx + r * escala, cy, { steps: 6 });
+    await p.mouse.move(svg.x + pt[0] * esc, svg.y + pt[1] * esc, { steps: 8 });
     await p.mouse.up();
-    await p.waitForTimeout(70);
+    await p.waitForTimeout(90);
   }
   await verificar(p);
 }
+
 
 async function partida(bien) {
   const b = await chromium.launch();
