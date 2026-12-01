@@ -23,3 +23,10 @@ mundial/visits.txt
 # PDFs del libro que la autora pasa como FUENTE (p. ej. juegos/juego-6/PDF/): de ahí se
 # extraen las fotos que sí se versionan (assets/), pero el PDF no es parte del juego.
 juegos/*/PDF/
+# Capturas sueltas de los scripts de QA: si se lanzan sin carpeta de destino caen
+# en .planning/ y son varios MB regenerables. Las de qa-screenshots/ ya estaban.
+# Se listan por prefijo y no como *.png para no bloquear una captura de referencia
+# puesta a proposito (juego-12 tiene varias j12-*.png versionadas).
+juegos/*/.planning/e2e-*.png
+juegos/*/.planning/humo-*.png
+juegos/*/.planning/*-preview.png
