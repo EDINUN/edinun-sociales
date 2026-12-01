@@ -505,7 +505,7 @@ function j11R3Build() {
 // ⚠ `puesta` NO pinta de verde: antes de ¡VERIFICAR! no hay veredicto (regla 20).
 // Una pieza encajada se marca en ÁMBAR, que en estos juegos significa "esto lo
 // pusiste tú". El verde y el rojo llegan solo con `veredicto`.
-function J11Pieza({ d, uid, img, col, puesta, veredicto, fantasma }) {
+function J11Pieza({ d, uid, img, col, caja, puesta, veredicto, fantasma }) {
   const [hayImg, setHayImg] = useStateG(false);
   useEffectG(() => {
     if (!img) return;
@@ -519,7 +519,12 @@ function J11Pieza({ d, uid, img, col, puesta, veredicto, fantasma }) {
         opacity={fantasma ? 0.35 : 1} />
       {hayImg && <defs><clipPath id={"clip-" + uid}><path d={d} /></clipPath></defs>}
       {hayImg
-        ? <image href={"assets/" + img} x={0} y={0} width={J11_MUNDO_W} height={J11_MUNDO_H}
+        ? /* ⚠ El paisaje se encuadra en LA CAJA DE LA PIEZA, no en el tablero entero.
+             Estirado sobre el tablero, a América Central —que mide 62 px de los 330
+             del mapa— le tocaba una tira del 19 % de la imagen y no se le veía el
+             paisaje, solo un parche de color. Encuadrado en su caja, cada parte
+             enseña su propio paisaje completo. */
+          <image href={"assets/" + img} x={caja[0]} y={caja[1]} width={caja[2]} height={caja[3]}
             preserveAspectRatio="xMidYMid slice" clipPath={`url(#clip-${uid})`} opacity={fantasma ? 0.35 : 1} />
         : <path d={d} fill={col} opacity={fantasma ? 0.3 : 1} />}
       <path d={d} fill="none"
@@ -674,7 +679,7 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
                   ensancha unos píxeles lo que cuenta como "encima de esta parte". */}
               <path d={J11_PIEZA[p.id]} fill="rgba(0,0,0,0.001)" stroke="rgba(0,0,0,0.001)"
                 strokeWidth={22} strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "all" }} />
-              <J11Pieza d={J11_PIEZA[p.id]} uid={"b-" + p.id} img={p.img} col={p.col} puesta veredicto={verificado} />
+              <J11Pieza d={J11_PIEZA[p.id]} uid={"b-" + p.id} img={p.img} col={p.col} caja={J11_PIEZA_CAJA[p.id]} puesta veredicto={verificado} />
             </g>
           );
         })}
