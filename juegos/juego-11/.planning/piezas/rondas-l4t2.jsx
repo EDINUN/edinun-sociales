@@ -143,7 +143,7 @@ function L4T2R1Globo({ onSolve, verifyRef, say, listo }) {
 
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14 }}>
-      <div data-qa="enunciado" style={{ width: 452, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
+      <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
         {lineas.length === 2 ? "¿Por dónde pasan estas dos líneas?" : "¿Por dónde pasa esta línea?"}
       </div>
 
@@ -366,7 +366,7 @@ function L4T2R2Andes({ onSolve, verifyRef, say, onClear, listo }) {
   const ESC = 1.0;
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
-      <div data-qa="enunciado" style={{ width: 452, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
+      <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
         La cordillera baja de {J11_SA_NOMBRE[tramo[0]]} a {J11_SA_NOMBRE[tramo[tramo.length - 1]]}.
       </div>
 
@@ -651,17 +651,22 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
   verifyRef.current = verificar;
 
   const BW = J11_MUNDO_W, BH = J11_MUNDO_H;
+  // ⚠ El tablero se dibuja al 92 % de su caja. Es la ronda con MENOS aire del tema
+  // (enunciado + tablero + bandeja + pie), y el cuadro celeste del enunciado cuesta
+  // ~17 px más: a tamaño completo el enunciado se subía contra el bloque RONDA en los
+  // tres viewports. El viewBox no cambia, así que las piezas siguen encajando igual.
+  const ESC3 = 0.92;
   const enBandeja = cfg.orden.filter((id) => (J11_PARTES.some((p) => p.id === id) ? !puestas[id] : true));
 
   return (
     <div onPointerMove={onMoveGlobal} onPointerUp={onUpGlobal} onPointerCancel={() => setArrastre(null)}
-      style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 9, touchAction: "none" }}>
-      <div data-qa="enunciado" style={{ width: 452, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
+      style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, touchAction: "none" }}>
+      <div data-qa="enunciado" style={{ width: 452, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "5px 12px", textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
         Arma el continente americano y pon cada país en su parte.
       </div>
 
       {/* ── el tablero ── */}
-      <svg ref={boardRef} width={BW} height={BH} viewBox={`0 0 ${BW} ${BH}`}
+      <svg ref={boardRef} width={Math.round(BW * ESC3)} height={Math.round(BH * ESC3)} viewBox={`0 0 ${BW} ${BH}`}
         style={{ display: "block", borderRadius: 10, background: "#14364b", border: "1.5px solid rgba(79,216,255,0.35)" }}>
         <path d={J11_MUNDO_RESTO} fill="#43555f" stroke="#2b3b44" strokeWidth="0.6" />
         {/* El hueco: la silueta de cada parte, apagada, para saber dónde va */}
@@ -713,7 +718,12 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
       </svg>
 
       {/* ── la bandeja ── */}
-      <div data-qa="bandeja" style={{ width: 452, minHeight: 92, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
+      {/* ⚠ 76 y no 92: el cuadro celeste del enunciado cuesta ~17 px de alto y esta
+          ronda era la única sin aire — el enunciado se subía contra el bloque RONDA en
+          los tres viewports. Las piezas miden 62 de alto, así que 76 las deja holgadas.
+          ⚠ EN JSX UN COMENTARIO VA ENTRE LLAVES. Sin ellas se pinta en pantalla: paso
+          aquí mismo y el texto empujó el tablero hasta deformar la ronda entera. */}
+      <div data-qa="bandeja" style={{ width: 452, minHeight: 76, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
         {enBandeja.map((id) => {
           const P = J11_PARTES.find((p) => p.id === id);
           const caja = P ? J11_PIEZA_CAJA[id] : J11_INTRUSO_CAJA[id];

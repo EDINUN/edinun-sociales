@@ -17,6 +17,12 @@
 //   R2 "Baja por los Andes" — TRAZAR una ruta continua por varios países
 //   R3 "Arma América"       — ENCAJAR piezas en el mapamundi
 //
+// LIBRO 8 · TEMA 4 · "Las Américas y su geografía" — 12 años —
+// D.C.D. CS.4.2.7 / CS.4.2.8 — L8T4_ROUNDS:
+//   R1 "El mapa que se rotula"     — COLOCAR rotulos sobre un mapa
+//   R2 "La balanza de los récords" — VOLCAR una balanza
+//   R3 "Infla la burbuja"          — ESTIRAR hasta una magnitud
+//
 // CONTRATO: GameScreen/ResultsScreen({app,setApp,go}) en window; markFirstAttempt() en la
 // 1a respuesta; incrementGamesCompleted() al fin. Invariantes EDINUN: fallar NO baja el
 // progreso; al fallar se revela la correcta en el lenguaje de la mecánica; salir/reiniciar

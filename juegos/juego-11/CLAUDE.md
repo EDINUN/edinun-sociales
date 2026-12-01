@@ -16,13 +16,14 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | Libro | Temas | Gradiente (por POSICIÓN) | Edad | Estado |
 |---|:--:|---|:--:|---|
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
-| **Libro 8** | 1 | 2º amarillo | 12 (por confirmar) | ⏳ sin material |
+| **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
 | **Libro 9** | 2 | 3º azul | 13 (por confirmar) | ⏳ sin material |
 | **Libro 10** | 3 | 4º violeta | 14 (por confirmar) | ⏳ sin material |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
 | **4 · 2. Ecuador y América** (D.C.D. CS.2.2.17 / 18 / 19) | `l4-t2` | **8** | ✅ 3 rondas · 12 ⭐ |
+| **8 · 4. Las Américas y su geografía** (D.C.D. CS.4.2.7 / 4.2.8) | `l8-t4` | **12** | ✅ 3 rondas · 9 ⭐ |
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
@@ -57,6 +58,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | Libro · Tema | R1 | R2 | R3 |
 |---|---|---|---|
 | **4 · T2** | deslizar una línea | trazar una ruta continua | encajar piezas |
+| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | estirar hasta una magnitud |
 
 Diseño: `.planning/juego-11-design.md`. Audiencia: `memory/audiencia_por_juego.md`.
 Preferencias del usuario: `USER.md`.
@@ -79,10 +81,15 @@ comentario**; reescribe desde `<script type="text/babel">` hasta `</html>`.
 ```bash
 P=.planning/piezas
 cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) .planning/mapas-generados.js \
-    <(echo) $P/rondas-l4t2.jsx <(echo) $P/orquestador.jsx <(echo) $P/despacho.jsx \
+    <(echo) .planning/mapas-l8-generados.js \
+    <(echo) $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx \
+    <(echo) $P/orquestador.jsx <(echo) $P/despacho.jsx \
     <(echo) $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js
 ```
+
+⚠ **Cada tema trae su pieza de rondas y su pieza de mapas**, y el orden importa: los
+mapas generados van ANTES de las rondas que los usan.
 
 ## Mapas — SIEMPRE de datos reales
 
@@ -110,6 +117,46 @@ Lo que produce:
   de agarrar para un chico de 8 años. Si se vuelve a tocar `ESC`, hay que **volver a medir
   a mano** `J11_SA_FUERA` (los rótulos que van fuera del país): son píxeles, no
   proporciones.
+
+### El mapa del Libro 8 · Tema 4 — `.planning/gen-mapas-l8.js`
+
+```bash
+node .planning/gen-mapas-l8.js <carpeta-con-los-geojson>
+node .planning/comprobar-pines-l8.js    # ¿cada chincheta cae sobre su accidente?
+```
+
+Escribe `.planning/mapas-l8-generados.js`. Necesita cinco capas de Natural Earth en una
+misma carpeta: `ne_50m_admin_0_countries`, `ne_50m_rivers_lake_centerlines`,
+`ne_50m_lakes`, `ne_10m_geography_regions_polys` y
+`ne_50m_geography_regions_elevation_points`.
+
+- **América entera** en equirectangular, ventana 168°O–32°O / 80°N–58°S, lienzo 430×436.
+  ⚠ El techo está en **80°N y no en 74**: con 74 el rótulo del **océano Ártico se salía
+  del mapa** por arriba.
+- ⚠ **Las 18 chinchetas NO se colocan a ojo** (regla 22). Lagos, cumbres y aguas van a su
+  punto; **cordilleras y ríos van al punto más despejado de su PROPIA forma**. El centro
+  no sirve: la media de los vértices de los **Andes caía a 11 px del Aconcagua**, que está
+  EN los Andes, y las dos chinchetas se pisaban. Y para una mancha tampoco valen sus
+  vértices, que están en el BORDE: la **Patagonia** quedaba justo sobre la línea. Por eso
+  el interior se **muestrea con una rejilla** y se comprueba con trazado de rayo.
+- ⚠ **`comprobar-pines-l8.js` es la prueba de que están bien**, y no mirar un PNG: le
+  pregunta al navegador con `isPointInFill` / `isPointInStroke` si cada punto cae dentro
+  de su forma, sobre el río, en tierra (cumbres) o en mar abierto (océanos).
+- ⚠ **El generador también calcula qué parejas NO pueden coincidir** en una partida, y lo
+  hace midiendo la **huella de la pastilla** (92 px de ancho y dos rótulos de alto, por el
+  revelado), no la distancia entre los puntos. Medir los puntos dejó pasar **Sierra Madre
+  sobre el Misisipi** y el **Orinoco sobre el Atlántico**: el generador decía "ninguna a
+  menos de 46 px" y `espacios-l8t4.js` los encontró igual. La lista viaja en el propio
+  mapa generado (`choques`) y la ronda la respeta sola.
+- ⚠ Fuera del banco: el **lago de Maracaibo**, que Natural Earth no trae como lago (lo
+  considera entrante de mar). En su sitio va el **Superior**, que también nombra la p. 94.
+  Y el **Tajumulco**, que no está en ninguna capa a esta escala, va con su coordenada
+  publicada — que es un dato, no una estimación sobre el dibujo.
+
+⚠ **`page.screenshot` NO FUNCIONA en la máquina de la autora** (falla con *"Unable to
+capture screenshot"* hasta en una página vacía), así que `ver-mapas-l8.js` no sirve de
+nada ahí y los QA del Libro 8 **no toman capturas**: todo se mide sobre el DOM, que para
+esto es más fiable.
 
 ## Arquitectura (game-screens.jsx)
 
@@ -180,15 +227,73 @@ Material: libro pp. 114-119 + cuaderno pp. 103-104. **⭐ 2 + 4 + 6 = 12.**
   - ⚠ **Variedad:** tres piezas son siempre tres piezas — **es el punto flojo y está
     avisado**. Lo salvan las tarjetas: el libro nombra **29 países** repartidos entre las
     tres partes y cada partida saca tres (una por parte), por 3 intrusas posibles.
-  - 🖼️ **Faltan tres imágenes** (`assets/l4t2-norte.jpg` 16:9 · `l4t2-central.jpg` 16:9 ·
-    `l4t2-sur.jpg` 3:4). Las genera la autora; prompts entregados el 2026-12-01. **El
-    juego funciona sin ellas** (color plano) y entran solas al dejarlas en `assets/`.
+  - 🖼️ **Las tres imágenes YA ESTÁN** (`assets/l4t2-norte.jpg` 16:9 · `l4t2-central.jpg`
+    16:9 · `l4t2-sur.jpg` 3:4), generadas por la autora el 2026-12-01. **El juego
+    funciona sin ellas** (color plano), así que si alguna falta no se rompe nada.
+  - ⚠ **El paisaje se encuadra en LA CAJA DE LA PIEZA, no en el tablero entero.**
+    Estirado sobre el tablero, a América Central —que mide 62 px de los 330 del mapa—
+    le tocaba una tira del 19 % de su imagen: un parche de color, no un paisaje.
+  - ⚠ **Optimizadas** con `.planning/optimizar-l4t2.js`: llegaron a ~1300 px y 2,82 MB
+    entre las tres, y la pieza mayor se ve a 230 px lógicos. Quedaron en **208 KB**.
+    El script respeta la proporción de cada una y **nunca pisa un respaldo existente**.
 
 ### ⚠ La peor nota del tema NO es 0, es 3
 
 Para poder pulsar ¡VERIFICAR! en la R3 hay que haber encajado las tres partes, y eso ya
 vale 3 ⭐. Una pieza no se puede "fallar", solo no ponerla — y sin ponerlas no se cierra
 la ronda. Mismo caso que la R3 del Libro 6 · Tema 3 de juego-12, cuyo suelo es 1.
+
+### Libro 8 · Tema 4 — `L8T4_ROUNDS` (3 rondas, 3 verbos)
+
+Material: libro pp. 94-98 + cuaderno pp. 63-65. **⭐ 3 + 3 + 3 = 9.** **Edad 12**, así que
+el registro es otro que el del Libro 4: **menos color y más dato que se lee**. Las tres
+rondas se resuelven **leyendo lo que hay en pantalla**, no recordando.
+
+- **R1 `L8T4R1Mapa` — COLOCAR rótulos sobre un mapa + ¡VERIFICAR!.** Mapa de América con
+  el **relieve sombreado y los ríos trazados**, seis chinchetas vacías y seis rótulos en
+  la bandeja. **+1 ⭐ por cada DOS rótulos acertados** (6 → 3 ⭐).
+  - ⚠ **Se resuelve mirando** (regla 18): el relieve y los ríos están pintados a propósito
+    —son la pista—, así que la chincheta de un río cae sobre un río y la de una cordillera
+    sobre una cresta. Si alguien los quita, la ronda queda rota.
+  - ⚠ **Todo se puede quitar** (regla 19): tocar una chincheta ocupada devuelve su rótulo
+    **a la mano**, resaltado, listo para soltarlo en otra; **BORRAR saca el último, uno a
+    uno**. Hay respaldo táctil: rótulo en la mano + toque en la chincheta.
+  - ⚠ **Ámbar mientras se juega; verde/rojo solo al verificar** (regla 20). Al revelar, la
+    correcta **grita** en verde bajo la chincheta sin borrar lo que puso el chico, que
+    sigue encima (regla 33).
+  - ⚠ **El reparto respeta `J11_L8_MAPA.choques`**: las parejas cuyas pastillas se pisan
+    nunca salen juntas. El conjunto se arma **entero y se vuelve a tirar** si alguna pareja
+    choca — eligiendo de uno en uno se llega a callejones sin salida con 18 parejas
+    prohibidas.
+  - ⚠ **Variedad:** uno de cada grupo (relieve · ríos · lagos · cumbres · aguas) + un
+    sexto. **Cap del FIFO = banco del grupo − 1**, nunca = banco.
+  - ⚠ **El mapa mide 286 px de alto, no 318.** Con la bandeja llena (seis rótulos en dos
+    filas) el contenido subía y el enunciado se metía bajo el bloque RONDA del HUD. Lo
+    cazó `espacios-l8t4.js` en el estado *"R1 sin colocar"*, que es el más alto.
+
+- **R2 `L8T4R2Balanzas` — VOLCAR una balanza + ¡VERIFICAR!.** Tres balanzas con dos fichas
+  de datos cada una; se inclina hacia el que gana. **Una sola jugada**: se completan las
+  tres y se verifica una vez (regla 8). **+1 ⭐ por balanza.**
+  - ⚠ **Se resuelve leyendo**: la cifra está en la ficha, no hay que saberla.
+  - ⚠ **Hay un duelo de sentido invertido**: en *mortalidad infantil más BAJA* gana el
+    número menor. El rótulo lo dice con todas las letras, y esa rama hay que probarla a
+    propósito (regla 13), no esperar a que salga por azar.
+  - ⚠ **El lado ganador se sortea** en cada partida: no está siempre a la izquierda.
+  - Volver a tocar el lado elegido devuelve la balanza a recta (regla 19). Esta ronda no
+    acumula nada, así que **no pide botón BORRAR**.
+
+- **R3 `L8T4R3Burbujas` — ESTIRAR hasta una magnitud + ¡VERIFICAR!.** El gráfico de
+  burbujas de la p. 97, tocable: tres de referencia ya puestas y tres que se estiran.
+  **Una sola jugada.** **+1 ⭐ por burbuja dentro de la tolerancia.**
+  - ⚠ Es la **única ronda del repo donde se manipula una MAGNITUD** y no una posición.
+  - ⚠ **El área va con la población, no el radio** (`r = K·√pob`), como el gráfico del
+    libro. Si alguien lo cambia a lineal, la ronda deja de enseñar proporción.
+  - ⚠ **Tolerancia ±12 % SOBRE EL RADIO**, que es lo que el chico mueve. Al verificar, el
+    **contorno dorado** enseña el tamaño que tocaba: de un vistazo se ve si se quedó corto
+    o se pasó.
+  - ⚠ **Las burbujas de países menos poblados (en miles) no entran**: en la misma escala
+    que las de millones serían puntos invisibles — que es justo lo que el libro avisa con
+    su nota de «escala ampliada».
 
 ## Fuera del juego, a propósito
 
@@ -205,13 +310,28 @@ node .planning/e2e-l4t2.js        # partida perfecta (12 ⭐) y fallada; 0 error
 node .planning/espacios-l4t2.js   # solapes sobre el DOM real, 27 estados × 3 viewports
 node .planning/variedad-l4t2.js   # ¿se repite el ejercicio al recargar?
 node .planning/humo.js            # arranque rápido
+
+node .planning/e2e-l8t4.js            # partida perfecta (9 ⭐) y fallada; 0 errores
+node .planning/espacios-l8t4.js       # solapes, 9 estados × 3 viewports + las pastillas del mapa
+node .planning/variedad-l8t4.js       # ¿se repite el ejercicio al recargar?
+node .planning/comprobar-pines-l8.js  # ¿cada chincheta cae sobre su accidente?
+node .planning/humo-l8t4.js           # arranque rápido
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11
 ```
 
-⚠ `variedad-l4t2.js` usa **un solo contexto de navegador** para las N recargas: si se abre
-uno nuevo cada vez, el `localStorage` arranca vacío y el anti-repetición **parece**
-funcionar cuando no lo está haciendo.
+⚠ `variedad-l4t2.js` y `variedad-l8t4.js` usan **un solo contexto de navegador** para las
+N recargas: si se abre uno nuevo cada vez, el `localStorage` arranca vacío y el
+anti-repetición **parece** funcionar cuando no lo está haciendo.
+
+⚠ **`espacios-l8t4.js` hace DOS pasadas, y la segunda es la que importa.** El medidor
+general se salta todo lo que vive dentro de un `<svg>`, y las pastillas con el nombre del
+accidente son SVG: sin la segunda pasada, decir *"nada superpuesto"* dejaría fuera justo
+lo que más riesgo tiene de pisarse (reglas 25 y 26). Así salieron **Sierra Madre sobre el
+Misisipi** y el **Orinoco sobre el Atlántico**.
+
+⚠ **Nada de capturas en el QA del Libro 8**: en esta máquina `page.screenshot` falla con
+*"Unable to capture screenshot"* incluso en una página vacía. Todo se mide sobre el DOM.
 
 ## Contador de visitas
 

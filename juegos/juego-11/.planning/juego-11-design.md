@@ -12,7 +12,7 @@ y `juego-12`. Cuatro libros, **7 actividades en total**.
 | Libro | Temas | Gradiente (por POSICIÓN) | Edad | Estado |
 |---|:--:|---|:--:|---|
 | **Libro 4** | 1 | 1º naranja | **8** | 🟡 en construcción |
-| **Libro 8** | 1 | 2º amarillo | 12 (por confirmar) | ⏳ sin material |
+| **Libro 8** | 1 | 2º amarillo | **12** | ✅ construido · ver `.planning/l8t4-design.md` |
 | **Libro 9** | 2 | 3º azul | 13 (por confirmar) | ⏳ sin material |
 | **Libro 10** | 3 | 4º violeta | 14 (por confirmar) | ⏳ sin material |
 
@@ -47,7 +47,7 @@ construir.
 | Libro · Tema | R1 | R2 | R3 |
 |---|---|---|---|
 | **4 · T2** | deslizar una línea hasta su sitio | trazar una ruta continua | encajar piezas |
-| 8 · T? | — | — | — |
+| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | estirar hasta una magnitud |
 | 9 · T? | — | — | — |
 | 9 · T? | — | — | — |
 | 10 · T? | — | — | — |

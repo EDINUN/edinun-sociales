@@ -146,7 +146,9 @@ const LIBROS = [
   { id: "libro-4", label: "Libro 4", temas: [
     { id: "l4-t2", label: "Ecuador y América", desc: "Las líneas imaginarias, la cordillera y las partes del continente" },
   ] },
-  { id: "libro-8", label: "Libro 8", temas: [] },
+  { id: "libro-8", label: "Libro 8", temas: [
+    { id: "l8-t4", label: "Las Américas y su geografía", desc: "Las tres regiones de América, su relieve, sus ríos y sus cifras" },
+  ] },
   { id: "libro-9", label: "Libro 9", temas: [] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];

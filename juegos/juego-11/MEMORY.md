@@ -77,3 +77,52 @@ como lo dibuja la p. 114. Quedan las cinco líneas horizontales.
   `l4t2-sur.jpg` 3:4). Prompts entregados el 2026-12-01. El juego funciona sin ellas.
 - **El título definitivo** (ahora es provisional, en 3 sitios).
 - **El material de los libros 8, 9 y 10** — seis temas, sus botones salen apagados.
+
+## 2026-12-01 — Llega el Libro 8 · Tema 4 "Las Américas y su geografía"
+
+**Encargo de la autora:** *"este es el juego del libro 8, este libro es para chicos de 12
+años, propónme las mecánicas"* — con las nueve páginas fotografiadas (libro 94-98 +
+cuaderno 63-65).
+
+**Se le propusieron tres mecánicas en bocetos ASCII y le gustaron las tres**
+(*"es que los 3 me gustaron"*), así que entraron las tres, una por ronda. No hizo falta
+descartar ninguna.
+
+### Lo que se le dijo y conviene no olvidar
+
+- **Pidió los prompts de imagen y la respuesta honesta fue que no hacen falta.** Las tres
+  rondas son SVG + datos: el mapa tiene que ser tocable y las burbujas cambiar de tamaño
+  en vivo, cosas que una imagen generada no puede hacer. Se le mandaron igual tres
+  prompts de paisaje (uno por región, 4:3, sin personas) marcados como **opcionales**;
+  por ahora **no se usan**.
+- Los **mapas físicos de las pp. 94-96 no se copian ni se generan**: son imágenes con
+  copyright. El mapa sale de Natural Earth.
+- La **foto de los dos estudiantes de la p. 98** queda fuera: son personas reales.
+
+### Lo que cazaron las pruebas (y no se habría visto a ojo)
+
+1. **`page.screenshot` no funciona en esta máquina.** Falla con *"Unable to capture
+   screenshot"* hasta en una página en blanco, así que **no se miró ni un PNG**. Todo el
+   QA del tema mide el DOM, que para esto es más fiable de todos modos.
+2. **Las chinchetas de los Andes y del Aconcagua caían a 11 px.** El centro de una forma
+   larga no sirve: el Aconcagua está EN los Andes. Las cordilleras y los ríos se colocan
+   ahora en el punto más despejado **de su propia forma**.
+3. **La chincheta de la Patagonia caía justo sobre el borde** de su polígono —ni dentro ni
+   fuera—, porque los vértices de una mancha están en su contorno. Ahora el interior se
+   **muestrea con una rejilla**.
+4. **El rótulo del océano Ártico se salía del mapa** por arriba: hubo que subir la ventana
+   de 74°N a 80°N.
+5. **Medir la distancia entre chinchetas no basta.** El generador decía "ninguna pareja a
+   menos de 46 px" y `espacios-l8t4.js` encontró igualmente **Sierra Madre pisando al
+   Misisipi** y el **Orinoco pisando al Atlántico**: lo que se pisa es la **pastilla**
+   (92 px de ancho y dos rótulos de alto, por el revelado), no el punto. La lista de
+   parejas prohibidas se calcula ahora con esa huella y viaja dentro del mapa generado.
+6. **El medidor de solapes general se salta los `<svg>`**, que es donde viven esas
+   pastillas. Sin una segunda pasada dedicada, decir *"nada superpuesto"* habría sido
+   falso (regla 25).
+7. **Con la bandeja llena, el enunciado se metía bajo el bloque RONDA** del HUD: seis
+   rótulos ocupan dos filas y el contenido no cabía. El mapa bajó de 318 a **286 px**.
+8. **El e2e cazó un fallo del propio test, no del juego**: el rótulo de cada balanza va en
+   mayúsculas **por CSS**, así que el `textContent` conserva el texto original. Comparando
+   en mayúsculas no encontraba el duelo y el test "perfecto" tiraba al azar, dando 6 ⭐ en
+   vez de 9.
