@@ -33,7 +33,7 @@ const LEVELS_CFG = [
     grad: "linear-gradient(180deg, #ffe97a, #d7b12a)",
     ink: "#3a2608",
     description: "Descubre tu relación con el cambio climático.",
-    catLabel: "Cambio climático",
+    catLabel: "Relación con el cambio climático",
     enabled: true,
   },
 ];
@@ -278,8 +278,13 @@ function HomeScreen({ app, setApp, go }) {
                 );
               })}
             </div>
-            <div style={{ marginTop: 10, padding: "10px 14px", borderRadius: 12, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.3, color: "#fce9a8", textAlign: "center" }}>
-              {currentCfg ? currentCfg.description : "Elige un tema para empezar."}
+            {/* ⚠ El botón lleva el nombre CORTO y este recuadro enseña el TÍTULO
+                REAL del tema, y nada más. Lo pidió la autora el 2026-12-04: "el
+                texto del botón relacionado, y abajito el título acorde" y "solo
+                quiero que se vea el título real". El título completo es también
+                el que sale en el reporte (catLabel). */}
+            <div data-qa="titulo-tema" style={{ marginTop: 10, padding: "10px 14px", borderRadius: 12, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 14, lineHeight: 1.3, color: "#fff", textAlign: "center" }}>
+              {currentCfg ? currentCfg.catLabel : "Elige un tema para empezar."}
             </div>
           </div>
 

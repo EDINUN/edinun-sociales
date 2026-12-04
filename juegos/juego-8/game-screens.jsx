@@ -16,7 +16,7 @@ function PortalToBody({ children }) {
   return ReactDOM.createPortal(children, document.body);
 }
 
-const CAT_LABEL = "El trabajo de las personas";
+const CAT_LABEL = "El respeto al trabajo de las personas";
 const TOTAL = 3;
 
 const ANIMOS = [

@@ -144,12 +144,22 @@ const GRAD_POS = [
 // vacía). Al llegar el contenido se rellena su array y se implementa la mecánica.
 const LIBROS = [
   { id: "libro-4", label: "Libro 4", temas: [
-    { id: "l4-t2", label: "Ecuador y América", desc: "Las líneas imaginarias, la cordillera y las partes del continente" },
+    { id: "l4-t2", label: "Ecuador y América", titulo: "Ecuador y América", desc: "Las líneas imaginarias, la cordillera y las partes del continente" },
   ] },
   { id: "libro-8", label: "Libro 8", temas: [
-    { id: "l8-t4", label: "Las Américas y su geografía", desc: "Las tres regiones de América, su relieve, sus ríos y sus cifras" },
+    { id: "l8-t4", label: "Las Américas y su geografía", titulo: "Las Américas y su geografía", desc: "Las tres regiones de América, su relieve, sus ríos y sus cifras" },
   ] },
-  { id: "libro-9", label: "Libro 9", temas: [] },
+  // ⚠ EL ORDEN ES EL DEL LIBRO, no el de las claves: las revoluciones están en
+  //   las pp. 101-103 y la integración en las 120-122, así que las revoluciones
+  //   van primero (lo corrigió la autora el 2026-12-03). Las claves `l9-t1` y
+  //   `l9-t2` se quedaron al revés de ese orden porque cada tema lo construyó
+  //   una sesión distinta; son internas y no se ven. Renombrarlas toca las dos
+  //   piezas a la vez, así que se hará de una pasada cuando no haya nadie más
+  //   editando el juego.
+  { id: "libro-9", label: "Libro 9", temas: [
+    { id: "l9-t2", label: "Revoluciones independentistas", titulo: "El sentido de las revoluciones", desc: "Las Reformas Borbónicas, la rebelión de 1780 y los límites de la independencia" },
+    { id: "l9-t1", label: "Proyectos de integración en América", titulo: "Proyectos de integración en América", desc: "La Gran Colombia de Bolívar y la integración de hoy" },
+  ] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];
 
@@ -257,10 +267,12 @@ function HomeScreen({ app, setApp, go }) {
                 </div>
               )}
 
-              <div style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
+              <div data-qa="titulo-tema" style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
                 {(() => {
                   const st = libro.temas.length === 1 ? libro.temas[0] : libro.temas.find((t) => t.id === temaId);
-                  return st ? `${st.desc || st.label}.` : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
+                  // ⚠ Aquí va el TÍTULO REAL del tema y nada más (autora, 2026-12-04).
+                  //   El botón lleva el nombre corto; el título completo, aquí.
+                  return st ? (st.titulo || st.label) : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
                 })()}
               </div>
 

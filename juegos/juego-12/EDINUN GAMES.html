@@ -380,16 +380,16 @@ const GRAD_POS = [
 ];
 const LIBROS = [
   { id: "libro-6", label: "Libro 6", temas: [
-    { id: "l6-t1", label: "Los primeros años del Ecuador", desc: "El Estado ecuatoriano en sus primeros años de vida" },
-    { id: "l6-t2", label: "La Revolución Marcista", desc: "El 6 de marzo de 1845 y los años marcistas" },
-    { id: "l6-t3", label: "El preámbulo del siglo XX", desc: "Las ideas liberales, los pensadores y la mujer" },
+    { id: "l6-t1", label: "Los primeros años del Ecuador", titulo: "Estado ecuatoriano en sus primeros años de vida", desc: "El Estado ecuatoriano en sus primeros años de vida" },
+    { id: "l6-t2", label: "La Revolución Marcista", titulo: "Revolución Marcista", desc: "El 6 de marzo de 1845 y los años marcistas" },
+    { id: "l6-t3", label: "El preámbulo del siglo XX", titulo: "El preámbulo del siglo XX", desc: "Las ideas liberales, los pensadores y la mujer" },
   ] },
   { id: "libro-7", label: "Libro 7", temas: [
-    { id: "l7-t1", label: "La Revolución Liberal", desc: "Alfaro, el Estado laico y el ferrocarril" },
-    { id: "l7-t2", label: "Insurgencia y velasquismo", desc: "La crisis del cacao, la Revolución Juliana y el arte de los treinta" },
-    { id: "l7-t3", label: "Transformación agraria", desc: "La guerra de 1941, el boom bananero y la reforma agraria" },
-    { id: "l7-t4", label: "Ecuador a fines del siglo XX", desc: "El petróleo, el Pacto Andino y el retorno a la democracia" },
-    { id: "l7-t5", label: "Los siglos XX y XXI", desc: "La caída del Muro, la crisis del fin de siglo y los gobiernos del Ecuador" },
+    { id: "l7-t1", label: "La Revolución Liberal", titulo: "Revolución Liberal", desc: "Alfaro, el Estado laico y el ferrocarril" },
+    { id: "l7-t2", label: "Insurgencia y velasquismo", titulo: "Insurgencia, cambio social y surgimiento del velasquismo", desc: "La crisis del cacao, la Revolución Juliana y el arte de los treinta" },
+    { id: "l7-t3", label: "Transformación agraria", titulo: "Transformación agraria", desc: "La guerra de 1941, el boom bananero y la reforma agraria" },
+    { id: "l7-t4", label: "Ecuador a fines del siglo XX", titulo: "Ecuador a fines del siglo XX", desc: "El petróleo, el Pacto Andino y el retorno a la democracia" },
+    { id: "l7-t5", label: "Los siglos XX y XXI", titulo: "Transformaciones en los siglos XX y XXI", desc: "La caída del Muro, la crisis del fin de siglo y los gobiernos del Ecuador" },
   ] },
 ];
 
@@ -497,10 +497,12 @@ function HomeScreen({ app, setApp, go }) {
                 </div>
               )}
 
-              <div style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
+              <div data-qa="titulo-tema" style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
                 {(() => {
                   const st = libro.temas.length === 1 ? libro.temas[0] : libro.temas.find((t) => t.id === temaId);
-                  return st ? `${st.desc || st.label}.` : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
+                  // ⚠ Aquí va el TÍTULO REAL del tema y nada más (autora, 2026-12-04).
+                  //   El botón lleva el nombre corto; el título completo, aquí.
+                  return st ? (st.titulo || st.label) : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
                 })()}
               </div>
 

@@ -24,6 +24,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 |---|---|:--:|---|
 | **4 · 2. Ecuador y América** (D.C.D. CS.2.2.17 / 18 / 19) | `l4-t2` | **8** | ✅ 3 rondas · 12 ⭐ |
 | **8 · 4. Las Américas y su geografía** (D.C.D. CS.4.2.7 / 4.2.8) | `l8-t4` | **12** | ✅ 3 rondas · 9 ⭐ |
+| **9 · 2. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
@@ -59,6 +60,17 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 |---|---|---|---|
 | **4 · T2** | deslizar una línea | trazar una ruta continua | encajar piezas |
 | **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
+| **9 · T1** | arrastrar el tiempo | componer una sigla | pintar tocando |
+| **9 · T2** | mover palancas ⚠ | ordenar en el tiempo | tirar de un bloque |
+
+> ⚠️ **CHOQUE SIN RESOLVER EN EL LIBRO 9.** La R1 del Tema 2 arrastra una palanca y la
+> R1 del Tema 1 arrastra un año por una barra: **es la misma mano**, y la regla de la
+> autora pide seis verbos distintos. Se le avisó y se le dieron dos recambios —
+> *"Reparte el mando"* (trasvasar fichas de los poderes locales a la Corona) y
+> *"Parte el territorio"* (cortar el mapa en regiones, textual de la p. 102)— y
+> **todavía no ha elegido**. El tema funciona con las palancas mientras tanto.
+> La R3 sí se corrigió a tiempo: tocaba para marcar, que es el gesto de la R3 del
+> Tema 1, y pasó a **tirar del bloque arrastrándolo**.
 
 Diseño: `.planning/juego-11-design.md`. Audiencia: `memory/audiencia_por_juego.md`.
 Preferencias del usuario: `USER.md`.
@@ -370,6 +382,10 @@ node .planning/mover-rotulos-l8t4.js  # poner · mover entre chinchetas · quita
 node .planning/pastillas-dentro-l8t4.js # ninguna pastilla se sale del mapa (los 18 rótulos)
 node .planning/lupa-destapa-l8t4.js   # la lupa destapa el país que toca en los diez
 node .planning/humo-l8t4.js           # arranque rápido
+
+node .planning/e2e-l9t2.js        # partida perfecta (11 ⭐) y fallada; 0 errores
+node .planning/espacios-l9t2.js   # solapes, 9 estados × 3 viewports
+node .planning/humo-l9t2.js       # arranque rápido
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11
 ```

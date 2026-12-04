@@ -379,14 +379,14 @@ const GRAD_POS = [
   { grad: "linear-gradient(180deg, #b48aff, #6f3fe0)", ink: "#1a0a3d" }, // 4º violeta
 ];
 const LIBROS = [
-  { id: "libro-2", label: "Libro 2", temas: [{ id: "l2-t1", label: "Reconociendo mi país" }] },
+  { id: "libro-2", label: "Libro 2", temas: [{ id: "l2-t1", label: "Reconociendo mi país", titulo: "Reconociendo mi país" }] },
   { id: "libro-3", label: "Libro 3", temas: [
-    { id: "l3-t1", label: "Hechos históricos", desc: "Hechos históricos relevantes de mi provincia" },
-    { id: "l3-t2", label: "Identidad territorial", desc: "La identidad territorial" },
-    { id: "l3-t3", label: "Viajando por mi país", desc: "Viajando por mi país con mi familia" },
+    { id: "l3-t1", label: "Hechos históricos", titulo: "Hechos históricos relevantes de mi provincia", desc: "Hechos históricos relevantes de mi provincia" },
+    { id: "l3-t2", label: "Identidad territorial", titulo: "La identidad territorial", desc: "La identidad territorial" },
+    { id: "l3-t3", label: "Viajando por mi país", titulo: "Viajando por mi país con mi familia", desc: "Viajando por mi país con mi familia" },
   ] },
-  { id: "libro-5", label: "Libro 5", temas: [{ id: "l5-t1", label: "Región Interandina" }, { id: "l5-t2", label: "La región amazónica" }] },
-  { id: "libro-6", label: "Libro 6", temas: [{ id: "l6-t1", label: "La Amazonía, nido de vida silvestre", desc: "La Amazonía, nido de vida silvestre" }] },
+  { id: "libro-5", label: "Libro 5", temas: [{ id: "l5-t1", label: "Región Interandina", titulo: "Provincias de la región interandina" }, { id: "l5-t2", label: "La región amazónica", titulo: "La región amazónica" }] },
+  { id: "libro-6", label: "Libro 6", temas: [{ id: "l6-t1", label: "La Amazonía, nido de vida silvestre", titulo: "La Amazonía, nido de vida silvestre", desc: "La Amazonía, nido de vida silvestre" }] },
 ];
 
 // Personaje guía por defecto de cada libro (preseleccionado en CharacterScreen; el
@@ -484,10 +484,12 @@ function HomeScreen({ app, setApp, go }) {
                 </div>
               )}
 
-              <div style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
+              <div data-qa="titulo-tema" style={{ padding: "10px 16px", borderRadius: 14, background: "rgba(10,6,35,0.55)", border: "1px solid rgba(148,120,255,0.3)", fontFamily: "var(--ed-font-display)", fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: "#fce9a8", textAlign: "center" }}>
                 {(() => {
                   const st = libro.temas.length === 1 ? libro.temas[0] : libro.temas.find((t) => t.id === temaId);
-                  return st ? `${st.desc || st.label}.` : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
+                  // ⚠ Aquí va el TÍTULO REAL del tema y nada más (autora, 2026-12-04).
+                  //   El botón lleva el nombre corto; el título completo, aquí.
+                  return st ? (st.titulo || st.label) : `Este libro tiene ${libro.temas.length} temas. Elige uno arriba.`;
                 })()}
               </div>
 

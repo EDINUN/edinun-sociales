@@ -393,3 +393,46 @@ contestado.
    - De paso: **a un país pequeño hay que aligerarle menos el contorno**, o desaparece.
      Con tolerancia fija se esfumaban Belice, El Salvador, Jamaica, Puerto Rico, Bahamas
      y Trinidad.
+
+## 2026-12-02 — Libro 9 · Tema 2 "El sentido de las revoluciones independentistas"
+
+**Encargo:** *"vamos a crear el primer juego del juego 11 libro 9"*, con las páginas
+fotografiadas (libro 101-103 + cuaderno 71-72, D.C.D. CS.4.1.35). Edad 13.
+
+**Las tres mecánicas se aprobaron una a una, en bocetos ASCII**, como siempre:
+palancas · línea de tiempo · derribar. ⭐ 3 + 4 + 4 = **11**.
+
+### La R3 la eligió ella sabiendo el reparo
+
+Se le ofrecieron dos salidas para las "limitaciones": el **muro** (tirar de los bloques
+y ver cuáles no se caen) y **la cuenta de la independencia** (financiarla con dinero
+prestado y devolverlo). **Se le dijo por delante que el muro, por debajo, es "decide
+cuáles caen y cuáles no" — dos montones con buen disfraz**, que es lo que ella rechaza
+en bloque. Lo eligió igual. **No hace falta volver a discutirlo.**
+
+### ⚠ CHOQUE DE VERBOS CON EL TEMA 1, SIN RESOLVER
+
+Otra sesión construyó el **Tema 1** el mismo día. Sus manos: *arrastrar un año* ·
+*componer una sigla* · *pintar tocando*.
+
+- **La R3 se corrigió a tiempo**: tocaba para marcar, igual que su R3. Ahora **se tira
+  del bloque arrastrándolo** fuera del muro (y el toque seco queda de respaldo, umbral
+  de 7 px, como en el Libro 8).
+- **La R1 sigue chocando**: mis palancas y su barra del año son la misma mano. Se le
+  dieron dos recambios —*"Reparte el mando"* y *"Parte el territorio"*— y **no ha
+  elegido**. El tema funciona con palancas mientras tanto.
+
+### Lo que cazaron las pruebas
+
+1. **El bloque que se cae tapaba al de abajo.** Lo dejé desvaneciéndose a 0,15 de
+   opacidad y seguía ocupando sitio: solape en los tres viewports. Ahora **se va del
+   todo** y queda el hueco — que además es la imagen que cierra el tema.
+2. **El QA del Libro 9 ya no entra directo**: con dos temas hay que elegir uno antes de
+   que ENTRAR se encienda. ⚠ Eso **rompe los scripts del Tema 1**, que entraban derecho.
+
+### ⚠ La otra sesión cambió cómo se empaqueta el juego
+
+Sacó los **mapas generados** del bloque de Babel a un `<script data-mapas="1">` propio:
+eran 339 KB de los 500 y el navegador los recompilaba en cada arranque. **Es un cambio
+bueno**, pero `game-screens.jsx` **ya NO lleva los mapas**: quien lo concatene a mano
+tiene que dejarlos fuera o el juego no carga (lo aprendí rompiéndolo).
