@@ -26,17 +26,16 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **8 · 4. Las Américas y su geografía** (D.C.D. CS.4.2.7 / 4.2.8) | `l8-t4` | **12** | ✅ 3 rondas · 9 ⭐ |
 | **9 · 2. Proyectos de integración en América** (D.C.D. CS.4.1.38) | `l9-t1` | **13** | ✅ 3 rondas · 9 ⭐ |
 | **9 · 1. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
-| **10 · 3. Estados nacionales latinoamericanos** (D.C.D. CS.4.1.42) | `l10-t1` | **14** | ✅ 3 rondas · 10 ⭐ |
-| **10 · 2. Fronteras en América Latina** (D.C.D. CS.4.1.44) | `l10-t2` | **14** | ✅ 3 rondas · 10 ⭐ |
+| **10 · Tema 1 del juego · Tema 3 del libro: Estados nacionales latinoamericanos** (D.C.D. CS.4.1.42) | `l10-t1` | **14** | ✅ 3 rondas · 10 ⭐ |
+| **10 · Tema 2 del juego · Tema 2 del libro: Fronteras en América Latina** (D.C.D. CS.4.1.44) | `l10-t2` | **14** | ✅ 3 rondas · 10 ⭐ |
 
-⚠ **El orden del Libro 10 en el menú es por PÁGINA y por D.C.D., no por el número de
-tema.** "Estados nacionales latinoamericanos" se rotula **TEMA 3** y vive en la **p. 21**
-(CS.4.1.42); "Fronteras en América Latina" se rotula **TEMA 2** y vive en la **p. 45**
-(CS.4.1.44). Un Tema 2 detrás de un Tema 3 chirría, pero **los dos datos independientes
-—página y código de destreza— van en el mismo sentido**, así que lo más probable es que
-estén numerados dentro de **unidades distintas** del libro. Falta confirmar las unidades
-con la autora; si apareciera que un número está mal leído, **este orden es lo primero que
-hay que revisar**.
+✅ **El orden del Libro 10 lo fijó la autora el 2026-12-08:** *"este es el tema 2 y punto,
+debe aparecer en el segundo botón del libro 10"*. **"Fronteras en América Latina" va en el
+segundo botón** y no se reordena por página ni por código de destreza. Queda zanjado: no
+volver a abrir el debate de las unidades.
+
+Dato de contexto, por si vuelve a salir: "Estados nacionales" se rotula **TEMA 3** (p. 21,
+CS.4.1.42) y "Fronteras", **TEMA 2** (p. 45, CS.4.1.44).
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
@@ -384,7 +383,9 @@ Material: libro **pp. 21-22** + cuaderno **p. 11**. D.C.D. **CS.4.1.42**. **Edad
 más alta del repo. **⭐ 4 + 3 + 3 = 10**, así que una partida perfecta da 10 sin que el
 motor tenga que escalar nada.
 
-⚠ **El id es `l10-t1` aunque en el libro sea el Tema 3**: se numera por el orden en que
+⚠ **En el juego es el PRIMER tema del Libro 10 y así lo quiso la autora (2026-12-08):
+abre el libro, es el primer botón.** El id es `l10-t1` aunque en el libro se rotule
+Tema 3: se numera por el orden en que
 se construye, igual que `l9-t1`.
 
 - **R1 `L10T1R1Cerrojos` — GIRAR UNA LLAVE + ¡VERIFICAR!.** Cuatro cerrojos en la puerta
@@ -514,7 +515,11 @@ cuyo suelo es 3. No es un error del reparto: está medido y es la consecuencia d
 
 La R1 tiene **5 países de 1825** para sacar 3 intrusos y la R3, **5 guerras** para
 sacar 3 parejas. `variedad-l10t2.js` mide 8 repartos distintos en 14 recargas para
-cada una (la R2 da 14 de 14). **Para alargarlos hace falta más material del libro.**
+cada una (la R2 da 14 de 14).
+
+⚠ **ESTO NO ES UN PENDIENTE: ES EL TECHO.** La autora confirmó el 2026-12-08 que las
+pp. 45-46 y el cuaderno 30-31 son **todo el material que hay** de este tema. No pedir más
+ni inventar ítems para engordar los bancos (regla 10).
 ⚠ El tope del FIFO nunca puede dejar el banco justo: si al descartar los recientes
 quedan EXACTAMENTE los k que hacen falta, sale siempre el complemento del anterior y
 el juego alterna entre dos grupos fijos.
