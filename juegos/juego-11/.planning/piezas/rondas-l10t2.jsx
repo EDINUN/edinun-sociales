@@ -633,7 +633,7 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
   useEffectG(function () { setTick(function (t) { return t + 1; }); }, []);
 
   useEffectG(() => {
-    if (listo) listo(verificado ? null : (cables.length === 3 ? null : "Tiende los tres cables"));
+    if (listo) listo(verificado ? null : (cables.length === 3 ? null : "Une las tres parejas"));
   }, [cables.length, verificado, listo]);
 
   useEffectG(() => {
@@ -716,7 +716,7 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
     setTimeout(function () {
       onSolve(bien === 3, {
         emoji: "🔌", a: "Cada guerra y lo que cambió en el mapa",
-        userAnswer: "acertaste " + bien + " de 3 cables",
+        userAnswer: "acertaste " + bien + " de 3 uniones",
         correctAnswer: pide.izq.map(function (b) { return J11_L10_GUERRAS[b].g; }).join(" · "),
       }, bien);
     }, 1800);
@@ -836,7 +836,7 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
       <div data-qa="pie-cables" style={{ width: J11_L10_R3_W, height: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {!verificado && cables.length === 3 && (
           <div data-qa="cables-listos" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 12, color: "#fce9a8" }}>
-            Los tres cables están tendidos. Pulsa ¡VERIFICAR!
+            Ya uniste las tres parejas. Pulsa ¡VERIFICAR!
           </div>
         )}
       </div>
@@ -849,5 +849,5 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
 const L10T2_ROUNDS = [
   { C: L10T2R1Piramide, max: 3, verify: true, lento: true, bubble: "Arrastra cada nombre\nal piso que le toca." },
   { C: L10T2R2Territorios, max: 4, verify: true, lento: true, bubble: "Arrastra al panel\nlo que México cedió." },
-  { C: L10T2R3Cables, max: 3, verify: true, lento: true, bubble: "Tira de un borne\nhasta el otro." },
+  { C: L10T2R3Cables, max: 3, verify: true, lento: true, bubble: "Arrastra de un punto\nal otro." },
 ];
