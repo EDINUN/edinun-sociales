@@ -436,3 +436,56 @@ Sacó los **mapas generados** del bloque de Babel a un `<script data-mapas="1">`
 eran 339 KB de los 500 y el navegador los recompilaba en cada arranque. **Es un cambio
 bueno**, pero `game-screens.jsx` **ya NO lleva los mapas**: quien lo concatene a mano
 tiene que dejarlos fuera o el juego no carga (lo aprendí rompiéndolo).
+
+## 2026-12-08 · Libro 10 · Tema 1 — "Estados nacionales latinoamericanos"
+
+Material entregado por la autora: **libro pp. 21-22 + cuaderno p. 11**, fotografiadas.
+D.C.D. **CS.4.1.42**. Es el **Tema 3 del libro**, pero el **primero que se construye**,
+así que su clave es `l10-t1` (mismo criterio que `l9-t1`). **Edad 14, ya confirmada** —
+deja de estar "por confirmar" en la tabla.
+
+**Tres verbos nuevos, ninguno de los doce gastados**: girar una llave · fundir dos piezas
+en una · verter sobre un mapa. ⭐ 4 + 3 + 3 = **10**, así que la partida perfecta da 10
+sin que el motor escale nada.
+
+### Lo que no se vio hasta implementarlo: el lazo de la R3 era UNA decisión
+
+La autora aprobó en boceto un **lazo elástico** con cuatro tiradores sobre el mapa, para
+rodear lo que Bilbao llamó América Latina. Al ir a construirlo salió el problema: **México,
+América Central y América del Sur están los tres al sur de Estados Unidos**, así que parar
+el borde de arriba en esa frontera **acierta la ronda entera de un gesto**. Los otros tres
+tiradores eran decorado, y el gesto que quedaba —subir y bajar un borde— es la mano de la
+R1 del Libro 4.
+
+Se lo expliqué con el dibujo del continente y **lo cambió ella**. Ahora se **vuelca un
+cántaro** con el nombre escrito y el color inunda la región donde cae: tres vertidos, tres
+decisiones, y verterlo sobre EE. UU. o Canadá es el fallo.
+
+👉 **La lección**: un boceto ASCII no enseña si las decisiones son independientes. Antes de
+prometer "N estrellas" hay que mirar si acertar una ya resuelve las demás.
+
+### Dos fallos que cazaron los scripts, no el ojo
+
+1. **`onClear` espera un OBJETO `{puede, fn}`, no la función suelta.** Pasarla suelta hace
+   que React la tome por un *updater* de `setLimpiar` y **la ejecute en cada render**: la
+   R1 parecía muerta —se giraba la llave y no pasaba nada— porque el estado se borraba
+   solo. No da ningún error en consola.
+2. **La R2 escondía una pieza que aún no se había usado.** La raíz de la izquierda vivía
+   dentro de la fila de su pareja, así que al fundir esa fila desaparecía y la ronda no se
+   podía cerrar. Lo cazó el **e2e de la partida perfecta**, que se quedó colgado esperando
+   a que ¡VERIFICAR! se encendiera.
+3. **La R2 medía 280 de los 462 del carril** (91 px desperdiciados arriba y abajo), el
+   mismo defecto que la autora cazó en el Libro 9. Con `huecos-l10t1.js` subió a 406, y las
+   tres rondas quedaron parejas: **420 · 406 · 408**.
+
+### Coordinación con la otra sesión
+
+Está construyendo el **Tema 2 del Libro 10** ("Fronteras en América Latina", CS.4.1.44).
+Le pasé mis tres verbos y retiró su R3, que era una banda elástica y chocaba con mi lazo.
+Inventario del Libro 10: girar · fundir · verter (míos) + apilar · entregar · tender
+(suyos) = 6 de 9. **Quedan 3 para el tercer tema.**
+
+⚠ **En cuanto el Libro 10 tenga dos temas, `openLibro` deja de preseleccionar y ENTRAR
+queda apagado.** Los míos (`e2e-l10t1.js`, `espacios-l10t1.js`, `huecos-l10t1.js`,
+`variedad-l10t1.js`, `humo-l10t1.js`) entran directos y **habrá que arreglarlos**. Esa
+sesión se ofreció a hacerlo cuando entre su tema.

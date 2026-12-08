@@ -18,7 +18,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
 | **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
 | **Libro 9** | 2 | 3º azul | **13** | ✅ los dos temas · 9 ⭐ y 11 ⭐ |
-| **Libro 10** | 3 | 4º violeta | 14 (por confirmar) | ⏳ sin material |
+| **Libro 10** | 3 | 4º violeta | **14** | 🟡 1 de 3 temas · 10 ⭐ |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
@@ -26,6 +26,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **8 · 4. Las Américas y su geografía** (D.C.D. CS.4.2.7 / 4.2.8) | `l8-t4` | **12** | ✅ 3 rondas · 9 ⭐ |
 | **9 · 2. Proyectos de integración en América** (D.C.D. CS.4.1.38) | `l9-t1` | **13** | ✅ 3 rondas · 9 ⭐ |
 | **9 · 1. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
+| **10 · 3. Estados nacionales latinoamericanos** (D.C.D. CS.4.1.42) | `l10-t1` | **14** | ✅ 3 rondas · 10 ⭐ |
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
@@ -63,6 +64,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
 | **9 · T1** | estampar un sello | componer una sigla | pintar tocando |
 | **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
+| **10 · T1** | girar una llave | fundir dos piezas en una | verter sobre un mapa |
 
 > ✅ **EL CHOQUE DEL LIBRO 9 SE RESOLVIÓ el 2026-12-04.** La R1 del Tema 2 arrastra
 > una palanca y la R1 del Tema 1 arrastraba un año por una barra: **era la misma mano**.
@@ -95,6 +97,7 @@ P=.planning/piezas
 cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) \
     $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx <(echo) \
     $P/rondas-l9t1.jsx <(echo) $P/rondas-l9t2.jsx <(echo) \
+    $P/rondas-l10t1.jsx <(echo) \
     $P/orquestador.jsx <(echo) $P/despacho.jsx <(echo) \
     $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js
@@ -359,6 +362,77 @@ rondas se resuelven **leyendo lo que hay en pantalla**, no recordando.
     humo cuenta como error.
 
 
+### Libro 10 · Tema 1 — `L10T1_ROUNDS` (3 rondas, 3 verbos)
+
+Material: libro **pp. 21-22** + cuaderno **p. 11**. D.C.D. **CS.4.1.42**. **Edad 14**, la
+más alta del repo. **⭐ 4 + 3 + 3 = 10**, así que una partida perfecta da 10 sin que el
+motor tenga que escalar nada.
+
+⚠ **El id es `l10-t1` aunque en el libro sea el Tema 3**: se numera por el orden en que
+se construye, igual que `l9-t1`.
+
+- **R1 `L10T1R1Cerrojos` — GIRAR UNA LLAVE + ¡VERIFICAR!.** Cuatro cerrojos en la puerta
+  de la república nueva. La llave arranca **recta** (sin decidir), se gira a la izquierda
+  si eso siguió igual que en la colonia y a la derecha si la independencia lo cambió.
+  **+1 ⭐ por cerrojo.**
+  - ⚠ **La llave arranca RECTA a propósito.** Si arrancara cerrada, no decidir nada ya
+    acertaría la mitad. `listo` apaga ¡VERIFICAR! hasta que las cuatro estén giradas.
+  - ⚠ **Un toque seco CICLA** (recta → siguió igual → cambió → recta) y un **arrastre**
+    la lleva al lado donde se suelta. El umbral de 7 px para distinguirlos es el mismo
+    que usa el Libro 8. **BORRAR** deja las cuatro rectas otra vez.
+  - ⚠ **El banco de los que SIGUIERON IGUAL tiene 5 y el de los que CAMBIARON, 4**, que
+    es la proporción que cuenta el libro. Cada partida saca **dos de cada uno**: si saliera
+    siempre la misma mezcla, se acertaría de memoria. **60 ejercicios posibles.**
+  - ⚠ Al revelar, el fallado enseña **dónde iba la llave** con un contorno verde a
+    trazos, sin borrar la que puso el chico.
+
+- **R2 `L10T1R2Raices` — FUNDIR DOS PIEZAS EN UNA + ¡VERIFICAR!.** El sincretismo de la
+  p. 22: se arrastra una raíz precolombina encima de una católica y las dos se convierten
+  en **una sola pieza**. **Una sola jugada**; **+1 ⭐ por fusión.**
+  - ⚠ **Mientras se juega, la pieza fundida solo dice las dos raíces que lleva dentro.**
+    El nombre de lo que nació —que es dato del libro— aparece **al verificar**: así no
+    hay que inventar un resultado para una unión que el libro no describe (regla 10).
+  - ⚠ **Tocar la pieza fundida la vuelve a partir en dos** (regla 19); BORRAR deshace la
+    última.
+  - 🐛 **Las dos columnas son INDEPENDIENTES, y esto costó un fallo real**: al principio
+    la pieza de la izquierda vivía dentro de la fila de su pareja, así que al fundir esa
+    fila **desaparecía una raíz que aún no se había usado** y la ronda no se podía
+    cerrar. Lo cazó el e2e de la partida perfecta, no el ojo.
+  - ⚠ **Variedad CORTA y avisada**: el libro solo da **cuatro** fusiones (las iglesias de
+    Quito, la celebración de difuntos, el Inti Raymi y el mestizaje) y cada partida saca
+    tres. No se puede estirar sin inventar.
+  - 🖼️ **Cuatro fotos 1:1** (`l10t1-sol.jpg` · `l10t1-retablo.jpg` · `l10t1-luna.jpg` ·
+    `l10t1-difuntos.jpg`), generadas por la autora el 2026-12-08 y optimizadas a 360×360
+    con `.planning/optimizar-l10t1.js` (3,52 MB → **129 KB**). Los originales quedan en
+    `.originales-fotos/juego-11/`, fuera de git. **El juego funciona sin ellas.**
+  - ⚠ **La ronda medía 280 de los 462 del carril** y sobraban 91 px arriba y abajo — el
+    defecto que la autora cazó en el Libro 9. Con piezas de 116 de alto sube a 406.
+
+- **R3 `L10T1R3Cantaro` — VERTER SOBRE UN MAPA + ¡VERIFICAR!.** Se vuelca un cántaro con
+  un nombre escrito sobre el mapa de América y el color **inunda la región** donde cae.
+  **La ronda vale 3 ⭐** pida dos regiones o tres (se reparten, como el tramo de los Andes
+  del Libro 4), y **lo vertido de más resta**.
+  - ⚠ **SUSTITUYE AL LAZO** que la autora había aprobado en boceto (2026-12-08). El lazo
+    elástico era **una sola decisión disfrazada de tres**: México, Centro y Sur están los
+    tres al sur de Estados Unidos, así que parar el borde de arriba en la frontera
+    acertaba la ronda entera de un gesto — y ese gesto es la mano de la R1 del Libro 4.
+    Se le explicó y lo cambió ella.
+  - ⚠ **El mapa es REAL**: sale de `J11_L8_LUPA` (Natural Earth, el mismo de la lupa del
+    Libro 8). No se genera nada nuevo.
+  - ⚠ **Las Antillas y Groenlandia van pintadas en el fondo y NO se pueden verter**: el
+    libro no las nombra en la definición de Bilbao, así que meterlas en un bando sería
+    inventar. Mismo criterio que Groenlandia en la R3 del Libro 4.
+  - ⚠ **Variedad: solo DOS ejercicios**, los dos textuales — verter *América Latina*
+    (México + Centro + Sur) o verter *la América anglosajona* (EE. UU. + Canadá). Es poco
+    y está avisado; el libro no da más donde elegir.
+
+### ⚠ Lo que queda fuera del Tema 1 del Libro 10
+
+- **Las fotos del Inti Raymi y de la calle (p. 22)**: son **personas reales**.
+- **El óleo de la plaza y el mapa antiguo de la p. 21**: imágenes del libro con derechos;
+  el mapa que usa el juego sale de Natural Earth.
+- **El cuestionario Sí/No y la opción múltiple del cuaderno (p. 11)**: es un quiz tal cual.
+
 ## Fuera del juego, a propósito
 
 - **La foto de la reunión de la p. 117**: son **personas reales**. Ni se usa ni se genera.
@@ -398,6 +472,13 @@ node .planning/humo-l9t1.js       # arranque rápido
 node .planning/e2e-l9t2.js        # partida perfecta (11 ⭐) y fallada; 0 errores
 node .planning/espacios-l9t2.js   # solapes, 9 estados × 3 viewports
 node .planning/humo-l9t2.js       # arranque rápido
+node .planning/e2e-l10t1.js       # partida perfecta (10 ⭐) y fallada; 0 errores
+node .planning/espacios-l10t1.js  # solapes, 9 estados × 3 viewports
+node .planning/huecos-l10t1.js    # ¿llena cada ronda el carril de 470×462?
+node .planning/variedad-l10t1.js  # ¿se repite el ejercicio al recargar?
+node .planning/humo-l10t1.js      # arranque rápido
+node .planning/optimizar-l10t1.js <carpeta-de-respaldo>   # reescala las 4 fotos de la R2
+
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11
 ```

@@ -160,7 +160,9 @@ const LIBROS = [
     { id: "l9-t2", label: "Revoluciones independentistas", titulo: "El sentido de las revoluciones", desc: "Las Reformas Borbónicas, la rebelión de 1780 y los límites de la independencia" },
     { id: "l9-t1", label: "Proyectos de integración en América", titulo: "Proyectos de integración en América", desc: "La Gran Colombia de Bolívar y la integración de hoy" },
   ] },
-  { id: "libro-10", label: "Libro 10", temas: [] },
+  { id: "libro-10", label: "Libro 10", temas: [
+    { id: "l10-t1", label: "Estados nacionales latinoamericanos", titulo: "Estados nacionales latinoamericanos", desc: "Lo que la independencia cambió, el mestizaje y el nombre América Latina" },
+  ] },
 ];
 
 // Personaje guía por defecto de cada libro (preseleccionado en CharacterScreen; el

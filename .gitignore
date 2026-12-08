@@ -30,3 +30,6 @@ juegos/*/PDF/
 juegos/*/.planning/e2e-*.png
 juegos/*/.planning/humo-*.png
 juegos/*/.planning/*-preview.png
+# Originales de las fotos que genera la autora (varios MB cada una). El juego usa las
+# versiones reducidas de juegos/*/assets/; estas se guardan por si hay que rehacerlas.
+.originales-fotos/
