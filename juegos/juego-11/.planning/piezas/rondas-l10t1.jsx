@@ -412,13 +412,30 @@ function L10T1R2Raices({ onSolve, verifyRef, say, onClear, listo }) {
           dentro de la fila de su pareja, así que al fundir esa fila DESAPARECÍA una
           raíz que todavía no se había usado y la ronda se quedaba sin poder cerrarse.
           Lo cazó el e2e de la partida perfecta. */}
+      {/* ⚠ LOS RÓTULOS DE COLUMNA SON LA RONDA. Sin ellos la autora no entendió qué
+          estaba emparejando (2026-12-08): se ven seis cajas parecidas y nada dice según
+          qué van juntas. Igual que el "◀ Siguió igual · Cambió ▶" de la R1. */}
+      <div style={{ display: "flex", gap: 8 }}>
+        {["LO PRECOLOMBINO", "LO CATÓLICO"].map((t) => (
+          <div key={t} style={{ width: ANCHO, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11.5, letterSpacing: "0.06em", color: "rgba(255,255,255,0.78)" }}>{t}</div>
+        ))}
+      </div>
+
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
         {/* columna de raíces precolombinas, en su propio orden */}
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {cfg.izq.map((izqId) => {
             const pz = cfg.pares.find((x) => x.id === izqId);
             if (!pz) return null;
-            if (usada(izqId)) return <div key={izqId} style={{ width: ANCHO, height: ALTO_P, borderRadius: 12, border: "1.5px dashed rgba(255,255,255,0.18)" }} />;
+            // ⚠ La raíz ya usada NO deja un hueco de puntitos: se queda a la vista,
+            // apagada. Tres recuadros vacíos dejaban media pantalla muerta y la autora
+            // lo leyó como que faltaba algo (2026-12-08, regla "un tablero vacío se ve feo").
+            if (usada(izqId)) return (
+              <div key={izqId} style={{ ...piezaBase, width: ANCHO, height: ALTO_P, opacity: 0.28, background: "rgba(93,74,138,0.3)", border: "1.5px dashed rgba(201,189,240,0.45)" }}>
+                <J11FotoPieza img={pz.izq.img} h={FOTO} />
+                <span>{pz.izq.t}</span>
+              </div>
+            );
             return (
               <div key={izqId} data-qa={"izq-" + izqId} onPointerDown={(e) => agarrar(izqId, e)}
                 style={{ ...piezaBase, width: ANCHO, height: ALTO_P, touchAction: "none", cursor: verificado ? "default" : "grab", background: "rgba(93,74,138,0.55)", border: "1.5px solid rgba(201,189,240,0.6)" }}>
@@ -448,14 +465,19 @@ function L10T1R2Raices({ onSolve, verifyRef, say, onClear, listo }) {
               <div key={p.id} data-qa={"fusion-" + p.id} onPointerDown={() => partir(p.id)}
                 style={{ ...piezaBase, width: ANCHO, height: ALTO_P, cursor: verificado ? "default" : "pointer", background: colFus, border: "2px solid rgba(255,255,255,0.78)", color: "#132018" }}>
                 <J11FotoPieza img={verificado && ok ? p.res.img : unida.izq.img} h={FOTO} />
-                <span style={{ fontWeight: 800, fontSize: 11.5 }}>
-                  {verificado && ok ? p.res.t : verificado ? "✗ " + unida.izq.t + " + " + p.der.t : unida.izq.t + " + " + p.der.t}
-                </span>
-                {verificado && !ok && (
-                  <span data-qa={"bien-" + p.id} style={{ marginLeft: "auto", flex: "0 0 auto", maxWidth: 92, fontWeight: 800, fontSize: 10, lineHeight: 1.15, color: "#0d2a1c", background: "#2ecc8f", borderRadius: 8, padding: "4px 6px" }}>
-                    {"✓ "}{p.izq.t}
+                {/* ⚠ El revelado va DENTRO de la pieza y en dos líneas. La pastilla verde
+                    suelta a un lado se salía de la caja y no se entendía que era "la raíz
+                    que sí iba aquí" (2026-12-08). */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+                  <span style={{ fontWeight: 800, fontSize: verificado && ok ? 12 : 11.5 }}>
+                    {verificado && ok ? "✓ " + p.res.t : verificado ? "✗ " + unida.izq.t + " + " + p.der.t : unida.izq.t + " + " + p.der.t}
                   </span>
-                )}
+                  {verificado && !ok && (
+                    <span data-qa={"bien-" + p.id} style={{ fontWeight: 800, fontSize: 10.5, lineHeight: 1.2, color: "#0d2a1c", background: "#2ecc8f", borderRadius: 7, padding: "3px 6px" }}>
+                      {"✓ Aquí iba: " + p.izq.t}
+                    </span>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -520,9 +542,28 @@ const J11_L10_NOMBRE_REG = { mex: "México", cen: "América Central", sur: "Amé
 // Las que van de fondo: el libro no las mete en ningun bando.
 const J11_L10_FONDO = ["GRL", "CUB", "JAM", "HTI", "DOM", "PRI", "TTO", "BHS", "FLK"];
 
+// ⚠ LAS ZONAS SE DIBUJAN Y SE ROTULAN, Y ESTO ES LA RONDA. La autora vertó sobre
+// Estados Unidos y leyó que "se pintó todo lo de arriba" (2026-12-08): el mapa era una
+// mancha uniforme, así que no había forma de ver que la unidad es la ZONA y no el país,
+// ni que ese trozo suelto del noroeste es Alaska, que también es Estados Unidos.
+// Cada zona lleva ahora su color, su contorno y su nombre encima.
+//
+// ⚠ La POSICIÓN de cada rótulo sale de la media de las anclas reales de sus países
+// (las que calcula gen-mapa-lupa-l8.js muestreando el interior), no de un ojo:
+//   méxico 151,113 · centro 184,136 · sur 232,190 · ee.uu. 161,82 · canadá 116,38.
+// La ÚNICA movida a mano es América Central: su rótulo mide más que el istmo entero, así
+// que se saca al Pacífico con una línea que lo une a su sitio.
+const J11_L10_ZONAS = [
+  { reg: "can", n: "CANADÁ", paises: ["CAN"], x: 116, y: 38 },
+  { reg: "usa", n: "ESTADOS UNIDOS", paises: ["USA"], x: 161, y: 82 },
+  { reg: "mex", n: "MÉXICO", paises: ["MEX"], x: 151, y: 113 },
+  { reg: "cen", n: "AMÉRICA CENTRAL", paises: ["GTM", "BLZ", "SLV", "HND", "NIC", "CRI", "PAN"], x: 118, y: 152, hacia: [181, 139] },
+  { reg: "sur", n: "AMÉRICA DEL SUR", paises: ["COL", "VEN", "ECU", "PER", "BOL", "BRA", "PRY", "URY", "ARG", "CHL", "GUY", "SUR"], x: 232, y: 190 },
+];
+
 const J11_L10_VERTIDOS = [
-  { id: "latina", nombre: "América Latina", regs: ["mex", "cen", "sur"], color: "#e8a33d" },
-  { id: "anglo", nombre: "la América anglosajona", regs: ["usa", "can"], color: "#7fb4e8" },
+  { id: "latina", nombre: "América Latina", enun: "Bilbao llamó \u00abAmérica Latina\u00bb solo a una parte del continente. ¿Cuál?", regs: ["mex", "cen", "sur"], color: "#e8a33d" },
+  { id: "anglo", nombre: "la América anglosajona", enun: "La América anglosajona tampoco es todo el continente. ¿Qué zonas son?", regs: ["usa", "can"], color: "#7fb4e8" },
 ];
 const J11_R3_L10_KEY = "edinun_j11_l10t1_r3_v1";
 
@@ -542,7 +583,7 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
   const CUANTOS = cfg.regs.length;
 
   useEffectG(() => {
-    if (listo) listo(vertidas.length < CUANTOS ? "Vierte el nombre " + (CUANTOS === 3 ? "tres" : "dos") + " veces" : null);
+    if (listo) listo(vertidas.length < CUANTOS ? "Pinta las " + (CUANTOS === 3 ? "tres" : "dos") + " zonas" : null);
   }, [vertidas.length, CUANTOS, listo]);
 
   function quitarUltima() { setVertidas((v) => v.slice(0, -1)); }
@@ -597,55 +638,84 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
   }
   verifyRef.current = verificar;
 
-  const K = 1.3, W = Math.round(J11_L8_LUPA.w * K), H = Math.round(J11_L8_LUPA.h * K);
+  // ⚠ LA ESCALA DEL MAPA LA MANDA EL ANCHO DEL CARRIL, no el gusto. Con K=1.42 el
+  // conjunto medía 518 de los 470 y se salía 24 px por cada lado — lo cazó
+  // huecos-l10t1.js. La cuenta: bote 84 + hueco 8 + mapa 300·K ≤ 470, o sea K ≤ 1,26.
+  const K = 1.22, W = Math.round(J11_L8_LUPA.w * K), H = Math.round(J11_L8_LUPA.h * K);
   const puesta = (reg) => vertidas.indexOf(reg) >= 0;
   const debia = (reg) => cfg.regs.indexOf(reg) >= 0;
-  function colorPais(cod) {
-    const r = J11_L10_REGIONES[cod] ? J11_L10_REGIONES[cod].reg : null;
-    if (!r) return "rgba(255,255,255,0.14)";
-    if (!puesta(r)) return "rgba(255,255,255,0.2)";
+  // Sin pintar, cada zona lleva su propio tono para que se vean SEPARADAS. Ninguno es
+  // verde ni rojo: nada de juicio antes de ¡VERIFICAR! (regla 20).
+  const TONO = { can: "rgba(150,176,200,0.34)", usa: "rgba(120,150,180,0.34)", mex: "rgba(170,160,200,0.34)", cen: "rgba(150,180,170,0.34)", sur: "rgba(135,165,195,0.34)" };
+  function colorZona(reg) {
+    if (!puesta(reg)) return TONO[reg] || "rgba(255,255,255,0.2)";
     if (!verificado) return cfg.color;
-    return debia(r) ? "#2ecc8f" : "#ff6b6b";
+    return debia(reg) ? "#2ecc8f" : "#ff6b6b";
   }
 
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
       <div data-qa="enunciado" style={J11_L10T1_ENUN}>
-        Bilbao puso el nombre. ¿Hasta dónde llega?
+        {cfg.enun}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        {/* el cantaro, en su peana */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {/* El bote. Más grande que antes y con su peana: así suelto y pequeño parecía
+            un adorno y no una cosa que se agarra (2026-12-08). */}
         <div data-qa="cantaro"
           onPointerDown={(e) => { if (verificado) return; e.preventDefault(); setArrastre({ x: e.clientX, y: e.clientY }); }}
-          style={{ flex: "0 0 auto", width: 62, touchAction: "none", cursor: verificado ? "default" : "grab", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, opacity: arrastre ? 0.3 : 1 }}>
-          <svg width={54} height={58} viewBox="0 0 54 58" style={{ display: "block" }}>
+          style={{ flex: "0 0 auto", width: 84, touchAction: "none", cursor: verificado ? "default" : "grab", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, opacity: arrastre ? 0.3 : 1 }}>
+          <svg width={74} height={78} viewBox="0 0 54 58" style={{ display: "block" }}>
             <path d="M16 10 L38 10 L41 20 Q46 32 41 44 L13 44 Q8 32 13 20 Z" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
             <rect x="14" y="5" width="26" height="7" rx="3" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="1.6" />
             <path d="M41 20 Q50 24 46 36" fill="none" stroke={cfg.color} strokeWidth="4" strokeLinecap="round" />
             <rect x="6" y="46" width="42" height="7" rx="3" fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.25)" strokeWidth="1.4" />
           </svg>
-          <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, lineHeight: 1.15, textAlign: "center", color: "#fff" }}>
+          <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11, lineHeight: 1.15, textAlign: "center", color: "#fff" }}>
             {cfg.nombre}
+          </div>
+          <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 9.5, lineHeight: 1.15, textAlign: "center", color: "rgba(255,255,255,0.6)" }}>
+            arrástralo
           </div>
         </div>
 
         <svg data-qa="mapa" width={W} height={H} viewBox={`0 0 ${J11_L8_LUPA.w} ${J11_L8_LUPA.h}`} style={{ display: "block", borderRadius: 12, background: "rgba(10,38,52,0.55)", border: "1.5px solid rgba(255,255,255,0.18)" }}>
-          {/* fondo: lo que el libro no mete en ningun bando. No se puede verter. */}
+          {/* Fondo: lo que el libro no mete en ningún bando. No se puede pintar. */}
           {J11_L10_FONDO.map((cod) => (J11_L8_LUPA.paises[cod] ? (
-            <path key={cod} d={J11_L8_LUPA.paises[cod]} fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.16)" strokeWidth="0.5" style={{ pointerEvents: "none" }} />
+            <path key={cod} d={J11_L8_LUPA.paises[cod]} fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.14)" strokeWidth="0.5" style={{ pointerEvents: "none" }} />
           ) : null))}
-          {Object.keys(J11_L10_REGIONES).map((cod) => (J11_L8_LUPA.paises[cod] ? (
-            <path key={cod} data-pais={cod} data-qa={"pais-" + cod} d={J11_L8_LUPA.paises[cod]}
-              fill={colorPais(cod)} stroke="rgba(0,0,0,0.45)" strokeWidth="0.6"
-              style={{ cursor: verificado ? "default" : "pointer", transition: "fill 0.25s ease" }} />
-          ) : null))}
-          {/* al verificar, lo que faltaba por verter se marca con su contorno */}
-          {verificado && cfg.regs.filter((r) => !puesta(r)).map((r) => (
-            Object.keys(J11_L10_REGIONES).filter((c) => J11_L10_REGIONES[c].reg === r && J11_L8_LUPA.paises[c]).map((c) => (
-              <path key={"f" + c} d={J11_L8_LUPA.paises[c]} fill="none" stroke="#2ecc8f" strokeWidth="1.8" strokeDasharray="3 2" style={{ pointerEvents: "none" }} />
-            ))
+
+          {/* Una zona = un grupo. Los países de dentro van sin línea entre ellos y la zona
+              entera lleva un contorno claro: así se ve que México es una y América Central
+              es otra, aunque estén pegadas. */}
+          {J11_L10_ZONAS.map((z) => (
+            <g key={z.reg} data-qa={"zona-" + z.reg} style={{ cursor: verificado ? "default" : "pointer" }}>
+              {z.paises.map((cod) => (J11_L8_LUPA.paises[cod] ? (
+                <path key={cod} data-pais={cod} data-qa={"pais-" + cod} d={J11_L8_LUPA.paises[cod]}
+                  fill={colorZona(z.reg)} stroke="rgba(255,255,255,0.5)" strokeWidth="0.9" strokeLinejoin="round"
+                  style={{ transition: "fill 0.25s ease" }} />
+              ) : null))}
+            </g>
           ))}
+
+          {/* Al verificar, la zona que faltaba por pintar se marca con su contorno. */}
+          {verificado && J11_L10_ZONAS.filter((z) => debia(z.reg) && !puesta(z.reg)).map((z) => (
+            z.paises.map((cod) => (J11_L8_LUPA.paises[cod] ? (
+              <path key={"f" + cod} d={J11_L8_LUPA.paises[cod]} fill="none" stroke="#2ecc8f" strokeWidth="1.8" strokeDasharray="3 2" style={{ pointerEvents: "none" }} />
+            ) : null))
+          ))}
+
+          {/* Los nombres de las zonas, encima de todo y sin estorbar al dedo. */}
+          {J11_L10_ZONAS.map((z) => {
+            const ancho = z.n.length * 3.5 + 7;
+            return (
+              <g key={"r" + z.reg} data-qa={"rotulo-" + z.reg} style={{ pointerEvents: "none" }}>
+                {z.hacia && <line x1={z.x + ancho / 2 - 2} y1={z.y} x2={z.hacia[0]} y2={z.hacia[1]} stroke="rgba(255,255,255,0.55)" strokeWidth="0.7" />}
+                <rect x={z.x - ancho / 2} y={z.y - 5} width={ancho} height={10} rx={4} fill="rgba(6,26,36,0.82)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" />
+                <text x={z.x} y={z.y + 2.6} textAnchor="middle" fill="#fff" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 6.2, letterSpacing: "0.04em" }}>{z.n}</text>
+              </g>
+            );
+          })}
         </svg>
       </div>
 
@@ -668,5 +738,5 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
 const L10T1_ROUNDS = [
   { C: L10T1R1Cerrojos, max: 4, verify: true, bubble: ["Gira la llave a la izquierda", "si siguió igual."].join(String.fromCharCode(10)), lento: true },
   { C: L10T1R2Raices, max: 3, verify: true, bubble: ["Arrastra una raíz encima", "de la otra."].join(String.fromCharCode(10)), lento: true },
-  { C: L10T1R3Cantaro, max: 3, verify: true, bubble: ["Vuelca el cántaro sobre", "cada región que lleva ese nombre."].join(String.fromCharCode(10)), lento: true },
+  { C: L10T1R3Cantaro, max: 3, verify: true, bubble: ["Arrastra el bote y suéltalo", "encima de cada zona que lleva ese nombre."].join(String.fromCharCode(10)), lento: true },
 ];

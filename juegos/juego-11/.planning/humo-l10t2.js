@@ -41,7 +41,7 @@ async function entrar(p) {
     "Une cada guerra con lo que le cambió al mapa de América.",
   ];
   const piezas = [
-    ["[data-qa=hueco]", 8, "huecos de la pirámide"],
+    ["[data-qa=hueco]", 6, "huecos de la pirámide"],
     ["[data-qa=pieza]", 6, "territorios en juego"],
     ["[data-qa=borne]", 6, "bornes"],
   ];
@@ -85,7 +85,7 @@ async function arrastrar(p, origen, destino) {
 async function resolverParaAvanzar(p, ronda) {
   if (ronda === 0) {
     // La base primero: los pisos de arriba no aceptan hasta que esté llena.
-    for (const orden of [[2, 3, 4, 5, 6, 7], [0, 1]]) {
+    for (const orden of [[2, 3, 4, 5], [0, 1]]) {
       for (const i of orden) {
         const bloque = p.locator("[data-qa=bloque]").first();
         if (!(await bloque.count())) break;

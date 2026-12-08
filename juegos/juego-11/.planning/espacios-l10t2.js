@@ -94,7 +94,7 @@ async function verificar(p) { await p.click("button:has-text('¡VERIFICAR!')"); 
     const estados = [];
 
     estados.push(await medir(p, "R1 vacía"));
-    for (let k = 0; k < 6; k++) await arrastrar(p, p.locator("[data-qa=bloque]").first(), p.locator("[data-qa=hueco]").nth(2 + k));
+    for (let k = 0; k < 4; k++) await arrastrar(p, p.locator("[data-qa=bloque]").first(), p.locator("[data-qa=hueco]").nth(2 + k));
     for (let k = 0; k < 2; k++) await arrastrar(p, p.locator("[data-qa=bloque]").first(), p.locator("[data-qa=hueco]").nth(k));
     estados.push(await medir(p, "R1 llena"));
     await verificar(p); estados.push(await medir(p, "R1 verificada"));

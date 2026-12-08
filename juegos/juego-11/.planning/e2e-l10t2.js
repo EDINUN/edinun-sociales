@@ -48,7 +48,7 @@ async function arrastrar(p, origen, destino) {
 }
 
 // ── R1: la pirámide ────────────────────────────────────────────────────────
-// Perfecta: las seis audiencias abajo y los dos virreinatos arriba.
+// Perfecta: las cuatro audiencias abajo y los dos virreinatos arriba.
 // Fallada: todo cambiado de piso, que es el peor reparto posible.
 async function r1(p, bien) {
   const bancos = await p.evaluate(() => ({ v: J11_L10_VIRREINATOS, a: J11_L10_AUDIENCIAS }));
@@ -58,9 +58,9 @@ async function r1(p, bien) {
   const otros = enBandeja.filter((n) => bancos.a.indexOf(n) < 0 && bancos.v.indexOf(n) < 0);
 
   // ⚠ La base PRIMERO: los pisos de arriba no aceptan hasta que esté llena.
-  const base = bien ? aud : vir.concat(otros).concat(aud).slice(0, 6);
+  const base = bien ? aud : vir.concat(otros).concat(aud).slice(0, 4);
   const arriba = bien ? vir : aud.filter((n) => base.indexOf(n) < 0).slice(0, 2);
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 4; k++) {
     await arrastrar(p, p.locator("[data-qa=bloque][data-nombre='" + base[k] + "']"), p.locator("[data-qa=hueco]").nth(2 + k));
   }
   for (let k = 0; k < 2; k++) {

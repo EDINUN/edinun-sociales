@@ -461,9 +461,9 @@ escale nada, porque sus rondas ya suman 10.
 queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guerras**.
 
 - **R1 `L10T2R1Piramide` — APILAR bloques + ¡VERIFICAR!.** Del cuaderno p. 30, ej. 1.
-  Tres pisos: la CORONA viene puesta, dos huecos anchos de VIRREINATOS y seis
-  estrechos de REALES AUDIENCIAS. **+3 ⭐ repartidas entre los 8 bloques**
-  (`round(3 · aciertos / 8)`).
+  Tres pisos: la CORONA viene puesta, dos huecos anchos de VIRREINATOS y cuatro
+  estrechos de REALES AUDIENCIAS. **+3 ⭐ repartidas entre los 6 bloques**
+  (`round(3 · aciertos / 6)`).
   - ⚠ **El hueco dice el NIVEL, no el nombre**: la decisión es de qué piso es cada uno.
   - ⚠ **Se resuelve leyendo** (regla 18): la cita de arriba nombra los dos virreinatos
     y las seis audiencias, **y nombra aparte los países de 1825**, que son los
@@ -474,6 +474,15 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     ellos y ponerlos cuesta el bloque.
   - ⚠ Solo las **seis audiencias que nombra el cuaderno**. El texto dice que fueron
     *siete*, pero solo publica seis: la séptima no se inventa (regla 10).
+  - ✅ **LO PIDIÓ LA AUTORA el 2026-12-08**, mirando la ronda: once bloques para ocho
+    huecos era *"mucho para arrastrar"*. Cada partida enseña **4 de las 6 audiencias
+    y 2 de las 5 naciones** → **8 bloques, 6 huecos**. El banco entero sigue en el
+    código: cambió cuánto se enseña de golpe, no cuánto hay — y la variedad entre
+    partidas SUBE. Los cap de anti-repetición son **1 y 2** a propósito (un cap que
+    deje el banco con exactamente k ítems vuelve el reparto el complemento del anterior).
+  - ⚠ Al quitar la fila, la ronda se quedó **56 px más baja** que la R2 y la R3. Los
+    bloques subieron a 44 px y el aire entre pisos a 10/12 para que las tres vuelvan a
+    **arrancar a la misma altura** (regla 34). Medido: 432 · 433 · 434.
 
 - **R2 `L10T2R2Territorios` — ENTREGAR un trozo de territorio + ¡VERIFICAR!.** De la
   Guerra México-estadounidense (p. 46). Se arrastra cada territorio desde el mapa hasta

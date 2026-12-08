@@ -31,7 +31,7 @@
 //   los países de 1825 — que son los INTRUSOS. Sin esa segunda frase los
 //   intrusos serían adivinanza, no lectura.
 // ⚠ EL HUECO DICE EL NIVEL, NO EL NOMBRE: los dos de arriba son anchos y
-//   rotulados VIRREINATOS; los seis de abajo, estrechos y rotulados REALES
+//   rotulados VIRREINATOS; los cuatro de abajo, estrechos y rotulados REALES
 //   AUDIENCIAS. La decisión es de qué piso es cada nombre.
 // ⚠ Un piso no acepta bloques hasta que el de abajo está lleno: es lo que
 //   cuenta el tema — las audiencias sostienen y Lima manda.
@@ -50,13 +50,22 @@ const J11_L10_AUDIENCIAS = ["Santa Fe de Bogotá", "La Plata", "Chile", "Panamá
 // virreinato ni audiencia, y quedarse en la bandeja es lo correcto.
 const J11_L10_NACIONES = ["México", "Bolivia", "Paraguay", "Provincias Unidas de América Central", "Argentina-Uruguay"];
 
+// ⚠ LO PIDIO LA AUTORA el 2026-12-08, mirando la ronda: once bloques para
+//   ocho huecos era "mucho para arrastrar". Ahora la ronda ensena 4 de las 6
+//   audiencias y 2 de las 5 naciones -> 8 bloques, 6 huecos. El banco entero
+//   sigue aqui: lo que cambia es cuanto se ensena de golpe, no cuanto hay.
+// ⚠ Los cap de anti-repeticion son 1 y 2 a proposito: un cap que deje el banco
+//   con exactamente k items convierte el reparto en el complemento del anterior.
 function j11L10T2R1Build() {
-  const idx = j11PickIdx(J11_L10_NACIONES, 3, "j11-l10t2-r1");
-  j11Commit("j11-l10t2-r1", idx, 1);
+  const ia = j11PickIdx(J11_L10_AUDIENCIAS, 4, "j11-l10t2-r1a");
+  j11Commit("j11-l10t2-r1a", ia, 1);
+  const idx = j11PickIdx(J11_L10_NACIONES, 2, "j11-l10t2-r1");
+  j11Commit("j11-l10t2-r1", idx, 2);
+  const audiencias = ia.map((i) => J11_L10_AUDIENCIAS[i]);
   const intrusos = idx.map((i) => J11_L10_NACIONES[i]);
   const bloques = j11Shuffle(
     J11_L10_VIRREINATOS.map((n) => ({ n: n, nivel: "virrey" }))
-      .concat(J11_L10_AUDIENCIAS.map((n) => ({ n: n, nivel: "audiencia" })))
+      .concat(audiencias.map((n) => ({ n: n, nivel: "audiencia" })))
       .concat(intrusos.map((n) => ({ n: n, nivel: "fuera" })))
   );
   return { bloques: bloques };
@@ -64,8 +73,8 @@ function j11L10T2R1Build() {
 
 function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
   const [pide] = useStateG(j11L10T2R1Build);
-  // puesto[i] = nombre del bloque en el hueco i. 0-1 virreinatos, 2-7 audiencias.
-  const [puesto, setPuesto] = useStateG([null, null, null, null, null, null, null, null]);
+  // puesto[i] = nombre del bloque en el hueco i. 0-1 virreinatos, 2-5 audiencias.
+  const [puesto, setPuesto] = useStateG([null, null, null, null, null, null]);
   const [enMano, setEnMano] = useStateG(null);
   const [arrastre, setArrastre] = useStateG(null);
   const [verificado, setVerificado] = useStateG(false);
@@ -103,7 +112,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
   // ⚠ El lienzo va escalado con transform: scale(): todo pasa por el rect real.
   function huecoEn(clientX, clientY) {
     let hit = null;
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 6; i++) {
       const el = huecoRef.current[i];
       if (!el) continue;
       const r = el.getBoundingClientRect();
@@ -168,13 +177,13 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
     if (listo) listo(null);
     if (onClear) onClear(null);
     let bien = 0;
-    for (let i = 0; i < 8; i++) if (puesto[i] && nivelCorrecto(puesto[i]) === nivelDe(i)) bien++;
-    const ganadas = Math.round((3 * bien) / 8);
+    for (let i = 0; i < 6; i++) if (puesto[i] && nivelCorrecto(puesto[i]) === nivelDe(i)) bien++;
+    const ganadas = Math.round((3 * bien) / 6);
     setTimeout(function () {
-      onSolve(bien === 8, {
+      onSolve(bien === 6, {
         emoji: "🏛️", a: "La pirámide del gobierno colonial",
-        userAnswer: "acertaste " + bien + " de 8 bloques",
-        correctAnswer: "arriba los dos virreinatos, abajo las seis audiencias",
+        userAnswer: "acertaste " + bien + " de 6 bloques",
+        correctAnswer: "arriba los dos virreinatos, abajo las reales audiencias",
       }, ganadas);
     }, 1800);
   }
@@ -184,7 +193,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
     const ancho = props.ancho;
     return (
       <div style={{
-        width: ancho, minHeight: 34, boxSizing: "border-box", padding: "4px 6px",
+        width: ancho, minHeight: 44, boxSizing: "border-box", padding: "4px 6px",
         borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center",
         textAlign: "center", background: props.fondo, border: "2px solid " + props.borde,
         fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: ancho > 130 ? 11.5 : 10.5,
@@ -196,8 +205,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
 
   const PISO = [
     { ini: 0, fin: 2, ancho: 150, rotulo: "VIRREINATOS" },
-    { ini: 2, fin: 5, ancho: 100, rotulo: "REALES AUDIENCIAS" },
-    { ini: 5, fin: 8, ancho: 100, rotulo: null },
+    { ini: 2, fin: 6, ancho: 100, rotulo: "REALES AUDIENCIAS" },
   ];
 
   return (
@@ -214,11 +222,11 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
       </div>
 
       {/* La pirámide. La CORONA viene puesta: es el título del montón. */}
-      <div data-qa="piramide" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 7 }}>
+      <div data-qa="piramide" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
         <Bloque ancho={170} fondo="linear-gradient(180deg,#ffe49a,#f2c260)" borde="#a97c15">👑 LA CORONA</Bloque>
         {PISO.map(function (piso, pi) {
           return (
-            <div key={pi} style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <div key={pi} style={{ display: "flex", alignItems: "center", gap: 10 }}>
               {Array.from({ length: piso.fin - piso.ini }).map(function (_, k) {
                 const i = piso.ini + k;
                 const n = puesto[i];
@@ -240,7 +248,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
                     onPointerMove={function (e) { e.stopPropagation(); mover(e); }}
                     onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
                     style={{
-                      width: piso.ancho, minHeight: 34, boxSizing: "border-box", padding: "3px 5px",
+                      width: piso.ancho, minHeight: 44, boxSizing: "border-box", padding: "3px 5px",
                       borderRadius: 7, border: (n || apuntado ? "2px solid " : "2px dashed ") + borde,
                       background: fondo, display: "flex", alignItems: "center", justifyContent: "center",
                       textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 800,
@@ -265,7 +273,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
 
       {/* La bandeja. Los bloques que no son ni virreinato ni audiencia se
           quedan aquí: dejarlos es la respuesta correcta. */}
-      <div data-qa="bandeja" style={{ width: 452, minHeight: 72, display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center", justifyContent: "center" }}>
+      <div data-qa="bandeja" style={{ width: 452, minHeight: 82, display: "flex", flexWrap: "wrap", gap: 7, alignItems: "center", justifyContent: "center" }}>
         {verificado ? (
           <div data-qa="bandeja-final" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11.5, color: "#fce9a8", textAlign: "center", lineHeight: 1.35, maxWidth: 440 }}>
             Lo que queda abajo son países de 1825, no piezas del gobierno colonial.
