@@ -327,9 +327,14 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
 //   acierta esos dos (2 de 6 ≈ 1 ⭐). Mismo caso que la R3 del Libro 4.
 // ══════════════════════════════════════════════════════════════════
 
-// ⚠ Sin el año a propósito: la p. 46 escribe "en 1846" en la frase del tratado
-//   y "1846-1848" en el título de la guerra. No se copia la contradicción ni se
-//   corrige inventando una fecha — se cita la parte que no la lleva.
+// ⚠ SIN EL AÑO, Y ES LA DECISIÓN CORRECTA. La p. 46 escribe "en 1846" en la
+//   frase del tratado y "1846-1848" en el título de la guerra. Comprobado en
+//   fuentes primarias (Archivo Nacional de EE. UU., Biblioteca del Congreso,
+//   CNDH de México): el Tratado de Guadalupe Hidalgo se firmó el 2 de FEBRERO
+//   DE 1848. O sea que el "1846" de esa frase es una ERRATA del libro.
+//   Se cita la frase sin año: asi el juego no repite el error ni contradice al
+//   libro impreso que el chico tiene delante. Lo decidio la autora el
+//   2026-12-08, con el dato ya comprobado.
 const J11_L10_CITA_TRATADO =
   "Tras varias campañas militares, se firmó el Tratado de Guadalupe Hidalgo, en el que México cedió a " +
   "Estados Unidos: California, Arizona, Nuevo México, Nevada, Utah y una parte de Colorado, Kansas, " +
@@ -557,7 +562,9 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
 // ⚠ Nada verde ni rojo hasta ¡VERIFICAR! (regla 20): el cable tendido va en
 //   ámbar, y el que está en el aire, en celeste.
 // ⚠ VARIEDAD: tres parejas de un banco de cinco → 10 repartos. Es un banco
-//   corto y está avisado; para alargarlo hace falta más material del libro.
+//   corto, y es EL TECHO: la autora confirmó el 2026-12-08 que las pp. 45-46 y
+//   el cuaderno 30-31 son todo el material del tema. No inventar items para
+//   engordarlo (regla 10).
 // ══════════════════════════════════════════════════════════════════
 
 const J11_L10_GUERRAS = [

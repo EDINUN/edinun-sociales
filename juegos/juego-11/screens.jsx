@@ -160,14 +160,11 @@ const LIBROS = [
     { id: "l9-t2", label: "Revoluciones independentistas", titulo: "El sentido de las revoluciones", desc: "Las Reformas Borbónicas, la rebelión de 1780 y los límites de la independencia" },
     { id: "l9-t1", label: "Proyectos de integración en América", titulo: "Proyectos de integración en América", desc: "La Gran Colombia de Bolívar y la integración de hoy" },
   ] },
-  // ⚠ EL ORDEN DEL LIBRO 10 ES POR PÁGINA Y POR D.C.D., NO POR EL NÚMERO DE
-  //   TEMA. "Estados nacionales latinoamericanos" es el TEMA 3 del libro y está
-  //   en la p. 21 (CS.4.1.42); "Fronteras en América Latina" es el TEMA 2 y está
-  //   en la p. 45 (CS.4.1.44). Un Tema 2 después de un Tema 3 chirría, pero los
-  //   dos datos independientes —la página y el código de destreza— van en el
-  //   mismo sentido, así que están numerados dentro de UNIDADES distintas del
-  //   libro. ⚠ Si alguien confirma las unidades, escribirlas aquí; y si resulta
-  //   que un número está mal leído, este orden es lo primero que hay que revisar.
+  // ⚠ LO FIJÓ LA AUTORA el 2026-12-08: "Fronteras en América Latina" es el
+  //   TEMA 2 y va en el SEGUNDO botón del Libro 10. No se reordena por página
+  //   ni por código de destreza — es una decisión suya, no una deducción.
+  //   (Dato de contexto, por si vuelve a salir: "Estados nacionales" se rotula
+  //   TEMA 3 y está en la p. 21; "Fronteras", TEMA 2, en la p. 45.)
   { id: "libro-10", label: "Libro 10", temas: [
     { id: "l10-t1", label: "Estados nacionales latinoamericanos", titulo: "Estados nacionales latinoamericanos", desc: "Lo que la independencia cambió, el mestizaje y el nombre América Latina" },
     { id: "l10-t2", label: "Fronteras en América Latina", titulo: "Fronteras en América Latina", desc: "La herencia colonial, el mapa que cambió de manos y las guerras por el territorio" },
