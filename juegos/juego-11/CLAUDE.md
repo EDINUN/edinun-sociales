@@ -18,7 +18,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
 | **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
 | **Libro 9** | 2 | 3º azul | **13** | ✅ los dos temas · 9 ⭐ y 11 ⭐ |
-| **Libro 10** | 3 | 4º violeta | **14** | 🟡 1 de 3 temas · 10 ⭐ |
+| **Libro 10** | 3 | 4º violeta | **14** | 🟡 2 de 3 temas · 10 ⭐ y 10 ⭐ |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
@@ -27,10 +27,25 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **9 · 2. Proyectos de integración en América** (D.C.D. CS.4.1.38) | `l9-t1` | **13** | ✅ 3 rondas · 9 ⭐ |
 | **9 · 1. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
 | **10 · 3. Estados nacionales latinoamericanos** (D.C.D. CS.4.1.42) | `l10-t1` | **14** | ✅ 3 rondas · 10 ⭐ |
+| **10 · 2. Fronteras en América Latina** (D.C.D. CS.4.1.44) | `l10-t2` | **14** | ✅ 3 rondas · 10 ⭐ |
+
+⚠ **El orden del Libro 10 en el menú es por PÁGINA y por D.C.D., no por el número de
+tema.** "Estados nacionales latinoamericanos" se rotula **TEMA 3** y vive en la **p. 21**
+(CS.4.1.42); "Fronteras en América Latina" se rotula **TEMA 2** y vive en la **p. 45**
+(CS.4.1.44). Un Tema 2 detrás de un Tema 3 chirría, pero **los dos datos independientes
+—página y código de destreza— van en el mismo sentido**, así que lo más probable es que
+estén numerados dentro de **unidades distintas** del libro. Falta confirmar las unidades
+con la autora; si apareciera que un número está mal leído, **este orden es lo primero que
+hay que revisar**.
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
 implementa la mecánica.
+
+✅ **El Libro 10 ESTRENÓ su segundo tema el 2026-12-08**, y con él los cinco QA del
+Tema 1 (`e2e-l10t1.js`, `espacios-l10t1.js`, `huecos-l10t1.js`, `variedad-l10t1.js` y
+`humo-l10t1.js`) pasaron a elegir el tema antes de ENTRAR, que es justo lo que avisa el
+párrafo de abajo.
 
 ⚠ **Cuando un libro estrene su SEGUNDO tema**, al entrar habrá que elegir uno: con más de
 un tema `openLibro` no preselecciona y ENTRAR queda apagado. **Hay que revisar entonces
@@ -65,6 +80,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | **9 · T1** | estampar un sello | componer una sigla | pintar tocando |
 | **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
 | **10 · T1** | girar una llave | fundir dos piezas en una | verter sobre un mapa |
+| **10 · T2** | apilar bloques | entregar un trozo de territorio | tender un cable |
 
 > ✅ **EL CHOQUE DEL LIBRO 9 SE RESOLVIÓ el 2026-12-04.** La R1 del Tema 2 arrastra
 > una palanca y la R1 del Tema 1 arrastraba un año por una barra: **era la misma mano**.
@@ -97,7 +113,7 @@ P=.planning/piezas
 cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) \
     $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx <(echo) \
     $P/rondas-l9t1.jsx <(echo) $P/rondas-l9t2.jsx <(echo) \
-    $P/rondas-l10t1.jsx <(echo) \
+    $P/rondas-l10t1.jsx <(echo) $P/rondas-l10t2.jsx <(echo) \
     $P/orquestador.jsx <(echo) $P/despacho.jsx <(echo) \
     $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js
@@ -433,6 +449,76 @@ se construye, igual que `l9-t1`.
   el mapa que usa el juego sale de Natural Earth.
 - **El cuestionario Sí/No y la opción múltiple del cuaderno (p. 11)**: es un quiz tal cual.
 
+### Libro 10 · Tema 2 — `L10T2_ROUNDS` (3 rondas, 3 verbos)
+
+Material: libro pp. 45-46 + cuaderno pp. 30-31 (D.C.D. CS.4.1.44). **Edad 14.**
+**⭐ 3 + 4 + 3 = 10 JUSTAS**: es el primer tema del repo que no necesita que el motor
+escale nada, porque sus rondas ya suman 10.
+
+⚠ **LA GRAN COLOMBIA NO SE TOCA AQUÍ.** El **Libro 9 · Tema 1** ya la cuenta entera
+(1819 Angostura · 1822 Quito · 1830 la ruptura, "Los tres documentos"). Este tema se
+queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guerras**.
+
+- **R1 `L10T2R1Piramide` — APILAR bloques + ¡VERIFICAR!.** Del cuaderno p. 30, ej. 1.
+  Tres pisos: la CORONA viene puesta, dos huecos anchos de VIRREINATOS y seis
+  estrechos de REALES AUDIENCIAS. **+3 ⭐ repartidas entre los 8 bloques**
+  (`round(3 · aciertos / 8)`).
+  - ⚠ **El hueco dice el NIVEL, no el nombre**: la decisión es de qué piso es cada uno.
+  - ⚠ **Se resuelve leyendo** (regla 18): la cita de arriba nombra los dos virreinatos
+    y las seis audiencias, **y nombra aparte los países de 1825**, que son los
+    INTRUSOS. Sin esa segunda frase los intrusos serían adivinanza, no lectura.
+  - ⚠ **Un piso no acepta bloques hasta que el de abajo está lleno.** Es lo que cuenta
+    el tema: las audiencias sostienen y Lima manda.
+  - ⚠ **Dejar los intrusos en la bandeja ES la respuesta correcta**; no hay hueco para
+    ellos y ponerlos cuesta el bloque.
+  - ⚠ Solo las **seis audiencias que nombra el cuaderno**. El texto dice que fueron
+    *siete*, pero solo publica seis: la séptima no se inventa (regla 10).
+
+- **R2 `L10T2R2Territorios` — ENTREGAR un trozo de territorio + ¡VERIFICAR!.** De la
+  Guerra México-estadounidense (p. 46). Se arrastra cada territorio desde el mapa hasta
+  el panel de ESTADOS UNIDOS. **+4 ⭐ repartidas entre los 6 territorios**
+  (`round(4 · aciertos / 6)`); cuenta igual mover el cedido que dejar quieto el que no.
+  - ⚠ **El mapa sale de Natural Earth, capa admin-1** (`.planning/gen-mapa-l10t2.js`),
+    ni un borde dibujado a ojo. Los estados de **México solo existen en la capa de
+    10m**, así que los dos lados salen de la MISMA capa o quedan rendijas entre
+    vecinos.
+  - ⚠ **Solo los CINCO que el libro nombra enteros** (California, Arizona, Nuevo
+    México, Nevada, Utah). Colorado, Kansas, Wyoming y Oklahoma quedan fuera porque el
+    libro dice *"una PARTE de"*, y **Texas** también: se anexó **antes** del tratado.
+  - ⚠ **Los que se quedan son estados mexicanos de verdad** (Sonora, Chihuahua…), no
+    estados de EE. UU. apagados.
+  - ⚠ **El punto de agarre de cada pieza es su ANCLA**, muestreada del interior con
+    trazado de rayo: el centro de la caja de Baja California cae en el mar.
+  - ⚠ **La cita va SIN AÑO a propósito**: la p. 46 escribe *"en 1846"* en la frase del
+    tratado y *"1846-1848"* en el título de la guerra. No se copia la contradicción ni
+    se corrige inventando una fecha — se cita la parte que no la lleva. **Está avisado
+    a la autora.**
+
+- **R3 `L10T2R3Cables` — TENDER un cable + ¡VERIFICAR!.** Cada guerra con lo que le
+  cambió al mapa, textual de la p. 46. **+1 ⭐ por cable: 3.**
+  - ⚠ **La mano es de DOS extremos**, no recoger y soltar: por eso no repite a las
+    otras dos rondas del tema aunque las tres se arrastren.
+  - ⚠ **Tirar de un borne enchufado desenchufa su cable** y lo deja en la mano
+    (regla 19). Un borne, un cable.
+  - ⚠ Al revelar, el cable fallado va en rojo y **el que iba se pinta en verde
+    discontinuo** (regla 33).
+
+### ⚠ El suelo de la R2 no es 0, es 1
+
+Los dos territorios que México conservó **arrancan ya del lado mexicano**, así que
+quien no mueva nada acierta esos dos (2 de 6 ≈ 1 ⭐). Mismo caso que la R3 del Libro 4,
+cuyo suelo es 3. No es un error del reparto: está medido y es la consecuencia de que
+"dejarlo quieto" sea una respuesta válida.
+
+### ⚠ Bancos cortos, avisado
+
+La R1 tiene **5 países de 1825** para sacar 3 intrusos y la R3, **5 guerras** para
+sacar 3 parejas. `variedad-l10t2.js` mide 8 repartos distintos en 14 recargas para
+cada una (la R2 da 14 de 14). **Para alargarlos hace falta más material del libro.**
+⚠ El tope del FIFO nunca puede dejar el banco justo: si al descartar los recientes
+quedan EXACTAMENTE los k que hacen falta, sale siempre el complemento del anterior y
+el juego alterna entre dos grupos fijos.
+
 ## Fuera del juego, a propósito
 
 - **La foto de la reunión de la p. 117**: son **personas reales**. Ni se usa ni se genera.
@@ -478,6 +564,12 @@ node .planning/huecos-l10t1.js    # ¿llena cada ronda el carril de 470×462?
 node .planning/variedad-l10t1.js  # ¿se repite el ejercicio al recargar?
 node .planning/humo-l10t1.js      # arranque rápido
 node .planning/optimizar-l10t1.js <carpeta-de-respaldo>   # reescala las 4 fotos de la R2
+
+node .planning/e2e-l10t2.js       # Libro 10 · Tema 2: perfecta (10 ⭐) y fallada (0 ⭐)
+node .planning/espacios-l10t2.js  # aire del carril y solapes, 9 estados × 3 viewports
+node .planning/anclas-l10t2.js    # ¿cada rótulo cae dentro de su territorio y sin pisar a otro?
+node .planning/variedad-l10t2.js  # ¿se repite el ejercicio al recargar?
+node .planning/humo-l10t2.js      # arranque rápido
 
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11

@@ -10,6 +10,9 @@
 // este script. Para eso está el e2e, que sí juega cada pieza.
 //   node .planning/espacios-l10t1.js
 const { chromium } = require("playwright");
+// ⚠ El Libro 10 tiene DOS temas desde el 2026-12-08, así que `openLibro` ya no
+// preselecciona: hay que elegir el tema antes de ENTRAR o el botón sigue apagado.
+const TEMA_L10T1 = "Estados nacionales latinoamericanos";
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = "c:/Users/Analist Prod & Platf/OneDrive/Desktop/edinun-sociales", PORT = 8965;
 const M = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -78,11 +81,12 @@ async function medir(p, etiqueta, fallos) {
   return etiqueta.padEnd(42) + r.n + " elementos  " + (mal ? "✗" : "OK");
 }
 
-// ⚠ Mientras el Libro 10 tenga UN SOLO tema, openLibro lo preselecciona y se entra
-// directo. Cuando estrene el segundo habrá que elegirlo aquí, como en el Libro 9.
 async function entrar(p) {
   await p.waitForSelector("button:has-text('Libro 10')", { timeout: 60000 });
   await p.click("button:has-text('Libro 10')");
+  await p.waitForTimeout(300);
+  await p.click("button:has-text('" + TEMA_L10T1 + "')");
+  await p.waitForTimeout(250);
   await p.fill("input.ed-input", "QA");
   await p.click("button:has-text('ENTRAR')");
   await p.waitForTimeout(500);

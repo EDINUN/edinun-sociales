@@ -3,6 +3,9 @@
 // el localStorage arranca vacío y el anti-repetición PARECE funcionar sin hacerlo.
 //   node .planning/variedad-l10t1.js
 const { chromium } = require("playwright");
+// ⚠ El Libro 10 tiene DOS temas desde el 2026-12-08, así que `openLibro` ya no
+// preselecciona: hay que elegir el tema antes de ENTRAR o el botón sigue apagado.
+const TEMA_L10T1 = "Estados nacionales latinoamericanos";
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = "c:/Users/Analist Prod & Platf/OneDrive/Desktop/edinun-sociales", PORT = 8966, N = 20;
 const M = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -27,6 +30,9 @@ function informe(et, lista, posibles) {
     await p.goto("http://localhost:" + PORT + "/juegos/juego-11/index.html");
     await p.waitForSelector("button:has-text('Libro 10')", { timeout: 30000 });
     await p.click("button:has-text('Libro 10')");
+    await p.waitForTimeout(300);
+    await p.click("button:has-text('" + TEMA_L10T1 + "')");
+    await p.waitForTimeout(250);
     await p.fill("input.ed-input", "V" + n);
     await p.click("button:has-text('ENTRAR')");
     await p.waitForTimeout(400);

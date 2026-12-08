@@ -489,3 +489,56 @@ Inventario del Libro 10: girar · fundir · verter (míos) + apilar · entregar 
 queda apagado.** Los míos (`e2e-l10t1.js`, `espacios-l10t1.js`, `huecos-l10t1.js`,
 `variedad-l10t1.js`, `humo-l10t1.js`) entran directos y **habrá que arreglarlos**. Esa
 sesión se ofreció a hacerlo cuando entre su tema.
+
+---
+
+## Libro 10 · Tema 2 — "Fronteras en América Latina" (2026-12-08)
+
+D.C.D. **CS.4.1.44**, libro pp. 45-46 + cuaderno pp. 30-31, **edad 14**. Clave `l10-t2`.
+**⭐ 3 + 4 + 3 = 10 justas** — el primer tema del repo que no necesita que el motor escale.
+
+Verbos: **apilar bloques · entregar un trozo de territorio · tender un cable**. Ninguno
+repite los del Tema 1 (girar · fundir · verter), con lo que el Libro 10 lleva **6 de sus
+9 verbos** y quedan 3 para el tercer tema.
+
+### Lo que decidió el contenido
+
+- **La Gran Colombia se quedó fuera.** El Libro 9 · Tema 1 ya la cuenta entera (1819 ·
+  1822 · 1830). Repetirla habría sido el mismo tema dos veces con otro dibujo, así que
+  este se quedó con **la raíz colonial de las fronteras y las cuatro guerras**.
+- **Las dos fotos de la p. 46** (soldados paraguayos, Cenepa) son **personas reales**: ni
+  se usan ni se generan. El tema salió **sin una sola imagen**, y no por falta de ganas —
+  los dos mapas tienen que ser tocables y una imagen generada no se puede arrastrar.
+- **La cita del tratado va sin año**: la p. 46 escribe *"en 1846"* en la frase del
+  tratado y *"1846-1848"* en el título de la guerra. No se copia la contradicción ni se
+  corrige inventando (regla 10): se cita la parte que no lleva fecha. **Avisado a la
+  autora.**
+- **Fuera del banco de la R2:** Colorado, Kansas, Wyoming y Oklahoma, porque el libro dice
+  *"una PARTE de"* y mover el estado entero diría algo que el libro no dice; y **Texas**,
+  que se anexó antes del tratado.
+
+### Lo que cazaron las sondas (y no se habría visto mirando)
+
+1. **Choque de nombres con la otra sesión.** Las dos piezas del Libro 10 declaraban
+   `j11L10R1Build`, `j11L10R2Build` y `j11L10R3Build`: Babel abortaba el bundle entero con
+   *"Identifier has already been declared"* y **el juego no pintaba nada**. En un juego
+   multi-tema con dos sesiones a la vez, **el prefijo tiene que llevar el TEMA, no solo el
+   libro** (`j11L10T2R1Build`).
+2. **Un rótulo muerto pisando la pirámide.** Había dejado un `<div>` de rótulo invisible
+   *por color* (`rgba(255,255,255,0)`) pero con su caja intacta, y se solapaba con el
+   primer bloque de la base en los tres viewports. Invisible ≠ inexistente.
+3. **Tres topes del FIFO mal puestos.** Si al descartar los recientes quedan EXACTAMENTE
+   los k que hacen falta, el reparto deja de ser azar: sale siempre el complemento del
+   anterior y el juego **alterna entre dos grupos fijos**. Con los topes corregidos:
+   8 · 14 · 8 repartos distintos en 14 recargas.
+4. **Medir la huella, no la distancia.** Mi primera sonda de rótulos comparaba la
+   distancia entre anclas con un umbral a ojo y cantaba *"Sonora ✖ Chihuahua"*. Midiendo
+   la **caja real del texto** (la misma letra que pinta la ronda) no se pisan. Es la misma
+   lección del Libro 8, pero al revés: allí el umbral dejó pasar solapes, aquí inventó uno.
+
+### Coordinación con la otra sesión
+
+Los cinco QA del Tema 1 (`e2e-l10t1.js`, `espacios-l10t1.js`, `huecos-l10t1.js`,
+`variedad-l10t1.js`, `humo-l10t1.js`) **ya están arreglados**: desde que el Libro 10 tiene
+dos temas, `openLibro` no preselecciona y hay que elegir el tema antes de ENTRAR. Llevan
+la constante `TEMA_L10T1` arriba para que el día que cambie el rótulo se toque en un sitio.

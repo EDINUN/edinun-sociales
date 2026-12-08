@@ -27,6 +27,7 @@ const MAPA_FILES = [
   ".planning/mapas-l8-generados.js",
   ".planning/mapa-lupa-l8-generado.js",
   ".planning/mapa-l9t1-generado.js",
+  ".planning/mapa-l10t2-generado.js",
 ];
 
 const sources = JSX_FILES.map((f) => {

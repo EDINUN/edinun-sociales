@@ -1,8 +1,8 @@
 // Arranque del Libro 10 · Tema 1 (clave l10-t1, Tema 3 del libro): ¿entra, monta la
 // ronda y no escupe nada en consola?
-// ⚠ Mientras el Libro 10 tenga UN SOLO tema, `openLibro` lo preselecciona y se entra
-// directo. Cuando estrene el segundo habrá que elegirlo aquí, como en el Libro 9.
 //   node .planning/humo-l10t1.js
+// ⚠ El Libro 10 tiene DOS temas desde el 2026-12-08: hay que elegir el tema
+// antes de ENTRAR o el botón sigue apagado.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = "c:/Users/Analist Prod & Platf/OneDrive/Desktop/edinun-sociales", PORT = 8961;
@@ -22,6 +22,8 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "Libro 10", exact: true }).click();
   await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "Estados nacionales latinoamericanos" }).click();
+  await p.waitForTimeout(250);
   await p.fill(".ed-input", "Humo");
   await p.getByRole("button", { name: /ENTRAR/ }).click();
   await p.waitForTimeout(400);

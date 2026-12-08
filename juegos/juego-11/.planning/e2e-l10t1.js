@@ -1,9 +1,9 @@
 // Libro 10 · Tema 1 (clave l10-t1, Tema 3 del libro): partida PERFECTA y partida
 // fallada. ⚠ La nota siempre es sobre 10: una partida perfecta tiene que cerrar en
 // 10 ⭐ exactas (CRUDO del tema = 4 + 3 + 3 = 10).
-// ⚠ Mientras el Libro 10 tenga UN SOLO tema se entra directo; cuando estrene el
-// segundo habra que elegirlo aqui, como en el Libro 9.
 //   node .planning/e2e-l10t1.js
+// ⚠ El Libro 10 tiene DOS temas desde el 2026-12-08: hay que elegir el tema
+// antes de ENTRAR o el botón sigue apagado.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = "c:/Users/Analist Prod & Platf/OneDrive/Desktop/edinun-sociales", PORT = 8964;
@@ -28,6 +28,8 @@ async function entrar(p, nombre) {
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "Libro 10", exact: true }).click();
   await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "Estados nacionales latinoamericanos" }).click();
+  await p.waitForTimeout(250);
   await p.fill(".ed-input", nombre);
   await p.getByRole("button", { name: /ENTRAR/ }).click();
   await p.waitForTimeout(400);
