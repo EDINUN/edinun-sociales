@@ -343,10 +343,19 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
 //   Se cita la frase sin año: asi el juego no repite el error ni contradice al
 //   libro impreso que el chico tiene delante. Lo decidio la autora el
 //   2026-12-08, con el dato ya comprobado.
+// ⚠ LO DECIDIO LA AUTORA el 2026-12-08 ("lectura corta"). La cita completa del
+//   libro nombraba "California, Arizona, Nuevo Mexico, Nevada, Utah": era
+//   exactamente la lista de piezas que hay que arrastrar, asi que la ronda se
+//   resolvia copiando el texto en vez de mirando el mapa. Se queda el contexto
+//   y se va la lista. Lo demas que se cayo (Colorado, Kansas, Wyoming y
+//   Oklahoma) no tenia pieza en el tablero, y la compensacion no se juega.
+// ⚠ SIGUE SIN AÑO a proposito: la p. 46 dice "en 1846", pero el tratado se
+//   firmo el 2 de febrero de 1848 (Archivo Nacional de EE. UU., Biblioteca del
+//   Congreso, CNDH Mexico). Sin año, el juego no repite la errata ni le lleva
+//   la contraria al libro que el chico tiene abierto al lado.
 const J11_L10_CITA_TRATADO =
-  "Tras varias campañas militares, se firmó el Tratado de Guadalupe Hidalgo, en el que México cedió a " +
-  "Estados Unidos: California, Arizona, Nuevo México, Nevada, Utah y una parte de Colorado, Kansas, " +
-  "Wyoming y Oklahoma a cambio de una compensación económica.";
+  "Tras varias campañas militares, se firmó el Tratado de Guadalupe Hidalgo, en el que México cedió " +
+  "territorios a Estados Unidos a cambio de una compensación económica.";
 
 const J11_L10_CEDIDOS = ["California", "Arizona", "Nuevo Mexico", "Nevada", "Utah"];
 const J11_L10_MEXICANOS = ["Baja California", "Sonora", "Chihuahua", "Coahuila", "Nuevo Leon", "Tamaulipas", "Sinaloa"];
@@ -452,20 +461,30 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   verifyRef.current = verificar;
 
   const M = J11_L10_MAPA;
+  // ⚠ Al acortar la cita (2026-12-08) la ronda se quedo 27 px mas baja que la
+  //   R1 y la R3. El mapa crece para ocuparlos, pero LO QUE MANDA ES EL ANCHO,
+  //   no el alto: el carril mide 470 y mapa + panel ya iban en 454, asi que el
+  //   mapa solo puede crecer un 3 % sin distorsion ni invadir los botones.
+  //   El viewBox no se toca: la forma es la misma, solo se dibuja mas grande.
+  const MW = Math.round(M.w * 1.03), MH = Math.round(M.h * 1.03);
   const enPanel = pide.enJuego.filter(estaEntregado);
 
   // Color final de cada territorio: ámbar mientras se juega (regla 20), y al
   // verificar verde si su lado es el que tocaba, rojo si no.
+  // ⚠ LO PIDIO LA AUTORA el 2026-12-08: "no se nota mucho". El relleno era
+  //   TRANSLUCIDO (rgba .55/.6) y el verde del juego se veia por debajo, asi que
+  //   la pieza jugable quedaba del mismo caqui que el mapa de fondo. Va SOLIDO,
+  //   como el revelado: sobre este fondo, translucido no distingue nada.
   function pinta(n) {
     const enJuego = pide.enJuego.indexOf(n) >= 0;
-    if (!enJuego) return { f: "rgba(255,255,255,0.07)", s: "rgba(255,255,255,0.18)" };
-    if (!verificado) return { f: "rgba(242,194,96,0.55)", s: "#f2c260" };
+    if (!enJuego) return { f: "rgba(255,255,255,0.07)", s: "rgba(255,255,255,0.16)" };
+    if (!verificado) return { f: "#f2c260", s: "#fff3cf" };
     const ok = esCedido(n) === estaEntregado(n);
-    return ok ? { f: "rgba(46,204,143,0.6)", s: "#2ecc8f" } : { f: "rgba(255,107,107,0.6)", s: "#ff6b6b" };
+    return ok ? { f: "#2ecc8f", s: "#d6fff0" } : { f: "#ff6b6b", s: "#ffe0e0" };
   }
 
   return (
-    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 }}>
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 27 }}>
       <div data-qa="enunciado" style={{ width: 452, minHeight: 44, boxSizing: "border-box", borderRadius: 12, border: "2.5px solid " + (verificado ? "#f2c260" : "#4fd8ff"), background: "rgba(0,0,0,0.45)", padding: "6px 12px", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
         <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25, color: "#fff" }}>
           Entrega a Estados Unidos los territorios que México cedió en el tratado.
@@ -478,8 +497,8 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
 
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         {/* EL MAPA — México de una pieza, con sus territorios encima. */}
-        <div data-qa="mapa" style={{ position: "relative", width: M.w, height: M.h }}>
-          <svg width={M.w} height={M.h} viewBox={"0 0 " + M.w + " " + M.h} style={{ display: "block", touchAction: "none" }}>
+        <div data-qa="mapa" style={{ position: "relative", width: MW, height: MH }}>
+          <svg width={MW} height={MH} viewBox={"0 0 " + M.w + " " + M.h} style={{ display: "block", touchAction: "none" }}>
             <path d={M.resto} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)" strokeWidth={0.7} />
             {Object.keys(M.piezas).map(function (n) {
               const enJuego = pide.enJuego.indexOf(n) >= 0;
@@ -489,7 +508,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                 <path key={n} data-qa={enJuego ? "pieza" : "fondo"} data-nombre={n} data-entregado={fuera ? "1" : "0"}
                   d={M.piezas[n].d}
                   fill={fuera ? "none" : c.f}
-                  stroke={c.s} strokeWidth={enJuego ? 1.5 : 0.8}
+                  stroke={c.s} strokeWidth={enJuego ? 1.6 : 0.8}
                   strokeDasharray={fuera ? "4 3" : undefined}
                   strokeLinejoin="round"
                   style={{ cursor: enJuego && !fuera && !verificado ? "grab" : "default", touchAction: "none" }}
@@ -516,7 +535,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
 
         {/* EL PANEL de Estados Unidos: donde aterriza lo entregado. */}
         <div data-qa="panel" ref={panelRef} style={{
-          width: 124, height: M.h, boxSizing: "border-box", borderRadius: 10,
+          width: 118, height: MH, boxSizing: "border-box", borderRadius: 10,
           border: "2px " + (arrastre && arrastre.apunta ? "solid #4fd8ff" : "dashed rgba(242,194,96,0.5)"),
           background: arrastre && arrastre.apunta ? "rgba(79,216,255,0.18)" : "rgba(0,0,0,0.3)",
           padding: "6px 5px", display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
@@ -549,7 +568,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
       {arrastre && (
         <PortalToBody>
           <div style={{ position: "fixed", left: arrastre.x, top: arrastre.y, transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 9999, filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.6))" }}>
-            <J11L10Pieza nombre={arrastre.n} alto={54} relleno="rgba(242,194,96,0.75)" borde="#f2c260" />
+            <J11L10Pieza nombre={arrastre.n} alto={54} relleno="#f2c260" borde="#fff3cf" />
           </div>
         </PortalToBody>
       )}
@@ -583,7 +602,14 @@ const J11_L10_GUERRAS = [
   { g: "Guerra del Cenepa (1995)", c: "Tras su fin, con el Acuerdo de Paz de 1998, la región vivió un periodo de paz." },
 ];
 
-const J11_L10_R3_W = 440, J11_L10_R3_IZQ = 198, J11_L10_R3_DER = 206, J11_L10_R3_FILA = 92, J11_L10_R3_SEP = 18;
+// ⚠ LO PIDIO LA AUTORA el 2026-12-08: "los dos circulos estan cerca, eso esta
+//   feo... que sea de unir, porque asi esta todo junto que casi no se nota".
+//   Con IZQ 198 + DER 206 los bornes no estaban cerca: estaban SOLAPADOS
+//   (izq 203-219, der 213-229), asi que no quedaba canal donde dibujar el cable
+//   y la union parecia un boton doble. Las tarjetas se estrechan para dejar
+//   ~50 px limpios entre borne y borne. Si se tocan estos tres numeros, volver
+//   a medir: el canal es la ronda.
+const J11_L10_R3_W = 440, J11_L10_R3_IZQ = 172, J11_L10_R3_DER = 180, J11_L10_R3_FILA = 92, J11_L10_R3_SEP = 18;
 
 function j11L10T2R3Build() {
   const idx = j11PickIdx(J11_L10_GUERRAS, 3, "j11-l10t2-r3");

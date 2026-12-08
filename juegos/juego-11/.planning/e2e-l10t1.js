@@ -55,25 +55,33 @@ async function r1(p, bien) {
   await p.waitForTimeout(9000);
 }
 
-// R2 — la pareja correcta es izq-X sobre der-X (mismo id). Para fallar, se corre uno.
-async function r2(p, bien) {
-  const ders = (await p.locator("[data-qa^=der-]").all());
+// R2 · EMPUJAR. La mitad sigue al dedo solo en X y aterriza sola si pasa de medio
+// camino: el script empuja 230 px, que sobra para cualquiera de las dos columnas.
+async function empujar(p, sel, haciaDerecha) {
+  const b = await p.locator(sel).first().boundingBox();
+  if (!b) return false;
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const d = haciaDerecha ? 230 : -230;
+  await p.mouse.move(x, y); await p.mouse.down();
+  for (let i = 1; i <= 8; i++) { await p.mouse.move(x + (d * i) / 8, y); await p.waitForTimeout(16); }
+  await p.mouse.up(); await p.waitForTimeout(260);
+  return true;
+}
+async function juntarMascaras(p, bien) {
   const ids = [];
-  for (const d of ders) ids.push((await d.getAttribute("data-qa")).slice(4));
+  for (const d of await p.locator("[data-qa^=der-]").all()) ids.push((await d.getAttribute("data-qa")).slice(4));
   for (let i = 0; i < ids.length; i++) {
-    const destino = ids[i];
-    const fuente = bien ? ids[i] : ids[(i + 1) % ids.length];
-    const a = p.locator("[data-qa=izq-" + fuente + "]");
-    if (!(await a.count())) continue;
-    const ca = await a.boundingBox();
-    const z = p.locator("[data-qa=der-" + destino + "]");
-    if (!(await z.count())) continue;
-    const cz = await z.boundingBox();
-    await p.mouse.move(ca.x + ca.width / 2, ca.y + ca.height / 2); await p.mouse.down();
-    await p.mouse.move(cz.x + cz.width / 2, cz.y + cz.height / 2, { steps: 10 }); await p.mouse.up();
-    await p.waitForTimeout(200);
+    const der = ids[i];
+    const izq = bien ? ids[i] : ids[(i + 1) % ids.length];
+    await empujar(p, "[data-qa=izq-" + izq + "]", true);
+    await empujar(p, "[data-qa=der-" + der + "]", false);
+    await p.waitForTimeout(520);
   }
-  await p.getByRole("button", { name: "\u00a1VERIFICAR!" }).click();
+}
+// R2 — la pareja correcta es izq-X con der-X (mismo id). Para fallar, se corre uno.
+async function r2(p, bien) {
+  await juntarMascaras(p, bien);
+  await p.getByRole("button", { name: "¡VERIFICAR!" }).click();
   await p.waitForTimeout(9000);
 }
 

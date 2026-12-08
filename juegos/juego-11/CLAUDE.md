@@ -78,7 +78,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
 | **9 · T1** | estampar un sello | componer una sigla | pintar tocando |
 | **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
-| **10 · T1** | girar una llave | fundir dos piezas en una | verter sobre un mapa |
+| **10 · T1** | girar una llave | empujar dos mitades hasta que se encuentran | pintar zonas del mapa con un pincel |
 | **10 · T2** | apilar bloques | entregar un trozo de territorio | tender un cable |
 
 > ✅ **EL CHOQUE DEL LIBRO 9 SE RESOLVIÓ el 2026-12-04.** La R1 del Tema 2 arrastra
@@ -403,18 +403,25 @@ se construye, igual que `l9-t1`.
   - ⚠ Al revelar, el fallado enseña **dónde iba la llave** con un contorno verde a
     trazos, sin borrar la que puso el chico.
 
-- **R2 `L10T1R2Raices` — FUNDIR DOS PIEZAS EN UNA + ¡VERIFICAR!.** El sincretismo de la
-  p. 22: se arrastra una raíz precolombina encima de una católica y las dos se convierten
-  en **una sola pieza**. **Una sola jugada**; **+1 ⭐ por fusión.**
-  - ⚠ **Mientras se juega, la pieza fundida solo dice las dos raíces que lleva dentro.**
-    El nombre de lo que nació —que es dato del libro— aparece **al verificar**: así no
-    hay que inventar un resultado para una unión que el libro no describe (regla 10).
-  - ⚠ **Tocar la pieza fundida la vuelve a partir en dos** (regla 19); BORRAR deshace la
-    última.
-  - 🐛 **Las dos columnas son INDEPENDIENTES, y esto costó un fallo real**: al principio
-    la pieza de la izquierda vivía dentro de la fila de su pareja, así que al fundir esa
-    fila **desaparecía una raíz que aún no se había usado** y la ronda no se podía
-    cerrar. Lo cazó el e2e de la partida perfecta, no el ojo.
+- **R2 `L10T1R2Raices` — EMPUJAR DOS MITADES HASTA QUE SE ENCUENTRAN + ¡VERIFICAR!.**
+  El sincretismo de la p. 22 como **una máscara partida en dos**: se empuja una mitad
+  precolombina desde la izquierda y una católica desde la derecha hasta el marco del
+  centro; al juntarse, la máscara entera pasa al estante de «lo que nació».
+  **Una sola jugada**; **+1 ⭐ por máscara.**
+  - ⚠ **TERCERA VERSIÓN de esta ronda, y las dos anteriores las tumbó la autora el
+    mismo día (2026-12-08).** Primero *fundir* (soltar una pieza encima de otra): «no
+    me agrada eso de poner encima, no lo tengo claro». Después *unir con líneas*, que
+    lo pidió ella y yo construí sin avisar — hasta que lo cazó: **tirar de un borne
+    hasta el otro YA ES la R3 del Tema 2** de este mismo libro. La regla «mecánicas
+    distintas dentro del mismo libro» hay que aplicarla **también cuando la mecánica
+    la pide ella**: el inventario de verbos lo llevo yo, no ella.
+  - ⚠ **El empuje va en X solamente** y, si pasa de medio camino, **aterriza solo** con
+    `element.animate()` (la transición CSS no arranca con React). Si no llega, vuelve.
+  - ⚠ **Mientras se juega, la máscara del estante solo dice las dos raíces que lleva
+    dentro.** El nombre de lo que nació —que es dato del libro— aparece **al
+    verificar**: así no se inventa un resultado para una unión que el libro no describe.
+  - ⚠ **Tocar una máscara del estante la parte en dos** y **tocar una mitad que está en
+    el marco la devuelve** a su banco (regla 19); BORRAR deshace lo último.
   - ⚠ **Variedad CORTA y avisada**: el libro solo da **cuatro** fusiones (las iglesias de
     Quito, la celebración de difuntos, el Inti Raymi y el mestizaje) y cada partida saca
     tres. No se puede estirar sin inventar.
@@ -422,11 +429,13 @@ se construye, igual que `l9-t1`.
     `l10t1-difuntos.jpg`), generadas por la autora el 2026-12-08 y optimizadas a 360×360
     con `.planning/optimizar-l10t1.js` (3,52 MB → **129 KB**). Los originales quedan en
     `.originales-fotos/juego-11/`, fuera de git. **El juego funciona sin ellas.**
-  - ⚠ **La ronda medía 280 de los 462 del carril** y sobraban 91 px arriba y abajo — el
-    defecto que la autora cazó en el Libro 9. Con piezas de 116 de alto sube a 406.
+  - ⚠ **Llena 424 de los 462 del carril** y 462 de los 470 de ancho: banco 148 + marco
+    148 + banco 148 con huecos de 9. Medido con `huecos-l10t1.js`.
 
-- **R3 `L10T1R3Cantaro` — VERTER SOBRE UN MAPA + ¡VERIFICAR!.** Se vuelca un cántaro con
-  un nombre escrito sobre el mapa de América y el color **inunda la región** donde cae.
+- **R3 `L10T1R3Cantaro` — PINTAR ZONAS DEL MAPA + ¡VERIFICAR!.** Se arrastra un **pincel**
+  cargado con un nombre sobre el mapa de América y el color **inunda la zona** donde cae.
+  (El pincel sustituyó al bote el 2026-12-08, a petición de la autora: un pincel dice solo
+  que lo que se hace es pintar. El nombre interno `L10T1R3Cantaro` se quedó como estaba.)
   **La ronda vale 3 ⭐** pida dos regiones o tres (se reparten, como el tramo de los Andes
   del Libro 4), y **lo vertido de más resta**.
   - ⚠ **SUSTITUYE AL LAZO** que la autora había aprobado en boceto (2026-12-08). El lazo
@@ -484,10 +493,27 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     bloques subieron a 44 px y el aire entre pisos a 10/12 para que las tres vuelvan a
     **arrancar a la misma altura** (regla 34). Medido: 432 · 433 · 434.
 
+- ✅ **LA LECTURA DE LA R1 SE QUEDA** (preguntado y respondido el 2026-12-08). Sin
+  ella, "Cuzco", "La Plata" y "Panamá" son ciudades sueltas y los intrusos son
+  adivinanza: esa cita **es** el enunciado real de la ronda (regla 18).
+
 - **R2 `L10T2R2Territorios` — ENTREGAR un trozo de territorio + ¡VERIFICAR!.** De la
   Guerra México-estadounidense (p. 46). Se arrastra cada territorio desde el mapa hasta
   el panel de ESTADOS UNIDOS. **+4 ⭐ repartidas entre los 6 territorios**
   (`round(4 · aciertos / 6)`); cuenta igual mover el cedido que dejar quieto el que no.
+  - ✅ **LECTURA CORTA, LO ELIGIÓ LA AUTORA el 2026-12-08.** La cita completa del
+    libro nombraba *"California, Arizona, Nuevo México, Nevada, Utah"*: era la lista
+    exacta de piezas a arrastrar, así que la ronda se resolvía copiando el texto en
+    vez de mirando el mapa. Queda el contexto, se va la lista. Lo que cayó con ella
+    (Colorado, Kansas, Wyoming, Oklahoma) no tenía pieza, y la compensación no se
+    juega. ⚠ **Asumido a sabiendas:** ahora *cuáles* fueron lo da el libro (p. 46),
+    no la pantalla — es la frontera de la regla 18 y se cruzó con permiso.
+  - ⚠ **Relleno SÓLIDO, no translúcido** (lo pidió la autora: *"no se nota mucho"*).
+    Con `rgba(...,0.55)` el verde del juego se veía por debajo y la pieza jugable
+    quedaba del mismo caqui que el mapa de fondo.
+  - ⚠ **El ANCHO manda, no el alto.** Al acortar la cita sobró altura, pero el carril
+    mide 470 y mapa + panel ya iban en 454: el mapa solo pudo crecer un **3 %**
+    (`MW/MH`) sin distorsión ni invadir los botones. El resto se repartió como aire.
   - ⚠ **El mapa sale de Natural Earth, capa admin-1** (`.planning/gen-mapa-l10t2.js`),
     ni un borde dibujado a ojo. Los estados de **México solo existen en la capa de
     10m**, así que los dos lados salen de la MISMA capa o quedan rendijas entre
@@ -503,6 +529,12 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     tratado y *"1846-1848"* en el título de la guerra. No se copia la contradicción ni
     se corrige inventando una fecha — se cita la parte que no la lleva. **Está avisado
     a la autora.**
+
+- ⚠ **R3: el canal entre columnas ES la ronda.** Con `IZQ 198 + DER 206` los dos
+  bornes no estaban cerca, estaban **solapados** (izq 203-219, der 213-229): no
+  quedaba sitio donde dibujar el cable y la unión parecía un botón doble. La autora
+  lo cazó el 2026-12-08. Ahora `IZQ 172 + DER 180` dejan **46 px** limpios. Si se
+  tocan esos números, volver a medir con `.planning/canal-l10t2.js`.
 
 - **R3 `L10T2R3Cables` — TENDER un cable + ¡VERIFICAR!.** Cada guerra con lo que le
   cambió al mapa, textual de la p. 46. **+1 ⭐ por cable: 3.**

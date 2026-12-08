@@ -306,53 +306,103 @@ function J11FotoPieza({ img, h }) {
   return <img src={"assets/" + img} alt="" style={{ width: h, height: h, objectFit: "cover", borderRadius: 8, display: "block", flex: "0 0 auto" }} />;
 }
 
+// ⚠ LAS DOS MITADES DE LA MÁSCARA — EMPUJAR, no unir ni soltar encima.
+//
+// Tercera versión de esta ronda, y las dos anteriores las tumbó la autora el mismo día
+// (2026-12-08):
+//   · "fundir" (soltar una pieza encima de otra) → "no me agrada eso de poner encima,
+//     no lo tengo claro".
+//   · "unir con líneas" → ella misma cazó que TIRAR DE UN BORNE HASTA EL OTRO ya es la
+//     R3 del Tema 2 de este mismo libro. Yo lo construí sin avisarla. La regla
+//     "mecánicas distintas dentro del mismo libro" vale también cuando lo pide ella.
+//
+// El gesto que queda es EMPUJAR EN HORIZONTAL: la mitad sigue el dedo solo en X, y si
+// pasa de medio camino aterriza sola en su hueco del marco (element.animate, que la
+// transición CSS no arranca con React). Ningún otro tema del Libro 10 empuja: la R1 de
+// aquí gira, la R3 pinta, y el Tema 2 apila, entrega y tiende cables.
+const J11_L10_R2 = { W: 462, COL: 148, GAP: 9, ALTO_A: 236, ALTO_B: 120, CARTA: 74, GAP_C: 7 };
+
+// La silueta de media máscara. lado "i" = mitad izquierda, "d" = derecha.
+function J11MediaMascara({ lado, col, w, h, tenue }) {
+  const d = lado === "i"
+    ? "M50 4 Q16 10 12 44 Q6 76 20 92 L50 96 Z"
+    : "M50 4 Q84 10 88 44 Q94 76 80 92 L50 96 Z";
+  return (
+    <svg width={w} height={h} viewBox="0 0 100 100" style={{ display: "block", flex: "0 0 auto" }}>
+      <path d={d} fill={tenue ? "rgba(255,255,255,0.07)" : col}
+        stroke={tenue ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.45)"}
+        strokeWidth="3" strokeDasharray={tenue ? "5 4" : undefined} strokeLinejoin="round" />
+      {!tenue && lado === "i" && <circle cx="33" cy="42" r="6" fill="rgba(0,0,0,0.45)" />}
+      {!tenue && lado === "d" && <circle cx="67" cy="42" r="6" fill="rgba(0,0,0,0.45)" />}
+    </svg>
+  );
+}
+
 function L10T1R2Raices({ onSolve, verifyRef, say, onClear, listo }) {
   const [cfg] = useStateG(() => j11L10R2Build());
-  const [union, setUnion] = useStateG({});        // derId -> izqId
-  const [arrastre, setArrastre] = useStateG(null);
+  const [dentro, setDentro] = useStateG({ i: null, d: null }); // lo que hay en el marco
+  const [hechas, setHechas] = useStateG([]);                   // [{ i, d }] ya encajadas
+  const [empuje, setEmpuje] = useStateG(null);                 // { lado, id, dx }
   const [verificado, setVerificado] = useStateG(false);
-  const [orden, setOrden] = useStateG([]);        // para que BORRAR deshaga la ultima
   const pistasRef = useRefG({});
+  const marcoRef = useRefG(null);
+  const cartasRef = useRefG({});
 
-  const usada = (izqId) => Object.keys(union).some((d) => union[d] === izqId);
-  const hechas = Object.keys(union).length;
+  const G = J11_L10_R2;
+  const N = cfg.pares.length;
+  const ALTO_S = Math.round((G.ALTO_B - 18) / 1);
+
+  const gastada = (lado, id) =>
+    dentro[lado] === id || hechas.some((h) => h[lado] === id);
 
   useEffectG(() => {
-    if (listo) listo(hechas < cfg.pares.length ? "Junta las tres parejas" : null);
-  }, [hechas, cfg.pares.length, listo]);
+    if (listo) listo(hechas.length < N ? "Junta las " + (N === 3 ? "tres" : N) + " máscaras" : null);
+  }, [hechas.length, N, listo]);
 
+  // Las dos mitades dentro del marco se encajan solas y pasan al estante.
+  useEffectG(() => {
+    if (!dentro.i || !dentro.d || verificado) return;
+    const t = setTimeout(() => {
+      setHechas((h) => h.concat([{ i: dentro.i, d: dentro.d }]));
+      setDentro({ i: null, d: null });
+    }, 430);
+    return () => clearTimeout(t);
+  }, [dentro.i, dentro.d, verificado]);
+
+  // ⚠ TODO LO QUE SE PONE SE PUEDE QUITAR. BORRAR deshace primero lo que haya suelto
+  // en el marco y, si no hay nada, la última máscara encajada.
   function deshacer() {
-    setOrden((o) => {
-      const u = o.slice();
-      const ult = u.pop();
-      if (ult) setUnion((x) => { const y = { ...x }; delete y[ult]; return y; });
-      return u;
-    });
+    if (dentro.d) return setDentro((x) => ({ ...x, d: null }));
+    if (dentro.i) return setDentro((x) => ({ ...x, i: null }));
+    setHechas((h) => h.slice(0, -1));
   }
   useEffectG(() => {
     if (!onClear) return;
-    onClear(verificado ? null : { puede: hechas > 0, fn: deshacer });
-  }, [hechas, verificado, onClear]);
+    const algo = !!(dentro.i || dentro.d || hechas.length);
+    onClear(verificado ? null : { puede: algo, fn: deshacer });
+  }, [dentro.i, dentro.d, hechas.length, verificado, onClear]);
 
-  // Arrastre con el puntero: la pieza viaja en un portal y al soltar se mira
-  // QUE HAY DEBAJO con elementFromPoint, no la caja de cada fila.
+  // ── EL EMPUJE ──────────────────────────────────────────────────────────
   useEffectG(() => {
-    if (!arrastre) return;
-    function mover(e) { setArrastre((a) => (a ? { ...a, x: e.clientX, y: e.clientY } : a)); }
-    function soltar(e) {
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const destino = el && el.closest ? el.closest("[data-qa^=der-]") : null;
-      if (destino) {
-        const derId = destino.getAttribute("data-qa").slice(4);
-        setUnion((u) => {
-          const n = { ...u };
-          Object.keys(n).forEach((d) => { if (n[d] === arrastre.id) delete n[d]; });
-          n[derId] = arrastre.id;
-          return n;
-        });
-        setOrden((o) => o.filter((d) => d !== derId).concat(derId));
-      }
-      setArrastre(null);
+    if (!empuje) return;
+    const x0 = empuje.x0, signo = empuje.lado === "i" ? 1 : -1;
+    function mover(e) {
+      const bruto = (e.clientX - x0) * signo;
+      setEmpuje((p) => (p ? { ...p, dx: Math.max(0, Math.min(p.tope, bruto)) } : p));
+    }
+    function soltar() {
+      setEmpuje((p) => {
+        if (!p) return null;
+        const el = cartasRef.current[p.lado + p.id];
+        const llega = p.dx >= p.tope * 0.5;
+        if (el) {
+          const de = "translateX(" + (p.dx * signo) + "px)";
+          const a = llega ? "translateX(" + (p.tope * signo) + "px)" : "translateX(0px)";
+          try { el.animate([{ transform: de }, { transform: a }], { duration: 200, easing: "cubic-bezier(.2,.75,.3,1)" }); } catch (err) { /* sin animación, igual encaja */ }
+        }
+        if (llega) setTimeout(() => setDentro((x) => ({ ...x, [p.lado]: p.id })), 150);
+        return null;
+      });
     }
     document.addEventListener("pointermove", mover);
     document.addEventListener("pointerup", soltar);
@@ -362,32 +412,45 @@ function L10T1R2Raices({ onSolve, verifyRef, say, onClear, listo }) {
       document.removeEventListener("pointerup", soltar);
       document.removeEventListener("pointercancel", soltar);
     };
-  }, [arrastre]);
+  }, [empuje]);
 
-  function agarrar(id, e) {
-    if (verificado) return;
+  function empezar(lado, id, e) {
+    if (verificado || gastada(lado, id) || dentro[lado]) return;
     e.preventDefault();
-    setArrastre({ id, x: e.clientX, y: e.clientY });
+    const carta = cartasRef.current[lado + id];
+    const marco = marcoRef.current;
+    if (!carta || !marco) return;
+    const rc = carta.getBoundingClientRect(), rm = marco.getBoundingClientRect();
+    // Cuánto le falta para tocar su lado del marco, medido en píxeles de pantalla.
+    const tope = empuje === null
+      ? Math.max(40, lado === "i" ? rm.left + rm.width / 4 - rc.left - rc.width / 2
+                                  : rc.left + rc.width / 2 - (rm.left + rm.width * 0.75))
+      : 40;
+    setEmpuje({ lado, id, dx: 0, x0: e.clientX, tope });
   }
-  // Tocar la pieza fundida la parte en dos otra vez.
-  function partir(derId) {
+  // Tocar una mitad que ya está dentro del marco la devuelve a su banco.
+  function sacar(lado) {
     if (verificado) return;
-    setUnion((u) => { const n = { ...u }; delete n[derId]; return n; });
-    setOrden((o) => o.filter((d) => d !== derId));
+    setDentro((x) => ({ ...x, [lado]: null }));
+  }
+  // Tocar una máscara del estante la parte en dos otra vez.
+  function partir(k) {
+    if (verificado) return;
+    setHechas((h) => h.filter((_, j) => j !== k));
   }
 
   function verificar() {
     if (verificado) return;
     setVerificado(true);
     pistasRef.current = {};
-    cfg.pares.forEach((p) => { pistasRef.current[p.id] = union[p.id] === p.id; });
-    const aciertos = cfg.pares.filter((p) => pistasRef.current[p.id]).length;
+    hechas.forEach((h, k) => { pistasRef.current[k] = h.i === h.d; });
+    const aciertos = hechas.filter((h) => h.i === h.d).length;
     setTimeout(() => {
-      onSolve(aciertos === cfg.pares.length, {
+      onSolve(aciertos === N, {
         emoji: "🤝", a: "Qué nació del encuentro de las dos raíces",
-        userAnswer: cfg.pares.map((p) => {
-          const i = cfg.pares.find((x) => x.id === union[p.id]);
-          return p.der.t + " + " + (i ? i.izq.t : "nada");
+        userAnswer: hechas.map((h) => {
+          const a = cfg.pares.find((x) => x.id === h.i), b = cfg.pares.find((x) => x.id === h.d);
+          return (a ? a.izq.t : "?") + " + " + (b ? b.der.t : "?");
         }).join(" · "),
         correctAnswer: cfg.pares.map((p) => p.res.t).join(" · "),
       }, aciertos);
@@ -395,108 +458,118 @@ function L10T1R2Raices({ onSolve, verifyRef, say, onClear, listo }) {
   }
   verifyRef.current = verificar;
 
-  // ⚠ LA RONDA TIENE QUE LLENAR EL CARRIL DE 462. Con piezas de 74 medía 280 y
-  // sobraban 91 px arriba y otros 91 abajo — el mismo defecto que la autora cazó en
-  // el Libro 9. Con 116 de alto y la foto a 80 sube a ~407, como las otras dos rondas.
-  // La cuenta: enunciado 29 + 10 de hueco + 3 piezas de 116 + 2 huecos de 10 = 387.
-  const ALTO_P = 116, ANCHO = 222, FOTO = 80;
-  const piezaBase = { boxSizing: "border-box", borderRadius: 12, padding: "7px 9px", display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 12.5, lineHeight: 1.25, color: "#fff" };
+  const COL_I = "rgba(93,74,138,0.62)", COL_D = "rgba(176,132,56,0.55)";
+  const carta = (col, brd) => ({ boxSizing: "border-box", width: G.COL, height: G.CARTA, borderRadius: 11, padding: "5px 7px", display: "flex", alignItems: "center", gap: 6, background: col, border: "1.5px solid " + brd, fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 10, lineHeight: 1.2, color: "#fff", overflow: "hidden" });
+
+  function banco(lado) {
+    const ids = lado === "i" ? cfg.izq : cfg.pares.map((p) => p.id);
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: G.GAP_C }}>
+        {ids.map((id) => {
+          const pz = cfg.pares.find((x) => x.id === id);
+          if (!pz) return null;
+          const t = lado === "i" ? pz.izq : pz.der;
+          const fuera = gastada(lado, id);
+          const dx = empuje && empuje.lado === lado && empuje.id === id ? empuje.dx * (lado === "i" ? 1 : -1) : 0;
+          return (
+            <div key={id} data-qa={(lado === "i" ? "izq-" : "der-") + id}
+              ref={(el) => { cartasRef.current[lado + id] = el; }}
+              onPointerDown={(e) => empezar(lado, id, e)}
+              style={{ ...carta(fuera ? "rgba(70,62,96,0.5)" : (lado === "i" ? COL_I : COL_D), lado === "i" ? "rgba(201,189,240,0.6)" : "rgba(243,214,150,0.6)"),
+                opacity: fuera ? 0.45 : 1, touchAction: "none", transform: "translateX(" + dx + "px)",
+                cursor: verificado || fuera ? "default" : (lado === "i" ? "e-resize" : "w-resize"),
+                flexDirection: lado === "i" ? "row" : "row-reverse", zIndex: dx ? 5 : 1, position: "relative" }}>
+              <J11FotoPieza img={t.img} h={46} />
+              <span style={{ minWidth: 0 }}>{t.t}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function medio(lado) {
+    const id = dentro[lado];
+    const pz = id ? cfg.pares.find((x) => x.id === id) : null;
+    const juntas = dentro.i && dentro.d;
+    if (!pz) return (
+      <div style={{ width: G.COL / 2, height: G.ALTO_A, display: "flex", alignItems: "center", justifyContent: lado === "i" ? "flex-end" : "flex-start" }}>
+        <J11MediaMascara lado={lado} w={G.COL / 2 - 6} h={G.COL / 2 - 6} tenue />
+      </div>
+    );
+    const t = lado === "i" ? pz.izq : pz.der;
+    return (
+      <div data-qa={"medio-" + lado} onPointerDown={() => sacar(lado)}
+        style={{ width: G.COL / 2, height: G.ALTO_A, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, cursor: verificado ? "default" : "pointer" }}>
+        <J11MediaMascara lado={lado} col={lado === "i" ? "#8a74c8" : "#d8a24a"} w={G.COL / 2 - 6} h={G.COL / 2 - 6} />
+        <span style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.18, textAlign: "center", color: "#fff", padding: "0 3px", opacity: juntas ? 0.5 : 1 }}>{t.t}</span>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
       <div data-qa="enunciado" style={J11_L10T1_ENUN}>
         Dos creencias se encontraron y nació una tercera.
       </div>
 
-      {/* ⚠ LAS DOS COLUMNAS SON INDEPENDIENTES. Antes la pieza de la izquierda vivía
-          dentro de la fila de su pareja, así que al fundir esa fila DESAPARECÍA una
-          raíz que todavía no se había usado y la ronda se quedaba sin poder cerrarse.
-          Lo cazó el e2e de la partida perfecta. */}
-      {/* ⚠ LOS RÓTULOS DE COLUMNA SON LA RONDA. Sin ellos la autora no entendió qué
-          estaba emparejando (2026-12-08): se ven seis cajas parecidas y nada dice según
-          qué van juntas. Igual que el "◀ Siguió igual · Cambió ▶" de la R1. */}
-      <div style={{ display: "flex", gap: 8 }}>
-        {["LO PRECOLOMBINO", "LO CATÓLICO"].map((t) => (
-          <div key={t} style={{ width: ANCHO, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11.5, letterSpacing: "0.06em", color: "rgba(255,255,255,0.78)" }}>{t}</div>
+      {/* ⚠ LOS RÓTULOS SON LA RONDA: sin ellos se ven cartas parecidas y nada dice
+          según qué van juntas. */}
+      <div style={{ display: "flex", gap: G.GAP, width: G.W }}>
+        {["LO PRECOLOMBINO", "SE ENCUENTRAN", "LO CATÓLICO"].map((t) => (
+          <div key={t} style={{ width: G.COL, textAlign: "center", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, letterSpacing: "0.05em", color: "rgba(255,255,255,0.75)" }}>{t}</div>
         ))}
       </div>
 
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-        {/* columna de raíces precolombinas, en su propio orden */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {cfg.izq.map((izqId) => {
-            const pz = cfg.pares.find((x) => x.id === izqId);
-            if (!pz) return null;
-            // ⚠ La raíz ya usada NO deja un hueco de puntitos: se queda a la vista,
-            // apagada. Tres recuadros vacíos dejaban media pantalla muerta y la autora
-            // lo leyó como que faltaba algo (2026-12-08, regla "un tablero vacío se ve feo").
-            if (usada(izqId)) return (
-              <div key={izqId} style={{ ...piezaBase, width: ANCHO, height: ALTO_P, opacity: 0.28, background: "rgba(93,74,138,0.3)", border: "1.5px dashed rgba(201,189,240,0.45)" }}>
-                <J11FotoPieza img={pz.izq.img} h={FOTO} />
-                <span>{pz.izq.t}</span>
-              </div>
-            );
-            return (
-              <div key={izqId} data-qa={"izq-" + izqId} onPointerDown={(e) => agarrar(izqId, e)}
-                style={{ ...piezaBase, width: ANCHO, height: ALTO_P, touchAction: "none", cursor: verificado ? "default" : "grab", background: "rgba(93,74,138,0.55)", border: "1.5px solid rgba(201,189,240,0.6)" }}>
-                <J11FotoPieza img={pz.izq.img} h={FOTO} />
-                <span>{pz.izq.t}</span>
-              </div>
-            );
-          })}
+      <div style={{ display: "flex", gap: G.GAP, width: G.W, height: G.ALTO_A }}>
+        {banco("i")}
+        <div ref={marcoRef} data-qa="marco"
+          style={{ width: G.COL, height: G.ALTO_A, boxSizing: "border-box", borderRadius: 13, display: "flex", alignItems: "center", justifyContent: "center",
+            background: dentro.i && dentro.d ? "rgba(79,216,255,0.16)" : "rgba(255,255,255,0.06)",
+            border: dentro.i || dentro.d ? "2px solid #4fd8ff" : "1.5px dashed rgba(255,255,255,0.3)" }}>
+          {medio("i")}
+          {medio("d")}
         </div>
-
-        {/* columna de raíces católicas; la que recibe se convierte en la pieza FUNDIDA */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {cfg.pares.map((p) => {
-            const unida = union[p.id] ? cfg.pares.find((x) => x.id === union[p.id]) : null;
-            const ok = verificado && pistasRef.current[p.id];
-            const colFus = verificado ? (ok ? "rgba(46,204,143,0.92)" : "rgba(255,107,107,0.9)") : "rgba(232,163,61,0.85)";
-            if (!unida) {
-              return (
-                <div key={p.id} data-qa={"der-" + p.id}
-                  style={{ ...piezaBase, width: ANCHO, height: ALTO_P, background: "rgba(176,132,56,0.5)", border: "1.5px solid rgba(243,214,150,0.6)" }}>
-                  <J11FotoPieza img={p.der.img} h={FOTO} />
-                  <span>{p.der.t}</span>
-                </div>
-              );
-            }
-            return (
-              <div key={p.id} data-qa={"fusion-" + p.id} onPointerDown={() => partir(p.id)}
-                style={{ ...piezaBase, width: ANCHO, height: ALTO_P, cursor: verificado ? "default" : "pointer", background: colFus, border: "2px solid rgba(255,255,255,0.78)", color: "#132018" }}>
-                <J11FotoPieza img={verificado && ok ? p.res.img : unida.izq.img} h={FOTO} />
-                {/* ⚠ El revelado va DENTRO de la pieza y en dos líneas. La pastilla verde
-                    suelta a un lado se salía de la caja y no se entendía que era "la raíz
-                    que sí iba aquí" (2026-12-08). */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <span style={{ fontWeight: 800, fontSize: verificado && ok ? 12 : 11.5 }}>
-                    {verificado && ok ? "✓ " + p.res.t : verificado ? "✗ " + unida.izq.t + " + " + p.der.t : unida.izq.t + " + " + p.der.t}
-                  </span>
-                  {verificado && !ok && (
-                    <span data-qa={"bien-" + p.id} style={{ fontWeight: 800, fontSize: 10.5, lineHeight: 1.2, color: "#0d2a1c", background: "#2ecc8f", borderRadius: 7, padding: "3px 6px" }}>
-                      {"✓ Aquí iba: " + p.izq.t}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {banco("d")}
       </div>
 
-
-      {arrastre && (() => {
-        const pz = cfg.pares.find((x) => x.id === arrastre.id);
-        if (!pz) return null;
-        return (
-          <PortalToBody>
-            <div style={{ position: "fixed", left: arrastre.x, top: arrastre.y, transform: "translate(-50%,-50%)", zIndex: 900, pointerEvents: "none", ...piezaBase, width: ANCHO, background: "rgba(93,74,138,0.95)", border: "2px solid #c9bdf0", boxShadow: "0 8px 20px rgba(0,0,0,0.5)" }}>
-              <J11FotoPieza img={pz.izq.img} h={FOTO} />
-              <span>{pz.izq.t}</span>
+      {/* El estante: aquí se ve QUÉ NACIÓ, que es la idea del libro. */}
+      <div style={{ display: "flex", gap: G.GAP, width: G.W, height: G.ALTO_B }}>
+        {Array.from({ length: N }).map((_, k) => {
+          const h = hechas[k];
+          if (!h) return (
+            <div key={k} style={{ width: G.COL, height: G.ALTO_B, boxSizing: "border-box", borderRadius: 11, border: "1.5px dashed rgba(255,255,255,0.22)", background: "rgba(255,255,255,0.035)" }} />
+          );
+          const a = cfg.pares.find((x) => x.id === h.i), b = cfg.pares.find((x) => x.id === h.d);
+          const ok = verificado && pistasRef.current[k];
+          const col = verificado ? (ok ? "rgba(46,204,143,0.92)" : "rgba(255,107,107,0.9)") : "rgba(79,216,255,0.22)";
+          return (
+            <div key={k} data-qa={"mascara-" + k} onPointerDown={() => partir(k)}
+              style={{ width: G.COL, height: G.ALTO_B, boxSizing: "border-box", borderRadius: 11, padding: "6px 7px", background: col,
+                border: verificado ? "2px solid rgba(255,255,255,0.8)" : "1.5px solid #4fd8ff",
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
+                fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9.5, lineHeight: 1.18,
+                color: verificado ? "#132018" : "#fff", textAlign: "center", cursor: verificado ? "default" : "pointer", overflow: "hidden" }}>
+              {verificado ? (
+                <React.Fragment>
+                  <span style={{ fontSize: 10 }}>{(ok ? "\u2713 " : "\u2717 ") + (ok && a ? a.res.t : (a ? a.izq.t : "?") + " + " + (b ? b.der.t : "?"))}</span>
+                  {!ok && a && (
+                    <span data-qa={"bien-" + k} style={{ fontSize: 9, color: "#0d2a1c", background: "#2ecc8f", borderRadius: 6, padding: "2px 5px" }}>
+                      {"\u2713 Con esta iba: " + a.der.t}
+                    </span>
+                  )}
+                </React.Fragment>
+              ) : (
+                <React.Fragment>
+                  <span>{a ? a.izq.t : "?"}</span>
+                  <span style={{ opacity: 0.55, fontSize: 11 }}>+</span>
+                  <span>{b ? b.der.t : "?"}</span>
+                </React.Fragment>
+              )}
             </div>
-          </PortalToBody>
-        );
-      })()}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -563,7 +636,7 @@ const J11_L10_ZONAS = [
 
 const J11_L10_VERTIDOS = [
   { id: "latina", nombre: "América Latina", enun: "Bilbao llamó \u00abAmérica Latina\u00bb solo a una parte del continente. ¿Cuál?", regs: ["mex", "cen", "sur"], color: "#e8a33d" },
-  { id: "anglo", nombre: "la América anglosajona", enun: "La América anglosajona tampoco es todo el continente. ¿Qué zonas son?", regs: ["usa", "can"], color: "#7fb4e8" },
+  { id: "anglo", nombre: "la América anglosajona", enun: "La América anglosajona tampoco es todo el continente. ¿Qué zonas son?", regs: ["usa", "can"], color: "#9b5de5" },
 ];
 const J11_R3_L10_KEY = "edinun_j11_l10t1_r3_v1";
 
@@ -572,6 +645,20 @@ function j11L10R3Build() {
   const idx = j11PickIdx(J11_L10_VERTIDOS, 1, J11_R3_L10_KEY);
   j11Commit(J11_R3_L10_KEY, idx, 1);
   return J11_L10_VERTIDOS[idx[0]];
+}
+
+// El pincel cargado de pintura. Lo pidió la autora el 2026-12-08 en lugar del bote:
+// «aquí en lugar del bote quiero que haya un pincel». Un pincel dice solo que lo que
+// se hace es PINTAR; el bote había que explicarlo.
+function J11Pincel({ col, w, h }) {
+  return (
+    <svg width={w} height={h} viewBox="0 0 54 58" style={{ display: "block" }}>
+      <ellipse cx="27" cy="55" rx="13" ry="3" fill="rgba(0,0,0,0.3)" />
+      <rect x="22" y="2" width="10" height="27" rx="5" fill="#d8a76a" stroke="rgba(0,0,0,0.45)" strokeWidth="1.6" />
+      <rect x="18.5" y="27" width="17" height="10" rx="2.5" fill="#c3ccd6" stroke="rgba(0,0,0,0.45)" strokeWidth="1.6" />
+      <path d="M20 37 L34 37 L30.5 48 Q27 55 23.5 48 Z" fill={col} stroke="rgba(0,0,0,0.5)" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
@@ -646,7 +733,11 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
   const debia = (reg) => cfg.regs.indexOf(reg) >= 0;
   // Sin pintar, cada zona lleva su propio tono para que se vean SEPARADAS. Ninguno es
   // verde ni rojo: nada de juicio antes de ¡VERIFICAR! (regla 20).
-  const TONO = { can: "rgba(150,176,200,0.34)", usa: "rgba(120,150,180,0.34)", mex: "rgba(170,160,200,0.34)", cen: "rgba(150,180,170,0.34)", sur: "rgba(135,165,195,0.34)" };
+  // ⚠ Las cinco zonas se distinguen por CLARIDAD, no por matiz: dos zonas vecinas
+  // nunca comparten tono. Con los cinco azules parecidos la autora no veía dónde
+  // acababa una zona y empezaba la otra (2026-12-08). Ningún tono es verde, rojo
+  // ni ámbar: esos tres significan acierto, fallo y "lo pusiste tú".
+  const TONO = { can: "rgba(238,244,250,0.58)", usa: "rgba(132,158,186,0.60)", mex: "rgba(216,226,238,0.58)", cen: "rgba(108,136,168,0.62)", sur: "rgba(188,206,226,0.55)" };
   function colorZona(reg) {
     if (!puesta(reg)) return TONO[reg] || "rgba(255,255,255,0.2)";
     if (!verificado) return cfg.color;
@@ -665,17 +756,12 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
         <div data-qa="cantaro"
           onPointerDown={(e) => { if (verificado) return; e.preventDefault(); setArrastre({ x: e.clientX, y: e.clientY }); }}
           style={{ flex: "0 0 auto", width: 84, touchAction: "none", cursor: verificado ? "default" : "grab", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, opacity: arrastre ? 0.3 : 1 }}>
-          <svg width={74} height={78} viewBox="0 0 54 58" style={{ display: "block" }}>
-            <path d="M16 10 L38 10 L41 20 Q46 32 41 44 L13 44 Q8 32 13 20 Z" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
-            <rect x="14" y="5" width="26" height="7" rx="3" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="1.6" />
-            <path d="M41 20 Q50 24 46 36" fill="none" stroke={cfg.color} strokeWidth="4" strokeLinecap="round" />
-            <rect x="6" y="46" width="42" height="7" rx="3" fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.25)" strokeWidth="1.4" />
-          </svg>
+          <J11Pincel col={cfg.color} w={74} h={78} />
           <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11, lineHeight: 1.15, textAlign: "center", color: "#fff" }}>
             {cfg.nombre}
           </div>
           <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 9.5, lineHeight: 1.15, textAlign: "center", color: "rgba(255,255,255,0.6)" }}>
-            arrástralo
+            arrástralo y pinta
           </div>
         </div>
 
@@ -721,11 +807,8 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
 
       {arrastre && (
         <PortalToBody>
-          <div style={{ position: "fixed", left: arrastre.x, top: arrastre.y, transform: "translate(-50%,-70%) rotate(55deg)", zIndex: 900, pointerEvents: "none" }}>
-            <svg width={54} height={58} viewBox="0 0 54 58">
-              <path d="M16 10 L38 10 L41 20 Q46 32 41 44 L13 44 Q8 32 13 20 Z" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
-              <rect x="14" y="5" width="26" height="7" rx="3" fill={cfg.color} stroke="rgba(0,0,0,0.5)" strokeWidth="1.6" />
-            </svg>
+          <div style={{ position: "fixed", left: arrastre.x, top: arrastre.y, transform: "translate(-50%,-92%) rotate(-14deg)", transformOrigin: "50% 92%", zIndex: 900, pointerEvents: "none" }}>
+            <J11Pincel col={cfg.color} w={54} h={58} />
           </div>
         </PortalToBody>
       )}
@@ -736,7 +819,7 @@ function L10T1R3Cantaro({ onSolve, verifyRef, say, onClear, listo }) {
 // ── Las rondas del tema ─────────────────────────────────────────────────────
 // ⚠ El bocadillo es FIJO y no cambia durante la partida.
 const L10T1_ROUNDS = [
-  { C: L10T1R1Cerrojos, max: 4, verify: true, bubble: ["Gira la llave a la izquierda", "si siguió igual."].join(String.fromCharCode(10)), lento: true },
-  { C: L10T1R2Raices, max: 3, verify: true, bubble: ["Arrastra una raíz encima", "de la otra."].join(String.fromCharCode(10)), lento: true },
-  { C: L10T1R3Cantaro, max: 3, verify: true, bubble: ["Arrastra el bote y suéltalo", "encima de cada zona que lleva ese nombre."].join(String.fromCharCode(10)), lento: true },
+  { C: L10T1R1Cerrojos, max: 4, verify: true, bubble: ["Gira la llave a la izquierda si siguió igual", "y a la derecha si cambió."].join(String.fromCharCode(10)), lento: true },
+  { C: L10T1R2Raices, max: 3, verify: true, bubble: ["Empuja una mitad desde cada lado", "hasta que se encuentren."].join(String.fromCharCode(10)), lento: true },
+  { C: L10T1R3Cantaro, max: 3, verify: true, bubble: ["Arrastra el pincel y pinta", "cada zona que lleva ese nombre."].join(String.fromCharCode(10)), lento: true },
 ];

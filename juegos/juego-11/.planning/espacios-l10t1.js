@@ -2,7 +2,7 @@
 // Mide el lienzo 900×540 completo en tres viewports y en los PEORES estados de cada
 // ronda, no solo al entrar:
 //   R1 sin girar · R1 con las cuatro llaves giradas · R1 revelada
-//   R2 sin fundir · R2 con las tres fusiones · R2 revelada
+//   R2 vacia · R2 con las tres mascaras · R2 revelada
 //   R3 sin verter · R3 con todo vertido · R3 revelada
 // El medidor es copia literal del del Tema 2 del Libro 9.
 // ⚠ EL MEDIDOR NO VE DENTRO DE UN <svg> (filtra e.closest("svg")): el mapa de la
@@ -92,6 +92,29 @@ async function entrar(p) {
   await p.waitForTimeout(500);
   const v = await p.$("button:has-text('VAMOS')"); if (v) { await v.click(); await p.waitForTimeout(900); }
 }
+// R2 · EMPUJAR. La mitad sigue al dedo solo en X y aterriza sola si pasa de medio
+// camino: el script empuja 230 px, que sobra para cualquiera de las dos columnas.
+async function empujar(p, sel, haciaDerecha) {
+  const b = await p.locator(sel).first().boundingBox();
+  if (!b) return false;
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const d = haciaDerecha ? 230 : -230;
+  await p.mouse.move(x, y); await p.mouse.down();
+  for (let i = 1; i <= 8; i++) { await p.mouse.move(x + (d * i) / 8, y); await p.waitForTimeout(16); }
+  await p.mouse.up(); await p.waitForTimeout(260);
+  return true;
+}
+async function juntarMascaras(p, bien) {
+  const ids = [];
+  for (const d of await p.locator("[data-qa^=der-]").all()) ids.push((await d.getAttribute("data-qa")).slice(4));
+  for (let i = 0; i < ids.length; i++) {
+    const der = ids[i];
+    const izq = bien ? ids[i] : ids[(i + 1) % ids.length];
+    await empujar(p, "[data-qa=izq-" + izq + "]", true);
+    await empujar(p, "[data-qa=der-" + der + "]", false);
+    await p.waitForTimeout(520);
+  }
+}
 async function verificar(p, ms) {
   await p.click("button:has-text('¡VERIFICAR!')");
   await p.waitForTimeout(ms);
@@ -133,15 +156,9 @@ const centro = async (p, sel) => { const b = await p.locator(sel).first().boundi
 
     // ── R2 · las raíces ──
     await p.waitForSelector("[data-qa^=der-]");
-    console.log(await medir(p, et + "R2 sin fundir", fallos));
-    for (let i = 0; i < 3; i++) {
-      const a = p.locator("[data-qa^=izq-]").first();
-      if (!(await a.count())) break;
-      const d = p.locator("[data-qa^=der-]").first();
-      if (!(await d.count())) break;
-      await arrastrar(p, await centro(p, "[data-qa^=izq-]"), await centro(p, "[data-qa^=der-]"));
-    }
-    console.log(await medir(p, et + "R2 con las tres fusiones", fallos));
+    console.log(await medir(p, et + "R2 vacia", fallos));
+    await juntarMascaras(p, true);
+    console.log(await medir(p, et + "R2 con las tres mascaras", fallos));
     await verificar(p, 1700);
     console.log(await medir(p, et + "R2 revelada", fallos));
     await p.waitForTimeout(6200);

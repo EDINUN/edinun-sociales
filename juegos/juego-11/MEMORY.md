@@ -444,7 +444,7 @@ D.C.D. **CS.4.1.42**. Es el **Tema 3 del libro**, pero el **primero que se const
 así que su clave es `l10-t1` (mismo criterio que `l9-t1`). **Edad 14, ya confirmada** —
 deja de estar "por confirmar" en la tabla.
 
-**Tres verbos nuevos, ninguno de los doce gastados**: girar una llave · fundir dos piezas
+**Tres verbos nuevos, ninguno de los doce gastados**: girar una llave · empujar dos mitades
 en una · verter sobre un mapa. ⭐ 4 + 3 + 3 = **10**, así que la partida perfecta da 10
 sin que el motor escale nada.
 
@@ -482,7 +482,7 @@ prometer "N estrellas" hay que mirar si acertar una ya resuelve las demás.
 
 Está construyendo el **Tema 2 del Libro 10** ("Fronteras en América Latina", CS.4.1.44).
 Le pasé mis tres verbos y retiró su R3, que era una banda elástica y chocaba con mi lazo.
-Inventario del Libro 10: girar · fundir · verter (míos) + apilar · entregar · tender
+Inventario del Libro 10: girar · empujar · pintar (míos) + apilar · entregar · tender
 (suyos) = 6 de 9. **Quedan 3 para el tercer tema.**
 
 ⚠ **En cuanto el Libro 10 tenga dos temas, `openLibro` deja de preseleccionar y ENTRAR
@@ -498,7 +498,7 @@ D.C.D. **CS.4.1.44**, libro pp. 45-46 + cuaderno pp. 30-31, **edad 14**. Clave `
 **⭐ 3 + 4 + 3 = 10 justas** — el primer tema del repo que no necesita que el motor escale.
 
 Verbos: **apilar bloques · entregar un trozo de territorio · tender un cable**. Ninguno
-repite los del Tema 1 (girar · fundir · verter), con lo que el Libro 10 lleva **6 de sus
+repite los del Tema 1 (girar · empujar · pintar), con lo que el Libro 10 lleva **6 de sus
 9 verbos** y quedan 3 para el tercer tema.
 
 ### Lo que decidió el contenido
@@ -542,3 +542,26 @@ Los cinco QA del Tema 1 (`e2e-l10t1.js`, `espacios-l10t1.js`, `huecos-l10t1.js`,
 `variedad-l10t1.js`, `humo-l10t1.js`) **ya están arreglados**: desde que el Libro 10 tiene
 dos temas, `openLibro` no preselecciona y hay que elegir el tema antes de ENTRAR. Llevan
 la constante `TEMA_L10T1` arriba para que el día que cambie el rótulo se toque en un sitio.
+
+## 2026-12-08 · La R2 del Libro 10 Tema 1 se rehízo DOS veces el mismo día
+
+La autora tumbó dos versiones seguidas de la misma ronda:
+
+1. **Fundir** (soltar una pieza encima de otra) — «no me agrada eso de poner encima,
+   o dime de qué se trata, no lo tengo claro». Soltar-encima no dice por sí solo qué
+   relación se está afirmando entre las dos cosas.
+2. **Unir con líneas** — lo pidió ella y yo lo construí sin avisar. A media faena lo
+   cazó: «ESTO DE UNIR YA TENEMOS EN EL TEMA 2, PORQUE NO ME DIJISTE». Y era cierto:
+   la R3 del Tema 2 es *Tiende el cable*, tirar de un borne hasta el otro.
+
+⚠ **La lección**: la regla de no repetir mano dentro del mismo libro **la tengo que
+aplicar yo también cuando la mecánica la pide ella**. Que lo pida la autora no la
+exime: ella no lleva el inventario de verbos en la cabeza, yo sí, y está escrito en
+la cabecera de `game-screens.jsx`. Antes de construir una mecánica pedida, mirar el
+inventario del libro y decirlo ANTES, no después.
+
+La que quedó es **las dos mitades de la máscara**: se empuja una mitad desde cada
+lado hasta que se encuentran en el marco del centro, y la máscara entera pasa al
+estante de «lo que nació». El empuje va en X solamente y aterriza con
+`element.animate()`. También de ese día: el **pincel** sustituyó al bote de la R3
+(«un pincel dice solo que lo que se hace es pintar»).
