@@ -28,6 +28,10 @@ function PortalToBody({ children }) {
 const CAT_LABEL = "Cuido mi entorno";
 const RECENT_KEY = "edinun_juego3_reciclaje_recientes_v1";
 const ROUND = 6;        // objetos por partida (todos a la vez)
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Cada tema reparte lo
+//   suyo —6 objetos aquí, varios retos en el del clima— y `aDiez` lo lleva a
+//   la escala de 10 para el reporte. Perfecto = 10 exacto.
+const aDiez = (crudas, maximo) => (maximo > 0 ? Math.round((crudas * 10) / maximo) : 0);
 const RECENT_CAP = 6;   // memoria FIFO → dos partidas seguidas casi no comparten objetos
 
 // Los 3 contenedores (tachos) — arte recortado de tachos-lamina.png.
@@ -318,7 +322,7 @@ function BasuraGame({ app, setApp, go }) {
     const aciertos = round.filter((id) => placement[id] === OBJ[id].bin).length;
     const perfecto = aciertos === round.length;
     setVerdict(vd); setRevealBin(rb);
-    setApp((s) => ({ ...s, stars: aciertos }));
+    setApp((s) => ({ ...s, stars: aDiez(aciertos, round.length) }));
     endedRef.current = true;
     // 1) Pantalla de VERIFICACIÓN limpia (✓/✗, círculos, ➜ tacho), SIN cartel, para
     //    que el niño estudie qué estuvo mal. 2) RECIÉN DESPUÉS aparece el cartel
@@ -336,7 +340,7 @@ function BasuraGame({ app, setApp, go }) {
         lastResult: {
           category: catLabel, solved: aciertos, total: round.length,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: aciertos, log: logRef.current.slice(), success: true,
+          starsEarned: aDiez(aciertos, round.length), starsMax: 10, log: logRef.current.slice(), success: true,
         },
       }));
       if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -600,7 +604,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, aciertos, errores 
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Aciertos</div><div style={printStyles.cellV}>{aciertos} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Errores</div><div style={printStyles.cellV}>{errores}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Tema</div><div style={printStyles.cellV}>{res.themeEmoji || "♻️"}</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -696,7 +700,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Aciertos" value={`${aciertos} / ${res.total}`} />
             <SummaryCell label="Errores" value={`${errores}`} tone="#ff9b9b" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Tema" value={res.themeEmoji || "♻️"} tone="#fce9a8" emphasis />
           </div>
 
@@ -1446,11 +1450,11 @@ function Tema2Controller({ app, setApp, go }) {
     a.stars += r.stars || 0; a.aciertos += r.aciertos || 0; a.total += r.total || 0;
     if (reto + 1 >= RETOS.length) {
       setApp((s) => ({
-        ...s, stars: a.stars,
+        ...s, stars: aDiez(a.stars, a.total),
         lastResult: {
           category: CLIMA_LABEL, solved: a.aciertos, total: a.total,
           time: Math.floor((Date.now() - startedAll.current) / 1000),
-          starsEarned: a.stars, log: a.log.slice(),
+          starsEarned: aDiez(a.stars, a.total), starsMax: 10, log: a.log.slice(),
           cols: ["Actividad", "Tu respuesta"], themeEmoji: "🌍",
           praise: "¡aprendiste cómo cuidar el planeta!",
         },

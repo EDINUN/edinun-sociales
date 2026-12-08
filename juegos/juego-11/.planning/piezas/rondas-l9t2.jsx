@@ -708,7 +708,7 @@ function L9T2R3Muro({ onSolve, verifyRef, say, onClear, listo }) {
 // ⚠ El bocadillo de cada ronda es FIJO y no cambia durante la partida (lo pidió la
 // autora): ninguna de las tres llama a say() con texto.
 const L9T2_ROUNDS = [
-  { C: L9T2R1Mesa, verify: true, bubble: ["Arrastra hasta arriba", "o hasta abajo."].join(String.fromCharCode(10)) },
-  { C: L9T2R2Linea, verify: true, bubble: ["Ordena los hechos", "de 1780 a 1781."].join(String.fromCharCode(10)), lento: true },
-  { C: L9T2R3Muro, verify: true, bubble: ["Toca el bloque que", "la independencia tiró."].join(String.fromCharCode(10)), lento: true },
+  { C: L9T2R1Mesa, max: 3, verify: true, bubble: ["Arrastra hasta arriba", "o hasta abajo."].join(String.fromCharCode(10)) },
+  { C: L9T2R2Linea, max: 4, verify: true, bubble: ["Ordena los hechos", "de 1780 a 1781."].join(String.fromCharCode(10)), lento: true },
+  { C: L9T2R3Muro, max: 4, verify: true, bubble: ["Toca el bloque que", "la independencia tiró."].join(String.fromCharCode(10)), lento: true },
 ];

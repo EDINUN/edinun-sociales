@@ -17,6 +17,12 @@ function PortalToBody({ children }) {
 const CAT_LABEL = "La familia, mi primera comunidad";
 const ROUNDS = 1;           // una sola ronda (edad 6)
 const PAIRS = 4;            // parejas de la ronda (8 cartas)
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Aquí el máximo crudo son
+//   las parejas del tablero; `aDiez` lo lleva a la escala de 10 y el reporte
+//   imprime "N / 10". Tablero entero = 10 exacto. Si cambia PAIRS, el
+//   denominador se corrige solo.
+const ESTRELLAS_CRUDAS = PAIRS;
+const aDiez = (crudas) => Math.round((crudas * 10) / ESTRELLAS_CRUDAS);
 
 const FAMILIA = [
   { id: "abuela",  t: "Abuela"  },
@@ -144,7 +150,8 @@ function GameScreen({ app, setApp, go }) {
         setFlipped([]);
         lock.current = false;
         setStars((s) => s + 1);
-        setApp((s) => ({ ...s, stars: (s.stars || 0) + 1 }));
+        const hechas = Object.keys(matchedRef.current).length / 2;
+        setApp((s) => ({ ...s, stars: (s.stars || 0) + (aDiez(hechas) - aDiez(hechas - 1)) }));
         const m = FAMILIA.find((x) => x.id === ca.id);
         logRef.current.push({ idx: logRef.current.length + 1, emoji: "👪", a: "Pareja encontrada", userAnswer: m.t, correctAnswer: m.t, isCorrect: true });
         if (Object.keys(matchedRef.current).length >= PAIRS * 2) finishRound();
@@ -157,7 +164,7 @@ function GameScreen({ app, setApp, go }) {
   function finishRound() {
     lock.current = true;
     const pairs = logRef.current.length;
-    setBanner("ok"); setBannerMsg(`+${pairs} ⭐`);
+    setBanner("ok"); setBannerMsg(`+${aDiez(pairs)} ⭐`);
     setTimeout(() => {
       setBanner(null); setBannerMsg("");
       const acc = attemptsRef.current > 0 ? Math.round((pairs / attemptsRef.current) * 100) : 100;
@@ -166,7 +173,7 @@ function GameScreen({ app, setApp, go }) {
         lastResult: {
           category: CAT_LABEL, solved: pairs, total: ROUNDS * PAIRS,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: pairs, accuracy: acc, attempts: attemptsRef.current, log: logRef.current.slice(),
+          starsEarned: aDiez(pairs), starsMax: 10, accuracy: acc, attempts: attemptsRef.current, log: logRef.current.slice(),
         },
       }));
       if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -193,7 +200,7 @@ function GameScreen({ app, setApp, go }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {fmt(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -420,7 +427,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, pairs, attempts, a
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Parejas</div><div style={printStyles.cellV}>{pairs} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Intentos</div><div style={printStyles.cellV}>{attempts}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Puntería</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -513,7 +520,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Parejas" value={`${pairs} / ${res.total}`} />
             <SummaryCell label="Intentos" value={`${attempts}`} tone="#4fd8ff" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Puntería" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

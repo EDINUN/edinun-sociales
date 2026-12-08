@@ -913,7 +913,7 @@ function L4T2R3Puzzle({ onSolve, verifyRef, say, onClear, listo }) {
 
 // ── Las tres rondas del tema ────────────────────────────────────────────────
 const L4T2_ROUNDS = [
-  { C: L4T2R1Globo, verify: true, bubble: "Arrastra la línea\nhasta su lugar." },
-  { C: L4T2R2Andes, verify: true, bubble: "Sigue las montañas\nde arriba abajo." },
-  { C: L4T2R3Puzzle, verify: true, bubble: "Primero las piezas,\ndespués los países." },
+  { C: L4T2R1Globo, max: 2, verify: true, bubble: "Arrastra la línea\nhasta su lugar." },
+  { C: L4T2R2Andes, max: 4, verify: true, bubble: "Sigue las montañas\nde arriba abajo." },
+  { C: L4T2R3Puzzle, max: 6, verify: true, bubble: "Primero las piezas,\ndespués los países." },
 ];

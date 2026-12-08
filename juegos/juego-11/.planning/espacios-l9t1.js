@@ -107,12 +107,14 @@ async function medirRotulosSvg(p, etiqueta, fallos, sel) {
   return etiqueta.padEnd(44) + r.n + " rótulos  " + (r.solapes.length || r.fuera.length ? "✗" : "OK");
 }
 
-async function llevarA(p, anio) {
-  const barra = await p.locator("[data-qa=barra]").boundingBox();
-  const t = (anio - 1815) / (1830 - 1815);
-  await p.mouse.move(barra.x + 4, barra.y + barra.height / 2);
+async function estampar(p, anio) {
+  const sello = await p.locator("[data-qa=sello]").boundingBox();
+  const doc = anio
+    ? await p.locator('[data-qa=doc][data-anio="' + anio + '"]').boundingBox()
+    : await p.locator("[data-qa=doc]").first().boundingBox();
+  await p.mouse.move(sello.x + sello.width / 2, sello.y + sello.height / 2);
   await p.mouse.down();
-  await p.mouse.move(barra.x + t * barra.width, barra.y + barra.height / 2, { steps: 6 });
+  await p.mouse.move(doc.x + doc.width / 2, doc.y + doc.height / 2, { steps: 6 });
   await p.mouse.up();
   await p.waitForTimeout(200);
 }
@@ -135,13 +137,12 @@ async function llevarA(p, anio) {
     await p.waitForTimeout(500);
     const v = await p.$("button:has-text('VAMOS')"); if (v) { await v.click(); await p.waitForTimeout(800); }
 
-    // ── R1 · la máquina del tiempo ──
-    await p.waitForSelector("[data-qa=barra]");
-    console.log(await medir(p, et + "R1 sin mover", fallos));
-    // ⚠ PEOR ESTADO: 1822, que es cuando hay TRES países rotulados a la vez.
-    await llevarA(p, 1822);
-    console.log(await medir(p, et + "R1 en 1822", fallos));
-    console.log(await medirRotulosSvg(p, et + "R1 rótulos del mapa", fallos, "[data-qa=mapa-tiempo]"));
+    // ── R1 · los tres documentos ──
+    await p.waitForSelector("[data-qa=sello]");
+    console.log(await medir(p, et + "R1 sin sellar", fallos));
+    // ⚠ PEOR ESTADO: sellado, que es cuando el documento lleva el sello dentro.
+    await estampar(p, null);
+    console.log(await medir(p, et + "R1 sellada", fallos));
     await p.click("button:has-text('¡VERIFICAR!')");
     await p.waitForTimeout(1300);
     console.log(await medir(p, et + "R1 revelada", fallos));

@@ -3197,23 +3197,23 @@ function EqR3Bodega({ onSolve, verifyRef }) {
 
 // ── Arreglo de rondas del TEMA 4 (3 rondas, 3 verbos: armar un texto · unir con líneas · atrapar) ──
 const J10_ROUNDS_EQ = [
-  { C: EqR1Articulo, verify: true, bubble: (<>Arrastra cada palabra<br />a su espacio.</>) },
-  { C: EqR2Caminos, verify: true, bubble: (<>Toca una opción<br />y luego lo que<br />la define.</>) },
-  { C: EqR3Bodega, verify: true, bubble: (<>Tócalas cuando<br />pasen por la cinta.</>) },
+  { C: EqR1Articulo, max: 4, verify: true, bubble: (<>Arrastra cada palabra<br />a su espacio.</>) },
+  { C: EqR2Caminos, max: 3, verify: true, bubble: (<>Toca una opción<br />y luego lo que<br />la define.</>) },
+  { C: EqR3Bodega, max: 4, verify: true, bubble: (<>Tócalas cuando<br />pasen por la cinta.</>) },
 ];
 
 // ── Arreglo de rondas del TEMA 3 (3 rondas, 3 verbos: lanzar · girar · destapar) ──
 const J10_ROUNDS_CLIMA = [
-  { C: R1Noticias, verify: true, bubble: (<>Arrastra la noticia<br />a CLIMA o a TIEMPO.</>) },
-  { C: R2Ruleta, verify: true, bubble: (<>Gira la ruleta hasta<br />poner ese clima<br />bajo la flecha.</>) },
-  { C: R3Misterio, verify: true, bubble: (<>Abre las pistas.<br />Luego toca el lugar.</>) },
+  { C: R1Noticias, max: 4, verify: true, bubble: (<>Arrastra la noticia<br />a CLIMA o a TIEMPO.</>) },
+  { C: R2Ruleta, max: 3, verify: true, bubble: (<>Gira la ruleta hasta<br />poner ese clima<br />bajo la flecha.</>) },
+  { C: R3Misterio, max: 3, verify: true, bubble: (<>Abre las pistas.<br />Luego toca el lugar.</>) },
 ];
 
 // ── Arreglo de rondas del TEMA 2 (3 rondas, 3 verbos: ordenar · buscar · estirar) ──
 const J10_ROUNDS_S21 = [
-  { C: R1Linea, verify: true, bubble: (<>Arrastra la tarjeta<br />hasta su lugar.</>) },
-  { C: R2Lupa, verify: true, bubble: (<>Eres detective.<br />Mira y marca<br />las cuatro.</>) },
-  { C: R3Grafico, verify: true, bubble: (<>Arrastra los puntos<br />del gráfico.</>) },
+  { C: R1Linea, max: 4, verify: true, bubble: (<>Arrastra la tarjeta<br />hasta su lugar.</>) },
+  { C: R2Lupa, max: 4, verify: true, bubble: (<>Eres detective.<br />Mira y marca<br />las cuatro.</>) },
+  { C: R3Grafico, max: 3, verify: true, bubble: (<>Arrastra los puntos<br />del gráfico.</>) },
 ];
 
 // ── Arreglo de rondas del TEMA 1 (3 rondas, 3 verbos: arrastrar · tocar · elegir) ──
@@ -3221,16 +3221,16 @@ const J10_ROUNDS = [
   // ⚠ El bocadillo decía "sobre el mapa" y la autora preguntó "¿a qué mapa se refiere?":
   // el panel son 4 zonas de color, no una silueta reconocible del Ecuador. El CÓMO no
   // puede nombrar algo que el niño no ve en pantalla.
-  { C: R1Mapa, verify: true, bubble: (<>Arrastra la ficha<br />hasta su región.</>) },
+  { C: R1Mapa, max: 4, verify: true, bubble: (<>Arrastra la ficha<br />hasta su región.</>) },
   // ⚠ Decía "Toca la franja en el dibujo" cuando la R2 era un corte con la Antártida al
   // costado. Ahora son seis opciones en lista: ya no hay "dibujo" que tocar. Misma regla
   // que el "mapa" de la R1 y el "hueco" de la R3 — el bocadillo solo nombra lo que se ve.
-  { C: R2Ascensor, verify: false, bubble: (<>Toca la que creas<br />correcta.</>) },
+  { C: R2Ascensor, max: 3, verify: false, bubble: (<>Toca la que creas<br />correcta.</>) },
   // ⚠ Decía "Toca la opción correcta en cada hueco" y la autora lo rechazó: "hueco" es
   // vocabulario de diseño (el slot vacío de un formulario), no de un niño de 8 años. El
   // bocadillo no puede nombrar la mecánica con jerga interna. Cortado en 3 renglones para
   // que el más largo sea corto y el globo no se acerque tanto a la ficha.
-  { C: R3Ficha, verify: true, bubble: (<>Toca las tres<br />respuestas<br />correctas.</>) },
+  { C: R3Ficha, max: 3, verify: true, bubble: (<>Toca las tres<br />respuestas<br />correctas.</>) },
 ];
 
 // ══════════════════════════════════════════════════════════════════
@@ -3244,6 +3244,11 @@ function J10Game({ app, setApp, go, rounds }) {
   const char = CHARACTERS.find((c) => c.id === app.character) || CHARACTERS[0];
   const ROUNDS = rounds || J10_ROUNDS;
   const total = ROUNDS.length;
+  // ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Los cuatro temas
+  //   reparten distinto por dentro (10, 11, 10 y 11), así que el motor suma el
+  //   `max` de sus rondas y escala: partida perfecta = 10 exacto.
+  const CRUDO = ROUNDS.reduce((a, r) => a + (typeof r.max === "number" ? r.max : 1), 0) || total;
+  const aDiez = (crudas) => Math.round((crudas * 10) / CRUDO);
   const [round, setRound] = useStateG(0);
   const [stars, setStars] = useStateG(0);
   const [log, setLog] = useStateG([]);
@@ -3274,6 +3279,7 @@ function J10Game({ app, setApp, go, rounds }) {
     const g = typeof gained === "number" ? gained : (isCorrect ? 1 : 0);
     const newLog = [...log, { idx: round + 1, isCorrect, ...entry }];
     const newStars = stars + g;
+    const g10 = aDiez(newStars) - aDiez(stars);
     setLog(newLog); setStars(newStars);
     if (g > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g }));
     const showFbAt = isCorrect ? 900 : 2400;
@@ -3281,13 +3287,13 @@ function J10Game({ app, setApp, go, rounds }) {
     // ⚠ En "¡UPS!" NUNCA se muestran estrellas, aunque la ronda haya dado algunas: se veía
     // "¡UPS!" con "+2 ⭐" debajo, que es contradictorio. Convención de todo el repo:
     // acierto → "+N ⭐" · fallo → frase de ánimo. Lo ganado igual sube en el ⭐ del HUD.
-    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
+    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {
       setFeedback(null); setFeedbackMsg("");
       if (round + 1 < total) { setBubbleOv(null); setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
-        setApp((s) => ({ ...s, stars: newStars, lastResult: { category: app.currentCatLabel || CAT_LABEL, solved, total, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: newStars, log: newLog } }));
+        setApp((s) => ({ ...s, stars: aDiez(newStars), lastResult: { category: app.currentCatLabel || CAT_LABEL, solved, total, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: aDiez(newStars), starsMax: 10, log: newLog } }));
         if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
         go("results");
       }
@@ -3307,7 +3313,7 @@ function J10Game({ app, setApp, go, rounds }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {formatTime(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -3520,7 +3526,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Preguntas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -3619,7 +3625,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Preguntas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

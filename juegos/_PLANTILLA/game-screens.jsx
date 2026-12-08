@@ -25,6 +25,12 @@ function PortalToBody({ children }) {
 
 const CAT_LABEL = "Estudios Sociales";   // ← PERSONALIZAR: tema del juego
 const ROUNDS = 4;
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Aquí cada acierto vale 1
+//   ⭐, así que el máximo crudo es el nº de rondas; `aDiez` lo lleva a la
+//   escala de 10 y el reporte imprime "N / 10". Una partida perfecta da 10
+//   exacto (10·CRUDO/CRUDO). Si cambia lo que reparte una ronda, cambia CRUDO.
+const ESTRELLAS_CRUDAS = ROUNDS;
+const aDiez = (crudas) => Math.round((crudas * 10) / ESTRELLAS_CRUDAS);
 
 // ─────────────────────────────────────────────────────────────
 // Banco de preguntas DEMO — Estudios Sociales. REEMPLAZAR por el contenido real.
@@ -182,9 +188,10 @@ function GameScreen({ app, setApp, go }) {
     advancing.current = true;
 
     if (isCorrect) {
-      setApp((s) => ({ ...s, stars: (s.stars || 0) + 1 }));
+      const g10 = aDiez(newStars) - aDiez(stars);
+      setApp((s) => ({ ...s, stars: (s.stars || 0) + g10 }));
       setFeedback("ok");
-      setFeedbackMsg("+1 ⭐");
+      setFeedbackMsg("+" + g10 + " ⭐");
       setTimeout(() => advance(newLog, newAciertos, newStars, isLast), 1050);
     } else {
       // Caso ERROR: la revelación LIMPIA (correcta en VERDE, erróneas en ROJO,
@@ -210,13 +217,14 @@ function GameScreen({ app, setApp, go }) {
     } else {
       setApp((s) => ({
         ...s,
-        stars: newStars,
+        stars: aDiez(newStars),
         lastResult: {
           category: CAT_LABEL,
           solved: newAciertos,
           total: ROUNDS,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: newStars,
+          starsEarned: aDiez(newStars),
+          starsMax: 10,
           log: newLog,
         },
       }));
@@ -235,7 +243,7 @@ function GameScreen({ app, setApp, go }) {
             ⏱ {formatTime(elapsed)}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>
-            ⭐ {stars}
+            ⭐ {aDiez(stars)}
           </div>
         </div>
       </div>
@@ -502,7 +510,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Preguntas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -601,7 +609,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Preguntas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

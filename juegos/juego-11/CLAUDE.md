@@ -17,14 +17,15 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 |---|:--:|---|:--:|---|
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
 | **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
-| **Libro 9** | 2 | 3º azul | **13** | ⏳ sin material |
+| **Libro 9** | 2 | 3º azul | **13** | ✅ los dos temas · 9 ⭐ y 11 ⭐ |
 | **Libro 10** | 3 | 4º violeta | 14 (por confirmar) | ⏳ sin material |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
 | **4 · 2. Ecuador y América** (D.C.D. CS.2.2.17 / 18 / 19) | `l4-t2` | **8** | ✅ 3 rondas · 12 ⭐ |
 | **8 · 4. Las Américas y su geografía** (D.C.D. CS.4.2.7 / 4.2.8) | `l8-t4` | **12** | ✅ 3 rondas · 9 ⭐ |
-| **9 · 2. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
+| **9 · 2. Proyectos de integración en América** (D.C.D. CS.4.1.38) | `l9-t1` | **13** | ✅ 3 rondas · 9 ⭐ |
+| **9 · 1. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
 
 ⚠ **Los libros sin material salen APAGADOS** (`temas: []` en `screens.jsx`): nunca un
 botón que lleva a una pantalla vacía. Al llegar su contenido se rellena su array y se
@@ -60,15 +61,14 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 |---|---|---|---|
 | **4 · T2** | deslizar una línea | trazar una ruta continua | encajar piezas |
 | **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
-| **9 · T1** | arrastrar el tiempo | componer una sigla | pintar tocando |
-| **9 · T2** | mover palancas ⚠ | ordenar en el tiempo | tirar de un bloque |
+| **9 · T1** | estampar un sello | componer una sigla | pintar tocando |
+| **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
 
-> ⚠️ **CHOQUE SIN RESOLVER EN EL LIBRO 9.** La R1 del Tema 2 arrastra una palanca y la
-> R1 del Tema 1 arrastra un año por una barra: **es la misma mano**, y la regla de la
-> autora pide seis verbos distintos. Se le avisó y se le dieron dos recambios —
-> *"Reparte el mando"* (trasvasar fichas de los poderes locales a la Corona) y
-> *"Parte el territorio"* (cortar el mapa en regiones, textual de la p. 102)— y
-> **todavía no ha elegido**. El tema funciona con las palancas mientras tanto.
+> ✅ **EL CHOQUE DEL LIBRO 9 SE RESOLVIÓ el 2026-12-04.** La R1 del Tema 2 arrastra
+> una palanca y la R1 del Tema 1 arrastraba un año por una barra: **era la misma mano**.
+> Se arregló por el otro lado: la R1 del Tema 1 pasó a **estampar un sello** en uno de
+> tres pergaminos ("Los tres documentos"), que no repite a nadie. La barra del tiempo
+> desapareció con ella, así que las palancas del Tema 2 se quedan como están.
 > La R3 sí se corrigió a tiempo: tocaba para marcar, que es el gesto de la R3 del
 > Tema 1, y pasó a **tirar del bloque arrastrándolo**.
 
@@ -87,22 +87,23 @@ Invariantes del bundle: ningún `.jsx` con `</scr` + `ipt>` literal **ni siquier
 comentario**; reescribe desde `<script type="text/babel">` hasta `</html>`.
 
 ⚠ **`game-screens.jsx` se ARMA A PARTIR DE PIEZAS** que viven en `.planning/piezas/`
-(`cabecera` + `helpers` + los mapas generados + las rondas + `orquestador` + `despacho` +
+(`cabecera` + `helpers` + las rondas + `orquestador` + `despacho` +
 `resultados`). Editar la pieza y volver a concatenar:
 
 ```bash
 P=.planning/piezas
-cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) .planning/mapas-generados.js \
-    <(echo) .planning/mapas-l8-generados.js \
-    <(echo) .planning/mapa-lupa-l8-generado.js \
-    <(echo) $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx \
-    <(echo) $P/orquestador.jsx <(echo) $P/despacho.jsx \
-    <(echo) $P/resultados.jsx > game-screens.jsx
+cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) \
+    $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx <(echo) \
+    $P/rondas-l9t1.jsx <(echo) $P/rondas-l9t2.jsx <(echo) \
+    $P/orquestador.jsx <(echo) $P/despacho.jsx <(echo) \
+    $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js
 ```
 
-⚠ **Cada tema trae su pieza de rondas y su pieza de mapas**, y el orden importa: los
-mapas generados van ANTES de las rondas que los usan.
+⚠ **Cada tema trae su pieza de rondas.** Los **mapas generados YA NO se concatenan**
+aquí: desde el 2026-12-02 `bundle.js` los emite en su propio `<script data-mapas="1">`
+ANTES del bloque de Babel (`MAPA_FILES` en el bundle). Si se añade un mapa nuevo, va a
+esa lista, no a este `cat`.
 
 ## Mapas — SIEMPRE de datos reales
 
@@ -382,6 +383,17 @@ node .planning/mover-rotulos-l8t4.js  # poner · mover entre chinchetas · quita
 node .planning/pastillas-dentro-l8t4.js # ninguna pastilla se sale del mapa (los 18 rótulos)
 node .planning/lupa-destapa-l8t4.js   # la lupa destapa el país que toca en los diez
 node .planning/humo-l8t4.js           # arranque rápido
+
+node .planning/e2e-l9t1.js        # Tema 2 (claves l9-t1): perfecta (9 ⭐) y fallada
+node .planning/espacios-l9t1.js   # solapes, 9 estados × 3 viewports
+node .planning/aire-l9t1.js       # ¿reparte el aire arriba y abajo por igual?
+node .planning/sello-l9t1.js      # R1: poner · mover de pergamino a pergamino · quitar
+node .planning/apuntado-l9t1.js   # R1 avisa al sellar · R2 enciende en celeste el hueco
+node .planning/revelado-l9t1.js   # R1 ✓CORRECTO · R2 nada colgando abajo · R3 ✗ en rojo
+node .planning/mover-palabras-l9t1.js # R2: poner · mover · quitar · soltar la levantada
+node .planning/sigla-cabe-l9t1.js # R2: las tres siglas caben sin pisar RONDA
+node .planning/variedad-l9t1.js   # ¿se repite el ejercicio al recargar?
+node .planning/humo-l9t1.js       # arranque rápido
 
 node .planning/e2e-l9t2.js        # partida perfecta (11 ⭐) y fallada; 0 errores
 node .planning/espacios-l9t2.js   # solapes, 9 estados × 3 viewports

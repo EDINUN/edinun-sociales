@@ -137,7 +137,7 @@ async function partida(p, bien, etiqueta) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errores.push(m.text()); });
   p.on("requestfailed", () => {});
   p.on("pageerror", (e) => errores.push("pageerror: " + e.message));
-  console.log("── PARTIDA PERFECTA (esperado 4 · 7 · 11 ⭐) ──");
+  console.log("── PARTIDA PERFECTA (la nota es sobre 10: tiene que cerrar en 10 ⭐) ──");
   await partida(p, true, "perfecta");
   console.log("\n── PARTIDA FALLADA (esperado 0 ⭐) ──");
   await partida(p, false, "fallada");

@@ -33,26 +33,27 @@ async function verificar(p) {
   await p.waitForTimeout(9000);
 }
 
-// ── R1: lleva el tirador al año que pide la ficha ──────────────────────────
+// ── R1: estampa el sello en el documento que pide el enunciado ─────────────
 async function r1(p, bien) {
   const pide = (await p.locator("[data-qa=enunciado]").textContent()).trim();
-  // El año correcto sale de la misma tabla de hitos que usa la ronda.
+  // El documento correcto sale de la misma tabla que usa la ronda.
   const anio = await p.evaluate((t) => {
-    const h = J11_L9_HITOS.find((x) => x.pregunta === t);
-    return h ? h.anio : null;
+    const d = J11_L9_DOCS.find((x) => x.pregunta === t);
+    return d ? d.anio : null;
   }, pide);
-  if (!anio) throw new Error("no identifico la ficha: " + pide);
-  // Para fallar, dos años antes: nunca coincide con ningún hito del banco.
-  const destino = bien ? anio : anio - 2;
-  const barra = await p.locator("[data-qa=barra]").boundingBox();
-  const t = (destino - 1815) / (1830 - 1815);
-  await p.mouse.move(barra.x + 4, barra.y + barra.height / 2);
+  if (!anio) throw new Error("no identifico el enunciado: " + pide);
+  // Para fallar, cualquier OTRO documento.
+  const destino = bien ? anio : await p.evaluate((a) => J11_L9_DOCS.filter((d) => d.anio !== a)[0].anio, anio);
+  const sello = await p.locator("[data-qa=sello]").boundingBox();
+  const doc = await p.locator('[data-qa=doc][data-anio="' + destino + '"]').boundingBox();
+  if (!sello || !doc) throw new Error("no encuentro el sello o el documento " + destino);
+  await p.mouse.move(sello.x + sello.width / 2, sello.y + sello.height / 2);
   await p.mouse.down();
-  await p.mouse.move(barra.x + t * barra.width, barra.y + barra.height / 2, { steps: 8 });
+  await p.mouse.move(doc.x + doc.width / 2, doc.y + doc.height / 2, { steps: 8 });
   await p.mouse.up();
   await p.waitForTimeout(150);
-  const puesto = Number(((await p.locator("[data-qa=tirador]").textContent()) || "").trim());
-  if (puesto !== destino) throw new Error("el tirador quedó en " + puesto + " y quería " + destino);
+  const sellado = await p.locator('[data-qa=doc][data-anio="' + destino + '"]').getAttribute("data-sellado");
+  if (sellado !== "1") throw new Error("el sello no quedó en el documento " + destino);
   await verificar(p);
 }
 
@@ -112,7 +113,7 @@ async function partida(bien) {
   const estrellas = await p.evaluate(() => {
     const n = Array.from(document.querySelectorAll("div")).find((d) => d.textContent.trim().toLowerCase() === "estrellas");
     const t = n && n.parentElement ? n.parentElement.textContent.replace(/estrellas/i, "").trim() : null;
-    return t === null ? null : Number(t);
+    const m = (t || "").match(/(\d+)/); return m ? Number(m[1]) : null;
   });
   const filas = await p.locator("table tr").count();
   await b.close();
@@ -122,7 +123,7 @@ async function partida(bien) {
 (async () => {
   let fallos = 0;
   for (const bien of [true, false]) {
-    const esperado = bien ? 9 : 0;   // 3 + 3 + 3
+    const esperado = bien ? 10 : 0;   // la nota es SIEMPRE sobre 10
     const { estrellas, filas, errores } = await partida(bien);
     const ok = estrellas === esperado && errores.length === 0;
     if (!ok) fallos++;

@@ -79,6 +79,42 @@ Ambos concatenan los 5 `.jsx` en el orden `logo → characters → screens → g
 - **No mostrar nombres de trabajo internos** (de comentarios de código) como rótulos visibles; confirmar antes de añadir texto visible nuevo.
 - Copy corto, accionable, sin jerga. Lienzo lógico fijo **900×540**, centrado con `translate(-50%,-50%) scale()`.
 
+## La nota SIEMPRE es sobre 10
+
+Lo pidió la autora el 2026-12-08, mirando un reporte que decía *"ESTRELLAS 3"* sin decir
+sobre cuánto. **Todos los juegos y todos los temas puntúan sobre 10**, y el reporte
+—la tarjeta de la pantalla y la tabla imprimible— escribe **`N / 10`**.
+
+Por dentro cada tema sigue repartiendo lo que le pide su mecánica (8, 9, 11, 12 ⭐…):
+eso **no se tocó**, porque es lo que hace que una ronda de cuatro fichas pese más que
+una de un solo toque. Lo que hace cada motor es **escalar al final**:
+
+```js
+const CRUDO = /* lo máximo que reparte ese tema */;
+const aDiez = (crudas) => Math.round((crudas * 10) / CRUDO);
+```
+
+- Una partida **perfecta da 10 exacto** (10·CRUDO/CRUDO), en todos los juegos.
+- El HUD (⭐ del marcador) y el cartel `+N ⭐` enseñan **la misma escala** que el
+  reporte, para que el número no cambie de significado a mitad de partida.
+- `lastResult` lleva `starsMax: 10`; la ResultsScreen imprime `starsEarned / starsMax`.
+
+⚠ **De dónde sale CRUDO en cada juego** (si cambia lo que reparte una ronda, hay que
+cambiarlo con ella, o el reporte mentirá):
+
+| Juego | Cómo lo sabe el motor |
+|---|---|
+| `_PLANTILLA`, juego-8, juego-15 | 1 ⭐ por ronda → `CRUDO = TOTAL` |
+| juego-1 | 1 ⭐ por pareja → `CRUDO = PAIRS` |
+| juego-2 | **llegar vale 10**; si se acaba el tiempo, la nota es lo avanzado y nunca llega a 10 |
+| juego-3, juego-4, juego-5 | 1 ⭐ por acierto → `aDiez(aciertos, total)` del propio resultado |
+| juego-6 | 1 ⭐ por ronda en seis temas; el del Libro 3 vale 6 (la memoria da una por pareja) |
+| juego-10, juego-11 | cada ronda declara su `max:` en el arreglo de rondas y el motor los suma |
+| juego-12, juego-13 | tabla `CRUDO_POR_TEMA` junto al despacho, igual que la del CLAUDE.md del juego |
+| juego-14 | ya repartía 10 justas: no se escala nada |
+
+⚠ Los **e2e** comprueban esto: una partida perfecta tiene que cerrar en **10 ⭐**.
+
 ## Contador de visitas (server-side con fallback)
 
 Cada juego muestra un contador de visitas global. El patrón vive en `juegos/_PLANTILLA/`:

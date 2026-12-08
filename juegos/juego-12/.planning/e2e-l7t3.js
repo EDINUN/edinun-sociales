@@ -148,8 +148,8 @@ async function partida(p, bien) {
   const fallos = [];
   try {
     const perf = await partida(p, true);
-    console.log("Partida perfecta: " + perf + " ⭐   (esperado 9)");
-    if (perf !== 9) fallos.push("la partida perfecta dio " + perf + " ⭐, no 9");
+    console.log("Partida perfecta: " + perf + " ⭐   (esperado 10: la nota es sobre 10)");
+    if (perf !== 10) fallos.push("la partida perfecta dio " + perf + " ⭐, no 10 (la nota es sobre 10)");
 
     const mala = await partida(p, false);
     console.log("Partida fallada:  " + mala + " ⭐   (esperado 1)");

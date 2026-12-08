@@ -124,7 +124,7 @@ async function partida(p, perfecta) {
 
   console.log("── Partida PERFECTA ──");
   const buena = await partida(p, true);
-  ok(buena === 12, "Total 12 ⭐ jugando perfecto (dio " + buena + ")");
+  ok(buena === 10, "Total 10 ⭐ jugando perfecto (la nota es sobre 10) (dio " + buena + ")");
   await p.waitForSelector("text=/acertaste/", { timeout: 15000 });
   ok(await p.$("text=acertaste 3 de 3") !== null, "Reporte: acertó las 3 rondas");
 

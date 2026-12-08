@@ -41,6 +41,15 @@ const ALL_IDS = ["casa", "escuela", "parque", "puente", "semaforo", "mercado", "
 const DEST_IDS = ["casa", "parque", "mercado", "iglesia", "hospital"];
 const DELTA = { left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] };
 
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08).
+// ⚠ OJO: este juego NO reparte estrellas por acierto — contaba los PASOS dados
+//   (lugares visitados − 1), así que dar vueltas de más puntuaba más. Llegar a
+//   la casa es el objetivo, así que LLEGAR vale 10. Si se acaba el tiempo, la
+//   nota es lo que se avanzó, y nunca llega a 10: quedarse a medias no puede
+//   valer lo mismo que llegar.
+const PASOS_MAX = ALL_IDS.length - 1;      // 8: el tablero entero recorrido
+const aDiez = (pasos) => Math.max(0, Math.min(10, Math.round((pasos * 10) / PASOS_MAX)));
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -236,7 +245,7 @@ function GameScreen({ app, setApp, go }) {
   function finish() {
     lock.current = true; endedRef.current = true;
     setDone(true);
-    setBanner("ok"); setBannerMsg(`+${Math.max(0, logRef.current.length - 1)} ⭐`);
+    setBanner("ok"); setBannerMsg("+10 ⭐");
     setTimeout(() => {
       setBanner(null); setBannerMsg("");
       const visited = logRef.current.length;
@@ -245,7 +254,7 @@ function GameScreen({ app, setApp, go }) {
         lastResult: {
           category: CAT_LABEL, solved: visited, total: 9,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: Math.max(0, visited - 1), moves: movesRef.current, log: logRef.current.slice(),
+          starsEarned: 10, starsMax: 10, moves: movesRef.current, log: logRef.current.slice(),
           dest: META[destId].t, destD: META[destId].d, destE: META[destId].e, success: true,
         },
       }));
@@ -265,7 +274,7 @@ function GameScreen({ app, setApp, go }) {
         ...s,
         lastResult: {
           category: CAT_LABEL, solved: visited, total: 9, time: timeLimit,
-          starsEarned: Math.max(0, visited - 1), moves: movesRef.current, log: logRef.current.slice(),
+          starsEarned: Math.min(9, aDiez(Math.max(0, visited - 1))), starsMax: 10, moves: movesRef.current, log: logRef.current.slice(),
           dest: META[destId].t, destD: META[destId].d, destE: META[destId].e, success: false,
         },
       }));
@@ -299,7 +308,7 @@ function GameScreen({ app, setApp, go }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: low ? "rgba(120,0,0,0.4)" : "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: `1px solid ${low ? "rgba(255,90,90,0.85)" : "rgba(242,194,96,0.4)"}`, fontFamily: "var(--ed-font-mono)", fontSize: 13, fontWeight: low ? 800 : 400, color: low ? "#ff9b9b" : "#fce9a8" }}>⏱ {fmt(remaining)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -533,7 +542,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, visited, moves }) 
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Lugares visitados</div><div style={printStyles.cellV}>{visited} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Movimientos</div><div style={printStyles.cellV}>{moves}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Meta</div><div style={printStyles.cellV}>{res.destE || "🏠"}</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -628,7 +637,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Lugares" value={`${visited} / ${res.total}`} />
             <SummaryCell label="Movimientos" value={`${moves}`} tone="#4fd8ff" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Meta" value={res.destE || "🏠"} tone="#fce9a8" emphasis />
           </div>
 

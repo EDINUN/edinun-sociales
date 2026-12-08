@@ -849,7 +849,7 @@ function L8T4R3Lupa({ onSolve, verifyRef, say, onClear, listo }) {
 
 // ── Las tres rondas del tema ────────────────────────────────────────────────
 const L8T4_ROUNDS = [
-  { C: L8T4R1Mapa, verify: true, bubble: "Arrastra al lugar\ncorrecto." },
-  { C: L8T4R2Balanzas, verify: true, bubble: "Toca el lado que gana.\nLas cifras están\nen cada ficha." },
-  { C: L8T4R3Lupa, verify: true, bubble: "Pasea la lupa\npor el mapa.\nSuéltala en el país." },
+  { C: L8T4R1Mapa, max: 3, verify: true, bubble: "Arrastra al lugar\ncorrecto." },
+  { C: L8T4R2Balanzas, max: 3, verify: true, bubble: "Toca el lado que gana.\nLas cifras están\nen cada ficha." },
+  { C: L8T4R3Lupa, max: 3, verify: true, bubble: "Pasea la lupa\npor el mapa.\nSuéltala en el país." },
 ];

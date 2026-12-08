@@ -93,9 +93,9 @@ async function partida(p, bien) {
     const m = texto.match(/Estrellas\s*(\d+)/i) || texto.match(/(\d+)\s*⭐/);
     const estrellas = m ? parseInt(m[1], 10) : null;
     const esperado = bien ? 11 : 0;
-    const ok = bien ? estrellas === 11 : (estrellas !== null && estrellas <= 4);
+    const ok = bien ? estrellas === 10 : (estrellas !== null && estrellas <= 4);
     if (!ok) malo++;
-    console.log((bien ? "PERFECTA" : "FALLADA ") + " → " + estrellas + " ⭐ (se esperaba " + (bien ? "11" : "0 a 4") + ")  " + (ok ? "OK" : "✗"));
+    console.log((bien ? "PERFECTA" : "FALLADA ") + " → " + estrellas + " ⭐ (se esperaba " + (bien ? "10" : "0 a 4") + ")  " + (ok ? "OK" : "✗"));
     await p.close();
   }
   await b.close(); srv.close();

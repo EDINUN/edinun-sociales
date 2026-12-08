@@ -52,10 +52,11 @@ function informe(nombre, lista, total) {
     r1.push(((await p.locator("[data-qa=enunciado]").textContent()) || "").trim());
 
     // Para ver la R2 hay que pasar de ronda.
-    const barra = await p.locator("[data-qa=barra]").boundingBox();
-    await p.mouse.move(barra.x + barra.width * 0.4, barra.y + barra.height / 2);
+    const sello = await p.locator("[data-qa=sello]").boundingBox();
+    const doc = await p.locator("[data-qa=doc]").first().boundingBox();
+    await p.mouse.move(sello.x + sello.width / 2, sello.y + sello.height / 2);
     await p.mouse.down();
-    await p.mouse.move(barra.x + barra.width * 0.5, barra.y + barra.height / 2, { steps: 4 });
+    await p.mouse.move(doc.x + doc.width / 2, doc.y + doc.height / 2, { steps: 5 });
     await p.mouse.up();
     await p.waitForTimeout(250);
     await p.click("button:has-text('¡VERIFICAR!')");

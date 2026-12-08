@@ -252,9 +252,9 @@ async function partida(p, bien) {
 
   console.log("\n── Partida PERFECTA ──");
   const a = await partida(p, true);
-  ok(a.e1 === 3, "R1: 3 ⭐ por los tres nudos (dio " + a.e1 + ")");
-  ok(a.e2 === 5, "R2: +2 ⭐ por los dos juguetes (acumulado " + a.e2 + ")");
-  ok(a.fin === 8, "Total 8 ⭐ (dio " + a.fin + ")");
+  ok(a.e1 === 3, "R1: 3 ⭐ (sobre 10) por los tres nudos (dio " + a.e1 + ")");
+  ok(a.e2 === 6, "R2: +2 ⭐ por los dos juguetes (acumulado " + a.e2 + ")");
+  ok(a.fin === 9, "Total 9 ⭐ sobre 10 (dio " + a.fin + ")");
   ok(a.rep === "QA, acertaste 3 de 3", "Reporte: " + a.rep);
 
   console.log("\n── Partida FALLADA ──");

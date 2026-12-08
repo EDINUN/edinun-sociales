@@ -136,7 +136,7 @@ async function partida(bien) {
   const estrellas = await p.evaluate(() => {
     const n = Array.from(document.querySelectorAll("div")).find((d) => d.textContent.trim().toLowerCase() === "estrellas");
     const t = n && n.parentElement ? n.parentElement.textContent.replace(/estrellas/i, "").trim() : null;
-    return t === null ? null : Number(t);
+    const m = (t || "").match(/(\d+)/); return m ? Number(m[1]) : null;
   });
   const filas = await p.locator("table tr").count();
   await b.close();
@@ -146,7 +146,7 @@ async function partida(bien) {
 (async () => {
   let fallos = 0;
   for (const bien of [true, false]) {
-    const esperado = bien ? 9 : 0;   // 3 + 3 + 3
+    const esperado = bien ? 10 : 0;   // la nota es SIEMPRE sobre 10
     const { estrellas, filas, errores } = await partida(bien);
     const ok = estrellas === esperado && errores.length === 0;
     if (!ok) fallos++;

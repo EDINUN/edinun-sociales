@@ -1492,9 +1492,14 @@ const J13_DIV_ROUNDS = [
 // ⭐ = +1 por ELEMENTO resuelto bien (T1: R1 hasta 4 · R2 hasta 4 · R3 hasta 2 = 10 ·
 // T2: 3 por ronda = 9); `isCorrect` de la ronda = ronda perfecta. Fallar nunca resta.
 // ══════════════════════════════════════════════════════════════════
-function J13Game({ app, setApp, go, rounds }) {
+function J13Game({ app, setApp, go, rounds, crudo }) {
   const char = CHARACTERS.find((c) => c.id === app.character) || CHARACTERS[0];
   const ROUNDS = rounds || J13_ROUNDS;
+  // ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Los tres temas reparten
+  //   10, 9 y 11 ⭐ por dentro (tabla del CLAUDE.md); `crudo` es ese máximo y
+  //   `aDiez` lleva la nota a la escala de 10: perfecta = 10 exacto.
+  const CRUDO = crudo || (rounds || J13_ROUNDS).length;
+  const aDiez = (crudas) => Math.round((crudas * 10) / CRUDO);
   const total = ROUNDS.length;
   const [round, setRound] = useStateG(0);
   const [stars, setStars] = useStateG(0);
@@ -1521,6 +1526,7 @@ function J13Game({ app, setApp, go, rounds }) {
     const g = typeof gained === "number" ? gained : (isCorrect ? 1 : 0);
     const newLog = [...log, { idx: round + 1, isCorrect, ...entry }];
     const newStars = stars + g;
+    const g10 = aDiez(newStars) - aDiez(stars);
     setLog(newLog); setStars(newStars);
     if (g > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g }));
     const showFbAt = isCorrect ? 900 : 2400;
@@ -1529,13 +1535,13 @@ function J13Game({ app, setApp, go, rounds }) {
     // "¡UPS!" con "+2 ⭐" debajo, que es contradictorio. Convención de todos los juegos del
     // repo (juego-5, 6, 8 y _PLANTILLA): acierto → "+N ⭐" · fallo → frase de ánimo. Lo
     // ganado igual se suma y se ve subir en el ⭐ del HUD.
-    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
+    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {
       setFeedback(null); setFeedbackMsg("");
       if (round + 1 < total) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
-        setApp((s) => ({ ...s, stars: newStars, lastResult: { category: app.currentCatLabel || CAT_LABEL, solved, total, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: newStars, log: newLog } }));
+        setApp((s) => ({ ...s, stars: aDiez(newStars), lastResult: { category: app.currentCatLabel || CAT_LABEL, solved, total, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: aDiez(newStars), starsMax: 10, log: newLog } }));
         if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
         go("results");
       }
@@ -1555,7 +1561,7 @@ function J13Game({ app, setApp, go, rounds }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {formatTime(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -1683,9 +1689,11 @@ function J13Game({ app, setApp, go, rounds }) {
 function GameScreen({ app, setApp, go }) {
   const cat = app.currentCategory || "continentes";
   const rounds = cat === "americas" ? J13_AM_ROUNDS : cat === "diversidad" ? J13_DIV_ROUNDS : J13_ROUNDS;
+  // Lo que reparte cada tema por dentro (CLAUDE.md): 10 · 9 · 11.
+  const crudo = cat === "americas" ? 9 : cat === "diversidad" ? 11 : 10;
   // `key={cat}`: al saltar de tema desde las pastillas del HUD, J13Game se REMONTA y el
   // tema nuevo arranca limpio (ronda 1, sin ⭐ ni log de la partida anterior).
-  return <J13Game key={cat} app={app} setApp={setApp} go={go} rounds={rounds} />;
+  return <J13Game key={cat} app={app} setApp={setApp} go={go} rounds={rounds} crudo={crudo} />;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1764,7 +1772,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Rondas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -1863,7 +1871,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Rondas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

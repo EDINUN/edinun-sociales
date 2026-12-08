@@ -32,12 +32,12 @@ const U = "file:///" + path.join(__dirname, "..", "index.html").split(path.sep).
   await p.waitForTimeout(900);
 
   const esperado = [
-    /^Lleva el mapa al año en que /,
+    /^Marca el documento /,
     "Descubre qué nombre se esconde en la sigla.",
     "Pinta los territorios que formaron la República de Colombia.",
   ];
   const piezas = [
-    ["[data-qa=tirador]", 1, "tirador del tiempo"],
+    ["[data-qa=doc]", 3, "pergaminos"],
     ["[data-qa=hueco]", 3, "huecos (al menos)"],
     ["[data-qa=nombre-entonces]", 4, "nombres del pergamino"],
   ];
@@ -76,10 +76,11 @@ const U = "file:///" + path.join(__dirname, "..", "index.html").split(path.sep).
 // Hace lo justo para que ¡VERIFICAR! se encienda, sin pretender acertar.
 async function resolverParaAvanzar(p, ronda) {
   if (ronda === 0) {
-    const barra = await p.locator("[data-qa=barra]").boundingBox();
-    await p.mouse.move(barra.x + barra.width * 0.3, barra.y + barra.height / 2);
+    const sello = await p.locator("[data-qa=sello]").boundingBox();
+    const doc = await p.locator("[data-qa=doc]").first().boundingBox();
+    await p.mouse.move(sello.x + sello.width / 2, sello.y + sello.height / 2);
     await p.mouse.down();
-    await p.mouse.move(barra.x + barra.width * 0.45, barra.y + barra.height / 2, { steps: 5 });
+    await p.mouse.move(doc.x + doc.width / 2, doc.y + doc.height / 2, { steps: 6 });
     await p.mouse.up();
   } else if (ronda === 1) {
     const huecos = await p.locator("[data-qa=hueco]").count();

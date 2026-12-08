@@ -3,6 +3,13 @@ function J11Game({ app, setApp, go, rounds }) {
   const catLabel = app.currentCatLabel || CAT_LABEL;
   const ROUNDS = rounds || L6T1_ROUNDS;
   const TOTAL = ROUNDS.length;
+  // ⚠ LA NOTA SIEMPRE ES SOBRE 10 (autora, 2026-12-08). Cada tema reparte lo
+  //   suyo por dentro —12 el Libro 4, 9 el 8, 9 y 11 los del 9— y eso se
+  //   convertía en un reporte que decía "3 ⭐" sin decir sobre cuánto. El motor
+  //   suma el `max` de cada ronda y escala el total; en una partida perfecta
+  //   da 10 exacto, porque 10·CRUDO/CRUDO = 10.
+  const CRUDO = ROUNDS.reduce((a, r) => a + (typeof r.max === "number" ? r.max : 1), 0) || TOTAL;
+  const aDiez = (crudas) => Math.round((crudas * 10) / CRUDO);
   const [round, setRound] = useStateG(0);
   const [stars, setStars] = useStateG(0);
   const [log, setLog] = useStateG([]);
@@ -34,8 +41,11 @@ function J11Game({ app, setApp, go, rounds }) {
     const g = typeof gained === "number" ? gained : (isCorrect ? 1 : 0);
     const newLog = [...log, { idx: round + 1, isCorrect, ...entry }];
     const newStars = stars + g;
+    // Lo que SUBE la nota de 10 con esta ronda (puede no ser el mismo número
+    // que repartió la ronda por dentro: 3 de 9 son 3, pero 6 de 9 son 7).
+    const g10 = aDiez(newStars) - aDiez(stars);
     setLog(newLog); setStars(newStars);
-    if (g > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g }));
+    if (g10 > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g10 }));
     // ⚠ El revelado dura MÁS SOLO EN LAS RONDAS QUE LO PIDEN, con  en su
     //   entrada del arreglo de rondas. Lo decidió así la autora el 2026-11-24: subirlo a
     //   todas alargaba partidas que ya estaban bien. Normal: 2 s acertando y 3,4 s
@@ -44,7 +54,7 @@ function J11Game({ app, setApp, go, rounds }) {
     const showFbAt = lento ? (isCorrect ? 1200 : 2600) : (isCorrect ? 900 : 2400);
     const advanceAt = showFbAt + (lento ? (isCorrect ? 2800 : 3000) : (isCorrect ? 1100 : 1000));
     // ⚠ En "¡UPS!" NUNCA se muestran estrellas, aunque la ronda haya dado algunas.
-    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
+    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {
       setFeedback(null); setFeedbackMsg("");
       // ⚠ Aquí, NO en un efecto con [round]: un efecto del padre corre después del efecto
@@ -53,7 +63,7 @@ function J11Game({ app, setApp, go, rounds }) {
       if (round + 1 < TOTAL) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
-        setApp((s) => ({ ...s, stars: newStars, lastResult: { category: catLabel, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: newStars, log: newLog } }));
+        setApp((s) => ({ ...s, stars: aDiez(newStars), lastResult: { category: catLabel, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: aDiez(newStars), starsMax: 10, log: newLog } }));
         if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
         go("results");
       }
@@ -74,7 +84,7 @@ function J11Game({ app, setApp, go, rounds }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {formatTime(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 

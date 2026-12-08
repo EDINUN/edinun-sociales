@@ -131,7 +131,7 @@ async function partida(p, bien) {
   p.on("pageerror", (e) => errores.push("pageerror: " + e.message));
   p.on("console", (m) => { if (m.type() === "error") errores.push("console: " + m.text()); });
 
-  console.log("── PARTIDA PERFECTA (esperado 4 · 6 · 9 ⭐) ──");
+  console.log("── PARTIDA PERFECTA (la nota es sobre 10: tiene que cerrar en 10 ⭐) ──");
   const a = await partida(p, true);
   console.log(`  perfecta: tras R1 → ${a.e1} ⭐ · tras R2 → ${a.e2} ⭐ · total ${a.total} ⭐`);
   console.log(`  reporte: "${a.rep}"`);

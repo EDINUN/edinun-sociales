@@ -24,6 +24,11 @@ function PortalToBody({ children }) {
 
 const CAT_LABEL = "Mi escuela y mi barrio";
 const ROUND = 3;        // 3 tarjetas por secuencia (compat. con el reporte)
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Cada tema reparte 1 ⭐
+//   por acierto sobre un total distinto (3 tarjetas, 4 cartas, las actividades
+//   de las tres rondas...), así que el reporte decía "3" sin decir sobre cuánto.
+//   `aDiez` lo lleva a la escala de 10: perfecto = 10 exacto.
+const aDiez = (crudas, maximo) => (maximo > 0 ? Math.round((crudas * 10) / maximo) : 0);
 const RECENT_KEY = "edinun_juego4_emergencias_recientes_v1";
 const RECENT_CAP = 2;   // no repetir la misma secuencia en partidas seguidas
 
@@ -260,7 +265,7 @@ function OrdenarGame({ app, setApp, go }) {
           praise: "¡aprendiste el orden correcto para cuidarte!",
           solved: aciertos, total: 3,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: aciertos, log: logRef.current.slice(), success: true,
+          starsEarned: aDiez(aciertos, 3), starsMax: 10, log: logRef.current.slice(), success: true,
         },
       }));
       if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -605,7 +610,7 @@ function ClasificaGame({ app, setApp, go }) {
           praise: "¡aprendiste a tratar bien a tus amigos!",
           solved: aciertos, total: cards.length,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: aciertos, log: logRef.current.slice(), success: true,
+          starsEarned: aDiez(aciertos, cards.length), starsMax: 10, log: logRef.current.slice(), success: true,
         },
       }));
       if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -1524,7 +1529,7 @@ function Tema3Controller({ app, setApp, go }) {
         praise: "¡ahora conoces el sistema educativo que te toca defender!",
         solved: aciertos, total: log.length,
         time: Math.floor((Date.now() - started.current) / 1000),
-        starsEarned: aciertos, log, success: true,
+        starsEarned: aDiez(aciertos, log.length), starsMax: 10, log, success: true,
       },
     }));
     if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -1612,7 +1617,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, aciertos, errores 
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Aciertos</div><div style={printStyles.cellV}>{aciertos} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Errores</div><div style={printStyles.cellV}>{errores}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Tema</div><div style={printStyles.cellV}>{res.themeEmoji || "🛡️"}</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -1708,7 +1713,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Aciertos" value={`${aciertos} / ${res.total}`} />
             <SummaryCell label="Errores" value={`${errores}`} tone="#ff9b9b" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Tema" value={res.themeEmoji || "🛡️"} tone="#fce9a8" emphasis />
           </div>
 

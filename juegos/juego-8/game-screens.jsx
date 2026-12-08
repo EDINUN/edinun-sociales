@@ -18,6 +18,10 @@ function PortalToBody({ children }) {
 
 const CAT_LABEL = "El respeto al trabajo de las personas";
 const TOTAL = 3;
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Aquí cada ronda vale
+//   1 ⭐, así que el máximo crudo es TOTAL; `aDiez` lo lleva a la escala de 10
+//   y el reporte imprime "N / 10". Partida perfecta = 10 exacto.
+const aDiez = (crudas) => (TOTAL > 0 ? Math.round((crudas * 10) / TOTAL) : 0);
 
 const ANIMOS = [
   "¡Casi! Sigue intentándolo.",
@@ -349,7 +353,7 @@ function GameScreen({ app, setApp, go }) {
       if (round + 1 < TOTAL) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
-        setApp((s) => ({ ...s, stars: newStars, lastResult: { category: CAT_LABEL, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: newStars, log: newLog } }));
+        setApp((s) => ({ ...s, stars: aDiez(newStars), lastResult: { category: CAT_LABEL, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: aDiez(newStars), starsMax: 10, log: newLog } }));
         if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
         go("results");
       }
@@ -369,7 +373,7 @@ function GameScreen({ app, setApp, go }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {formatTime(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -527,7 +531,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Rondas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -626,7 +630,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Rondas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

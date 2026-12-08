@@ -2876,11 +2876,18 @@ const L7T2_ROUNDS = [
 // ⭐ = +1 por ELEMENTO resuelto bien; `isCorrect` de la ronda = ronda perfecta. Fallar
 // nunca resta.
 // ══════════════════════════════════════════════════════════════════
-function J12Game({ app, setApp, go, rounds }) {
+function J12Game({ app, setApp, go, rounds, crudo }) {
   const char = CHARACTERS.find((c) => c.id === app.character) || CHARACTERS[0];
   const catLabel = app.currentCatLabel || CAT_LABEL;
   const ROUNDS = rounds || L6T1_ROUNDS;
   const TOTAL = ROUNDS.length;
+  // ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Los ocho temas reparten
+  //   distinto por dentro (de 8 a 12 ⭐), así que el reporte enseñaba un número
+  //   suelto sin decir sobre cuánto. `crudo` es el máximo del tema (tabla
+  //   J12_CRUDO_POR_TEMA, la misma del CLAUDE.md) y `aDiez` lo escala: una
+  //   partida perfecta da 10 exacto.
+  const CRUDO = crudo || TOTAL;
+  const aDiez = (crudas) => Math.round((crudas * 10) / CRUDO);
   const [round, setRound] = useStateG(0);
   const [stars, setStars] = useStateG(0);
   const [log, setLog] = useStateG([]);
@@ -2912,8 +2919,10 @@ function J12Game({ app, setApp, go, rounds }) {
     const g = typeof gained === "number" ? gained : (isCorrect ? 1 : 0);
     const newLog = [...log, { idx: round + 1, isCorrect, ...entry }];
     const newStars = stars + g;
+    // Lo que sube la nota de 10 con esta ronda (no tiene por qué ser `g`).
+    const g10 = aDiez(newStars) - aDiez(stars);
     setLog(newLog); setStars(newStars);
-    if (g > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g }));
+    if (g10 > 0) setApp((s) => ({ ...s, stars: (s.stars || 0) + g10 }));
     // ⚠ El revelado dura MÁS SOLO EN LAS RONDAS QUE LO PIDEN, con  en su
     //   entrada del arreglo de rondas. Lo decidió así la autora el 2026-11-24: subirlo a
     //   todas alargaba partidas que ya estaban bien. Normal: 2 s acertando y 3,4 s
@@ -2922,7 +2931,7 @@ function J12Game({ app, setApp, go, rounds }) {
     const showFbAt = lento ? (isCorrect ? 1200 : 2600) : (isCorrect ? 900 : 2400);
     const advanceAt = showFbAt + (lento ? (isCorrect ? 2800 : 3000) : (isCorrect ? 1100 : 1000));
     // ⚠ En "¡UPS!" NUNCA se muestran estrellas, aunque la ronda haya dado algunas.
-    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
+    setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {
       setFeedback(null); setFeedbackMsg("");
       // ⚠ Aquí, NO en un efecto con [round]: un efecto del padre corre después del efecto
@@ -2931,7 +2940,7 @@ function J12Game({ app, setApp, go, rounds }) {
       if (round + 1 < TOTAL) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
-        setApp((s) => ({ ...s, stars: newStars, lastResult: { category: catLabel, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: newStars, log: newLog } }));
+        setApp((s) => ({ ...s, stars: aDiez(newStars), lastResult: { category: catLabel, solved, total: TOTAL, time: Math.floor((Date.now() - started.current) / 1000), starsEarned: aDiez(newStars), starsMax: 10, log: newLog } }));
         if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
         go("results");
       }
@@ -2952,7 +2961,7 @@ function J12Game({ app, setApp, go, rounds }) {
         <EdinunLogoMini size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-mono)", fontSize: 13, color: "#fce9a8" }}>⏱ {formatTime(elapsed)}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {stars}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "6px 12px", border: "1px solid rgba(242,194,96,0.4)", fontFamily: "var(--ed-font-display)", fontWeight: 600, color: "#fce9a8" }}>⭐ {aDiez(stars)}</div>
         </div>
       </div>
 
@@ -5481,10 +5490,14 @@ const L7T5_ROUNDS = [
 ];
 
 const J12_ROUNDS_POR_TEMA = { "l6-t1": L6T1_ROUNDS, "l6-t2": L6T2_ROUNDS, "l6-t3": L6T3_ROUNDS, "l7-t1": L7T1_ROUNDS, "l7-t2": L7T2_ROUNDS, "l7-t3": L7T3_ROUNDS, "l7-t4": L7T4_ROUNDS, "l7-t5": L7T5_ROUNDS };
+// ⚠ Lo que reparte cada tema por dentro — es el DENOMINADOR de la nota antes de
+//   llevarla a 10, y tiene que cuadrar con la tabla del CLAUDE.md. Si una ronda
+//   cambia sus ⭐, este número cambia con ella.
+const J12_CRUDO_POR_TEMA = { "l6-t1": 11, "l6-t2": 9, "l6-t3": 8, "l7-t1": 8, "l7-t2": 9, "l7-t3": 9, "l7-t4": 12, "l7-t5": 10 };
 function GameScreen({ app, setApp, go }) {
   const cat = app.currentCategory || "l6-t1";
   const rounds = J12_ROUNDS_POR_TEMA[cat] || L6T1_ROUNDS;
-  return <J12Game key={cat} app={app} setApp={setApp} go={go} rounds={rounds} />;
+  return <J12Game key={cat} app={app} setApp={setApp} go={go} rounds={rounds} crudo={J12_CRUDO_POR_TEMA[cat] || 11} />;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -5561,7 +5574,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Preguntas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -5660,7 +5673,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Preguntas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 

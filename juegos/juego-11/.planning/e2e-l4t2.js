@@ -171,7 +171,8 @@ async function partida(p, bien) {
     // Las estrellas se leen del propio reporte, del recuadro ESTRELLAS.
     const est = await p.evaluate(() => {
       const n = Array.from(document.querySelectorAll("div")).find((d) => d.textContent.trim().toLowerCase() === "estrellas");
-      return n && n.parentElement ? n.parentElement.textContent.replace(/estrellas/i, "").trim() : null;
+      const t = n && n.parentElement ? n.parentElement.textContent.replace(/estrellas/i, "").trim() : null;
+      const m = (t || "").match(/(\d+)/); return m ? Number(m[1]) : null;
     });
     const correctas = await p.evaluate(() => {
       const n = Array.from(document.querySelectorAll("div")).find((d) => d.textContent.trim().toLowerCase() === "correctas");
@@ -186,8 +187,8 @@ async function partida(p, bien) {
     // así que abajo se comprueba un RANGO, no un número exacto.
     const etiqueta = bien ? "PERFECTA" : "FALLADA";
     const n = parseInt(est, 10);
-    const ok = bien ? (n === 12 && correctas === "3") : (n >= 3 && n <= 5 && correctas === "0");
-    console.log(etiqueta + " → " + est + " ⭐ (se esperaba " + (bien ? "12" : "entre 3 y 5") + ")"
+    const ok = bien ? (n === 10 && correctas === "3") : (n >= 2 && n <= 5 && correctas === "0");
+    console.log(etiqueta + " → " + est + " ⭐ (se esperaba " + (bien ? "10" : "entre 2 y 5") + ")"
       + " · correctas " + correctas + "/3" + (ok ? "  ✓" : "  ✗ REVISAR"));
   }
 

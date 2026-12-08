@@ -717,6 +717,11 @@ function PortalToBody({ children }) {
 
 const CAT_LABEL = "Aprendiendo";   // chip del tema (elegido por la autora)
 const ROUNDS = 3;                  // 3 rondas por sesión (pedido de la autora)
+// ⚠ LA NOTA ES SIEMPRE SOBRE 10 (autora, 2026-12-08). Los cuatro temas de este
+//   juego reparten 1 ⭐ por acierto sobre totales distintos (3 rondas, las
+//   fichas del tablero, las preguntas del quiz...), así que el reporte decía un
+//   número suelto. `aDiez` lo lleva a la escala de 10: perfecto = 10 exacto.
+const aDiez = (crudas, maximo) => (maximo > 0 ? Math.round((crudas * 10) / maximo) : 0);
 
 // ─────────────────────────────────────────────────────────────
 // Banco: 12 personas que trabajan en la escuela — 6 del libro (TEMA 3
@@ -928,13 +933,14 @@ function PersonasGame({ app, setApp, go }) {
     } else {
       setApp((s) => ({
         ...s,
-        stars: newStars,
+        stars: aDiez(newStars, ROUNDS),
         lastResult: {
           category: app.currentCatLabel || CAT_LABEL,
           solved: newAciertos,
           total: ROUNDS,
           time: Math.floor((Date.now() - started.current) / 1000),
-          starsEarned: newStars,
+          starsEarned: aDiez(newStars, ROUNDS),
+          starsMax: 10,
           log: newLog,
         },
       }));
@@ -1218,7 +1224,7 @@ function PrintableReport({ studentName, res, dateStr, mm, ss, attemptedCount, ac
         <div style={printStyles.summary}>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Preguntas</div><div style={printStyles.cellV}>{attemptedCount} / {res.total}</div></div>
           <div style={printStyles.cell}><div style={printStyles.cellL}>Correctas</div><div style={printStyles.cellV}>{res.solved}</div></div>
-          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned}</div></div>
+          <div style={printStyles.cell}><div style={printStyles.cellL}>Estrellas</div><div style={printStyles.cellV}>{res.starsEarned} / {res.starsMax || 10}</div></div>
           <div style={{ ...printStyles.cell, ...printStyles.cellEmp }}><div style={printStyles.cellL}>Precisión</div><div style={printStyles.cellV}>{accuracy}%</div></div>
         </div>
         <div style={printStyles.foot}>EDINUN GAMES · Reporte generado automáticamente</div>
@@ -1323,7 +1329,7 @@ function ResultsScreen({ app, setApp, go }) {
           <div style={{ borderTop: "2px solid rgba(242,194,96,0.45)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, fontFamily: "var(--ed-font-ui)", fontSize: 11 }}>
             <SummaryCell label="Preguntas" value={`${attemptedCount} / ${totalEx}`} />
             <SummaryCell label="Correctas" value={`${res.solved}`} tone="#2ecc8f" />
-            <SummaryCell label="Estrellas" value={`${res.starsEarned}`} tone="#fce9a8" />
+            <SummaryCell label="Estrellas" value={`${res.starsEarned} / ${res.starsMax || 10}`} tone="#fce9a8" />
             <SummaryCell label="Precisión" value={`${accuracy}%`} tone="#fce9a8" emphasis />
           </div>
 
@@ -1591,13 +1597,14 @@ function TransporteGame({ app, setApp, go }) {
     const solved = logRef.current.filter((e) => e.isCorrect).length;
     setApp((s) => ({
       ...s,
-      stars: (s.stars || 0) + finalStars,
+      stars: (s.stars || 0) + aDiez(finalStars, logRef.current.length),
       lastResult: {
         category: app.currentCatLabel || "Medios de transporte",
         solved,
         total: logRef.current.length,
         time: Math.floor((Date.now() - started.current) / 1000),
-        starsEarned: finalStars,
+        starsEarned: aDiez(finalStars, logRef.current.length),
+        starsMax: 10,
         log: logRef.current.slice(),
       },
     }));
@@ -2374,12 +2381,12 @@ function EconomiaGame({ app, setApp, go }) {
   function finalize(finalStars) {
     const solved = logRef.current.filter((e) => e.isCorrect).length;
     setApp((s) => ({
-      ...s, stars: (s.stars || 0) + finalStars,
+      ...s, stars: (s.stars || 0) + aDiez(finalStars, logRef.current.length),
       lastResult: {
         category: app.currentCatLabel || "Economía",
         solved, total: logRef.current.length,
         time: Math.floor((Date.now() - started.current) / 1000),
-        starsEarned: finalStars, log: logRef.current.slice(),
+        starsEarned: aDiez(finalStars, logRef.current.length), starsMax: 10, log: logRef.current.slice(),
       },
     }));
     if (typeof incrementGamesCompleted === "function") incrementGamesCompleted();
@@ -2508,7 +2515,7 @@ function TriviaGame({ app, setApp, go }) {
         category: app.currentCatLabel || "Transporte y movilidad",
         solved: correctRef.current, total: quiz.length,
         time: Math.floor((Date.now() - started.current) / 1000),
-        starsEarned: correctRef.current, log: logRef.current.slice(),
+        starsEarned: aDiez(correctRef.current, quiz.length), starsMax: 10, log: logRef.current.slice(),
         score: scoreRef.current, maxRacha: maxRachaRef.current,
       },
     }));
