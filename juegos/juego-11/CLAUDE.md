@@ -571,6 +571,29 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     de los bornes **sean los mismos** tras 40 movimientos. Probada en rojo
     contra el código anterior: *6 de 6 bornes se remontaron*.
 
+### ⚠ La R2 dice ADÓNDE IBA cada territorio, no solo si se acertó
+
+Lo pidió la autora el 2026-12-09, con la R2 ya verificada delante: *"no tengo muy
+claro entonces qué sería correcto y qué sería incorrecto"*. El color decía si había
+acertado, pero no **qué había que hacer** con cada territorio: un rojo en el mapa se
+podía leer igual como *"este no se cedió"* que como *"te faltó entregarlo"*.
+
+Al verificar, cada territorio añade una segunda línea — **«iba a EE. UU.»** o
+**«se quedaba»** (`J11_L10_DESTINO`, un solo sitio para las dos frases) — en el mapa
+y en el panel. El ✓/✗ sigue diciendo si acertó; la línea dice la respuesta. En los
+fallados va en verde, que es la corrección (regla 33); en los acertados, en blanco
+apagado, para que no compita.
+
+⚠ **Tres cosas que se midieron y hay que volver a medir si se toca:**
+- El `dy` de la segunda línea es **11.5** y el rótulo sube 6: con 10 las cajas de
+  las dos líneas **del mismo rótulo** se tocaban y `espacios-l10t2.js` lo cantaba.
+- El panel tiene **alto fijo** y recorta: la ficha se encoge con `PANEL_FICHA` según
+  cuántas haya. Entregando las seis cortaba **54 px ya antes de este cambio** (113
+  con él) y nadie lo había visto, porque las sondas solo entregaban los cedidos.
+- Lo comprueba `.planning/destino-l10t2.js`, que juega MEZCLADO (algún cedido
+  dejado en el mapa y algún no-cedido entregado) y con `TODOS=1` entrega los seis.
+  Probada en rojo invirtiendo la frase: 6 fallos.
+
 ### ⚠ El orden NO cuenta, pero el revelado sí es por casilla
 
 Lo preguntó la autora el 2026-12-09 mirando la R1: *"¿aquí depende el orden en que

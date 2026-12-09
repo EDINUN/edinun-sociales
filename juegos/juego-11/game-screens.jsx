@@ -4540,6 +4540,14 @@ function J11L10Pieza({ nombre, alto, relleno, borde }) {
   );
 }
 
+// ⚠ LO PIDIO LA AUTORA el 2026-12-09, mirando la R2 verificada: "no tengo muy
+//   claro entonces que seria correcto y que seria incorrecto". El color decia si
+//   habia acertado, pero no QUE habia que hacer con cada territorio: un rojo en el
+//   mapa se podia leer como "este no se cedio" igual que como "te falto entregarlo".
+//   La segunda linea dice la respuesta; el ✓/✗ sigue diciendo si acerto. Palabras
+//   del estudiante, no del libro (regla 31).
+function J11_L10_DESTINO(cedido) { return cedido ? "iba a EE. UU." : "se quedaba"; }
+
 function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   const [pide] = useStateG(j11L10T2R2Build);
   const [entregado, setEntregado] = useStateG([]);   // nombres que pasaron a EE. UU., en orden
@@ -4619,6 +4627,17 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   //   El viewBox no se toca: la forma es la misma, solo se dibuja mas grande.
   const MW = Math.round(M.w * 1.03), MH = Math.round(M.h * 1.03);
   const enPanel = pide.enJuego.filter(estaEntregado);
+  // ⚠ El panel tiene alto FIJO (el del mapa) y recorta lo que sobra, asi que la
+  //   ficha se encoge segun cuantas haya. Con las seis entregadas y alto fijo 34
+  //   cortaba 54 px ANTES de la linea de destino, y 113 con ella: un recorte que
+  //   nadie habia medido porque las sondas entregaban solo los cedidos. Lo mide
+  //   .planning/destino-l10t2.js con TODOS=1.
+  const PANEL_GAP = enPanel.length >= 5 ? 3 : 5;
+  const PANEL_TEXTO = verificado ? 21 : 11;   // rotulo (+ linea de destino)
+  const PANEL_FICHA = Math.max(
+    14,
+    Math.min(34, Math.floor((MH - 12 - 26 - (Math.max(1, enPanel.length) - 1) * PANEL_GAP) / Math.max(1, enPanel.length)) - PANEL_TEXTO)
+  );
 
   // Color final de cada territorio: ámbar mientras se juega (regla 20), y al
   // verificar verde si su lado es el que tocaba, rojo si no.
@@ -4674,9 +4693,14 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
               const ok = verificado && esCedido(n) === estaEntregado(n);
               const mal = verificado && !ok;
               return (
-                <text key={n} data-qa="rotulo" x={p.cx} y={p.cy} textAnchor="middle" dominantBaseline="middle"
+                <text key={n} data-qa="rotulo" data-nombre={n} x={p.cx} y={verificado ? p.cy - 6 : p.cy} textAnchor="middle" dominantBaseline="middle"
                   style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, fill: "#fff", paintOrder: "stroke", stroke: "rgba(0,0,0,0.75)", strokeWidth: 2.6, pointerEvents: "none" }}>
-                  {(mal ? "✗ " : ok ? "✓ " : "") + j11L10Rot(n)}
+                  <tspan x={p.cx}>{(mal ? "✗ " : ok ? "✓ " : "") + j11L10Rot(n)}</tspan>
+                  {verificado && (
+                    <tspan x={p.cx} dy={11.5} data-qa="destino" style={{ fontSize: 8, fontWeight: 900, fill: mal ? "#8ef0c4" : "rgba(255,255,255,0.75)" }}>
+                      {J11_L10_DESTINO(esCedido(n))}
+                    </tspan>
+                  )}
                 </text>
               );
             })}
@@ -4689,7 +4713,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
           width: 118, height: MH, boxSizing: "border-box", borderRadius: 10,
           border: "2px " + (arrastre && arrastre.apunta ? "solid #4fd8ff" : "dashed rgba(242,194,96,0.5)"),
           background: arrastre && arrastre.apunta ? "rgba(79,216,255,0.18)" : "rgba(0,0,0,0.3)",
-          padding: "6px 5px", display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
+          padding: "6px 5px", display: "flex", flexDirection: "column", alignItems: "center", gap: PANEL_GAP,
           boxShadow: arrastre && arrastre.apunta ? "0 0 0 3px rgba(79,216,255,0.3)" : "none", overflow: "hidden",
         }}>
           <div className="ed-label" style={{ fontSize: 9, color: "#fce9a8", textAlign: "center", lineHeight: 1.2 }}>ESTADOS<br />UNIDOS</div>
@@ -4706,10 +4730,15 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                 onPointerMove={function (e) { e.stopPropagation(); mover(e); }}
                 onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, cursor: verificado ? "default" : "pointer", touchAction: "none", opacity: arrastre && arrastre.n === n ? 0.25 : 1 }}>
-                <J11L10Pieza nombre={n} alto={34} relleno={c.f} borde={c.s} />
+                <J11L10Pieza nombre={n} alto={PANEL_FICHA} relleno={c.f} borde={c.s} />
                 <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.1, color: verificado ? (esCedido(n) ? "#8ef0c4" : "#ffb3b3") : "#fce9a8", textAlign: "center" }}>
                   {(verificado ? (esCedido(n) ? "✓ " : "✗ ") : "") + j11L10Rot(n)}
                 </div>
+                {verificado && (
+                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: esCedido(n) ? "rgba(255,255,255,0.75)" : "#8ef0c4" }}>
+                    {J11_L10_DESTINO(esCedido(n))}
+                  </div>
+                )}
               </div>
             );
           })}
