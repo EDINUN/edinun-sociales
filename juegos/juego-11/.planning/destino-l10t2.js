@@ -108,6 +108,23 @@ async function entrar(p) {
     else console.log("  ✓ " + v.donde + "  " + (simbolo ? simbolo + " " : "") + n + (dicho ? "  «" + dicho + "»" : "  (sin frase)"));
   });
 
+  // ⚠ LO PIDIO LA AUTORA el 2026-12-09: "los paises que se quedan en el mapa no
+  //   deberian pintarse de verde". Acertar sin hacer nada no se premia: se quedan
+  //   del color del resto de Mexico.
+  const enMapa = await p.evaluate(function () {
+    const out = [];
+    document.querySelectorAll("[data-qa=pieza]").forEach(function (e) {
+      if (e.getAttribute("data-entregado") === "1") return;
+      out.push({ n: e.getAttribute("data-nombre"), fill: e.getAttribute("fill") });
+    });
+    return out;
+  });
+  enMapa.forEach(function (x) {
+    if (/2ecc8f/i.test(x.fill)) { console.log("  ✗ [" + x.n + "] se queda en el mapa y está pintado de VERDE"); fallos++; }
+    else if (/ff6b6b/i.test(x.fill)) { console.log("  ✗ [" + x.n + "] se queda en el mapa y está pintado de ROJO"); fallos++; }
+    else console.log("  ✓ [" + x.n + "] se queda en el mapa, sin color");
+  });
+
   // ⚠ Los rotulos del mapa viven DENTRO del SVG: el medidor general de solapes
   //   no los ve. La segunda linea los hace mas altos, asi que se comparan aqui
   //   todas las parejas con su caja real.

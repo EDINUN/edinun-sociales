@@ -576,8 +576,15 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   //   como el revelado: sobre este fondo, translucido no distingue nada.
   function pinta(n) {
     const enJuego = pide.enJuego.indexOf(n) >= 0;
-    if (!enJuego) return { f: "rgba(255,255,255,0.07)", s: "rgba(255,255,255,0.16)" };
+    const NEUTRO = { f: "rgba(255,255,255,0.07)", s: "rgba(255,255,255,0.16)" };
+    if (!enJuego) return NEUTRO;
     if (!verificado) return { f: "#f2c260", s: "#fff3cf" };
+    // ⚠ LO PIDIO LA AUTORA el 2026-12-09: "los países que se quedan en el mapa no
+    //   deberían pintarse de verde". Es la misma regla de siempre: acertar SIN
+    //   HACER NADA no se premia. El que se queda y hacia bien en quedarse se pinta
+    //   como el resto de Mexico, que es justo lo que quiere decir: siguio siendo
+    //   mexicano. Verde y rojo quedan para lo que ella movio o dejo de mover.
+    if (!estaEntregado(n) && !esCedido(n)) return NEUTRO;
     const ok = esCedido(n) === estaEntregado(n);
     return ok ? { f: "#2ecc8f", s: "#d6fff0" } : { f: "#ff6b6b", s: "#ffe0e0" };
   }

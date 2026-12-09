@@ -168,12 +168,18 @@ ronda nueva:
 | Acertó **haciendo algo** | **✓**, y nada más |
 | Se equivocó haciendo algo | **✗** en rojo (y, si hace falta, por qué) |
 | **Le faltó** hacer algo | **✗** en rojo + **«te faltó»** |
-| Acertó **no haciendo nada** | **nada**: ni ✓, ni verde, ni palabras |
+| Acertó **no haciendo nada** | **nada**: ni ✓, ni verde, ni palabras, **ni color en la pieza** |
 
 ⚠ La última fila es la que estaba mal en tres sitios. Un ✓ verde sobre algo que el
 chico **nunca tocó** lo lee como *"bien hecho"* y no lo es: no hizo nada. Y en el
 Libro 9 · Tema 1 era peor todavía — lo acertado y **lo olvidado** se pintaban del
 mismo verde, así que no había forma de saber qué le faltó.
+
+⚠ **Y eso incluye el COLOR de la pieza, no solo su rótulo.** La autora volvió sobre
+la R2 el mismo día: *"los países que se quedan en el mapa no deberían pintarse de
+verde"*. Un territorio que siguió siendo mexicano se pinta ahora **como el resto de
+México** — que es justo lo que significa. El verde y el rojo quedan para lo que ella
+movió o dejó de mover.
 
 Arreglado en: **L10T2 R1** (bandeja), **L10T2 R2** (mapa y panel), **L9T1 R3** (pintar
 la Gran Colombia: el verde es solo de lo que pintó, y lo que faltó va rojo **a rayas**
