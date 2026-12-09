@@ -18,7 +18,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **Libro 4** | 1 | 1º naranja | **8** | ✅ 3 rondas · 12 ⭐ |
 | **Libro 8** | 1 | 2º amarillo | **12** | ✅ 3 rondas · 9 ⭐ |
 | **Libro 9** | 2 | 3º azul | **13** | ✅ los dos temas · 9 ⭐ y 11 ⭐ |
-| **Libro 10** | 3 | 4º violeta | **14** | 🟡 2 de 3 temas · 10 ⭐ y 10 ⭐ |
+| **Libro 10** | 3 | 4º violeta | **14** | ✅ los tres temas · 10 ⭐ cada uno |
 
 | Libro · Tema | id | Edad | Estado |
 |---|---|:--:|---|
@@ -28,6 +28,7 @@ del elenco (`memory/orden-personajes.md`: 11 mod 4 = 3), **no por temática**.
 | **9 · 1. El sentido de las revoluciones independentistas de América Latina** (D.C.D. CS.4.1.35) | `l9-t2` | **13** | ✅ 3 rondas · 11 ⭐ |
 | **10 · Tema 1 del juego · Tema 3 del libro: Estados nacionales latinoamericanos** (D.C.D. CS.4.1.42) | `l10-t1` | **14** | ✅ 3 rondas · 10 ⭐ |
 | **10 · Tema 2 del juego · Tema 2 del libro: Fronteras en América Latina** (D.C.D. CS.4.1.44) | `l10-t2` | **14** | ✅ 3 rondas · 10 ⭐ |
+| **10 · Tema 3 del juego · Tema 4 del libro: Dictaduras en Latinoamérica** (D.C.D. CS.4.1.56) | `l10-t3` | **14** | ✅ 3 rondas · 10 ⭐ |
 
 ✅ **El orden del Libro 10 lo fijó la autora el 2026-12-08:** *"este es el tema 2 y punto,
 debe aparecer en el segundo botón del libro 10"*. **"Fronteras en América Latina" va en el
@@ -80,6 +81,11 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
 | **10 · T1** | girar una llave | empujar dos mitades hasta que se encuentran | pintar zonas del mapa con un pincel |
 | **10 · T2** | apilar bloques | entregar un trozo de territorio | tender un cable |
+| **10 · T3** | colgar una ficha de un gancho | estirar una banda sobre una regla de años | enganchar un eslabón en la cadena |
+
+✅ **LOS NUEVE VERBOS DEL LIBRO 10 ESTÁN CERRADOS** (2026-12-09) y son distintos
+entre sí. Si algún día se añade un cuarto tema a este libro, hay que inventar tres
+manos más: ninguna de estas nueve vale.
 
 > ✅ **EL CHOQUE DEL LIBRO 9 SE RESOLVIÓ el 2026-12-04.** La R1 del Tema 2 arrastra
 > una palanca y la R1 del Tema 1 arrastraba un año por una barra: **era la misma mano**.
@@ -113,6 +119,7 @@ cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) \
     $P/rondas-l4t2.jsx <(echo) $P/rondas-l8t4.jsx <(echo) \
     $P/rondas-l9t1.jsx <(echo) $P/rondas-l9t2.jsx <(echo) \
     $P/rondas-l10t1.jsx <(echo) $P/rondas-l10t2.jsx <(echo) \
+    $P/rondas-l10t3.jsx <(echo) \
     $P/orquestador.jsx <(echo) $P/despacho.jsx <(echo) \
     $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js
@@ -584,9 +591,25 @@ hizo ella. Lo propuso ella misma: *"lo que arrastro, que ahí se muestre si es
 correcto o no, y si me faltó alguno, que se muestre que me faltó de seleccionar"*.
 
 Así que la línea habla de **su jugada** (`J11_L10_VEREDICTO`, un solo sitio para las
-cuatro frases): **«bien entregado»**, **«no se cedía»**, **«te faltó entregarlo»** o
-**«bien dejado»**. En los fallados va en verde, que es la corrección (regla 33); en
-los acertados, en blanco apagado, para que no compita.
+frases). Y lo afinó en la pasada siguiente: *"qué es eso de bien dejado, está bien
+feo; lo que dice bien entregado solo quiero que tenga un visto y ya, y los que me
+faltan que diga te faltó y con una x; además los que se quedan en el mapa deberían
+quedarse ahí sin ningún visto ni nada"*. Queda así:
+
+| Lo que hizo | Dónde acaba | Qué se ve |
+|---|---|---|
+| Entregó uno cedido | panel | **✓** y nada más |
+| Entregó uno que no se cedía | panel | **✗** + «no se cedía» |
+| Dejó uno cedido | panel (viaja) | **✗** + «te faltó» |
+| Dejó uno que no se cedía | mapa | **el nombre solo**, sin símbolo ni frase |
+
+⚠ **Solo habla lo que necesita explicación.** `J11_L10_VEREDICTO` devuelve **cadena
+vacía** en los dos casos que no la necesitan, y con cadena vacía no se pinta ni la
+línea ni el hueco que ocupaba. El acierto lo dice el ✓.
+
+⚠ **El símbolo va por ACIERTO, no por si el territorio se cedió.** Iba por `esCedido`
+y por eso un cedido que faltaba salía con **✓** junto a «te faltó entregarlo» — la
+autora lo vio en pantalla el 2026-12-09. Lo caza la sonda.
 
 Y al verificar, **los cedidos que se quedaron en el mapa VIAJAN al panel** con su ✗
 (`enElPanel()`). Queda: **panel = lo que salió de México y lo que debía salir**,
@@ -645,6 +668,87 @@ ni inventar ítems para engordar los bancos (regla 10).
 quedan EXACTAMENTE los k que hacen falta, sale siempre el complemento del anterior y
 el juego alterna entre dos grupos fijos.
 
+### Libro 10 · Tema 3 — `L10T3_ROUNDS` (3 rondas, 3 verbos)
+
+Material: libro **pp. 125-129** + cuaderno **p. 101**. D.C.D. **CS.4.1.56**. **Edad 14.**
+**⭐ 4 + 3 + 3 = 10 JUSTAS**, como el Tema 2: el motor no tiene que escalar nada.
+
+⚠ **En el libro se rotula TEMA 4** ("Dictaduras en Latinoamérica"); en el juego es el
+**tercer botón** del Libro 10 porque es el tercero que se construyó. Mismo criterio que
+`l10-t1` (Tema 3 del libro) y que `l9-t1`.
+
+⚠ **EL CUADERNO SE EQUIVOCA Y AQUÍ SE CORRIGE.** El ejercicio 1 de la p. 101 une
+**"João Goulart → Brasil"**, pero Goulart es el presidente **derrocado** en 1964, no el
+dictador: el propio libro (p. 128) dice que quien tomó el control fue **Humberto Castelo
+Branco**. El juego usa Castelo Branco. **Se le avisó a la autora el 2026-12-09 ANTES de
+construir y lo aprobó.** Si alguien "arregla" esto para que cuadre con el cuaderno, está
+enseñando algo que el libro desmiente dos páginas después.
+
+⚠ **EL TEMA ES DURO** — desapariciones, torturas, asesinatos. Las tres manos son de
+**archivo, calendario y cadena de causas**: se guarda, se fecha y se razona. Ninguna
+"juega" con la represión, y las frases son del libro, sin detalle gratuito.
+
+- **R1 `L10T3R1Archivo` — COLGAR una ficha de un gancho + ¡VERIFICAR!.** Cuatro ganchos
+  con el nombre de un país y cuatro fichas con el nombre de un dictador. **+1 ⭐ por
+  ficha bien colgada.**
+  - ⚠ **NO SE UNE CON LÍNEAS**, aunque el cuaderno lo plantee con flechas: tender una
+    línea de un punto a otro **YA es la R3 del Tema 2** de este mismo libro.
+  - ⚠ **Todo se descuelga**: un toque seco sobre la ficha colgada la devuelve a la
+    bandeja (umbral de 7 px, el mismo que el resto del juego); BORRAR las quita todas.
+  - ⚠ La ficha **aterriza** con `element.animate()` desde donde la soltó el dedo.
+  - ⚠ Al revelar, el gancho fallado enseña **debajo, en verde, quién iba ahí**, sin
+    borrar lo que colgó el niño — se ven los dos (regla 33).
+  - **Variedad: 4 de un banco de 6 → 15 repartos.** Cap 1, **nunca 2**: con cap 2 sobre
+    un banco de 6 para sacar 4 saldría siempre el complemento del reparto anterior.
+
+- **R2 `L10T3R2Bandas` — ESTIRAR una banda sobre una regla de años + ¡VERIFICAR!.**
+  Una regla de 1950 a 2000 y tres dictaduras; se coge cada banda por un tirador y se
+  estira hasta el año. **+1 ⭐ por banda** (hay que acertar **los dos** extremos).
+  - ⚠ **NO HAY OPCIONES QUE ELEGIR**: la respuesta es **CUÁNTO, no CUÁL**, igual que la
+    R1 del Libro 4. Es lo contrario de un test. **Margen de ±1 año** en cada extremo.
+  - ⚠ **ARGENTINA NO ENTRA, a propósito**: la p. 125 da el golpe (1976) pero del final
+    solo dice *"finalmente cedió el poder"*, sin año. No se inventa (regla 10). Las
+    cinco que sí están tienen **las dos fechas escritas**: Chile 1973-1990, Paraguay
+    1954-1989, Uruguay 1973-1985, Brasil 1964-1984, Ecuador 1972-1979.
+  - ⚠ **Las tres bandas arrancan en el MISMO trozo (1974-1978)**. Un arranque distinto
+    por banda sería una pista, y ni 1974 ni 1978 son respuesta de ninguna.
+  - ⚠ **El año sale del rect REAL de la regla**, no de píxeles de maquetación: el lienzo
+    va escalado con `transform: scale()`.
+  - ⚠ `listo` apaga ¡VERIFICAR! hasta que **las tres se han movido**: si no, se podría
+    verificar con los tres trozos de arranque puestos.
+  - ⚠ Al revelar, la banda de verdad se pinta **encima, en verde discontinuo**, con sus
+    dos años — así se ve en qué se pasó, no solo que falló.
+
+- **R3 `L10T3R3Cadena` — ENGANCHAR un eslabón donde continúa la cadena + ¡VERIFICAR!.**
+  Los tres primeros párrafos de la p. 125 son una cadena de causas de seis eslabones;
+  tres vienen puestos y tres están en la bandeja. **+1 ⭐ por eslabón.**
+  - ⚠ **NO ES UNA LÍNEA DE TIEMPO** (que es la R2 del Libro 9 · Tema 2): aquí no se
+    ordena por fecha sino por **causa**. El primer eslabón viene siempre puesto, para
+    que la cadena tenga de dónde colgar.
+  - **Variedad: 3 huecos de las posiciones 1-5 → 10 repartos.**
+  - ⚠ **EL ESTADO MÁS ALTO NO ES EL REVELADO, ES EL INICIAL.** Con la cadena rota los
+    tres eslabones están en la bandeja; con fichas de 212 px se apilaban en **tres
+    filas** y la ronda medía **462 de 462** — el carril entero, sin un píxel de aire.
+    A 188 px caben dos por fila. Y al revelar, el eslabón de unión se encoge de 10 a
+    6 px: sin eso, las tres cajas verdes volvían a llegar a 462.
+
+### ⚠ Las tres rondas miden casi lo mismo (regla 34)
+
+Medido con `huecos-l10t3.js` y `espacios-l10t3.js` en tres viewports:
+**R1 408 · R2 411 · R3 415** de los 462 del carril (R3 revelada, 427), y **452 de 470**
+de ancho las tres. **Las bandejas del fondo miden 410, no 452**: a 452 pisaban el nombre
+de Sisa, que llega hasta x=228. Cero solapes en los nueve estados.
+
+### ⚠ Lo que queda fuera del Tema 3 del Libro 10
+
+- **TODAS las fotos de las pp. 125-129**: son **personas reales** (Videla, Pinochet,
+  Allende, Bordaberry, Stroessner, Rodríguez Lara, Somoza, Romero, Garzón y las Madres
+  de Plaza de Mayo). Ni se usan ni se generan caras. Los **nombres sí** se usan.
+- **La opción múltiple del cuaderno (p. 101, ej. 2)**: es un quiz tal cual.
+- **"Mi experiencia con Arte"** (Isabel Allende, p. 127): es lectura, no mano.
+- **Centroamérica (p. 129)**: nombra figuras y víctimas, pero sin las dos fechas que
+  pide la R2 ni pares limpios para la R1. Queda disponible si hiciera falta ampliar.
+
 ## Fuera del juego, a propósito
 
 - **La foto de la reunión de la p. 117**: son **personas reales**. Ni se usa ni se genera.
@@ -696,6 +800,12 @@ node .planning/espacios-l10t2.js  # aire del carril y solapes, 9 estados × 3 vi
 node .planning/anclas-l10t2.js    # ¿cada rótulo cae dentro de su territorio y sin pisar a otro?
 node .planning/variedad-l10t2.js  # ¿se repite el ejercicio al recargar?
 node .planning/humo-l10t2.js      # arranque rápido
+
+node .planning/e2e-l10t3.js       # Libro 10 · Tema 3: perfecta (10 ⭐) y fallada (0 ⭐)
+node .planning/espacios-l10t3.js  # aire del carril y solapes, 9 estados × 3 viewports
+node .planning/huecos-l10t3.js    # ¿llena cada ronda el carril de 470×462?
+node .planning/variedad-l10t3.js  # ¿se repite el ejercicio al recargar?
+node .planning/humo-l10t3.js      # arranque rápido
 
 node ../_PLANTILLA/.planning/format-lint.js juego-11
 node ../_PLANTILLA/.planning/qa-visual.js juego-11

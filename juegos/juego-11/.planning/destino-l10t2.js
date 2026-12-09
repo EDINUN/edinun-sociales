@@ -91,14 +91,21 @@ async function entrar(p) {
     const n = v.n;
     if (!n || enJuego.indexOf(n) < 0) { console.log("  ✗ rotulo sin territorio: " + JSON.stringify(v)); fallos++; return; }
     const cedido = cedidos.indexOf(n) >= 0, entregado = entrego.indexOf(n) >= 0;
-    const esperado = entregado ? (cedido ? "bien entregado" : "no se cedía") : (cedido ? "te faltó entregarlo" : "bien dejado");
+    // ⚠ El acierto no lleva frase: lo dice el ✓. Lo que se queda en el mapa no
+    //   lleva ni frase ni simbolo. Solo habla lo que necesita explicacion.
+    const esperado = entregado ? (cedido ? "" : "no se cedía") : (cedido ? "te faltó" : "");
     // ⚠ Al verificar, lo cedido vive en el PANEL aunque no se haya entregado:
     //   los que faltaron viajan alli. Lo que se quedo en el mapa es lo NO cedido.
     const dondeToca = cedido || entregado ? "panel" : "mapa";
     if (v.donde !== dondeToca) { console.log("  ✗ " + n + " aparece en el " + v.donde + " y tocaba el " + dondeToca); fallos++; }
-    if (!v.destino) { console.log("  ✗ " + v.donde + "  [" + limpio(v.nombre) + "] no dice adonde iba"); fallos++; }
-    else if (v.destino.trim() !== esperado) { console.log("  ✗ " + v.donde + "  [" + limpio(v.nombre) + "] dice «" + v.destino + "» y debia decir «" + esperado + "»"); fallos++; }
-    else console.log("  ✓ " + v.donde + "  " + limpio(v.nombre) + " → «" + v.destino.trim() + "»");
+    const dicho = (v.destino || "").trim();
+    if (dicho !== esperado) { console.log("  ✗ " + v.donde + "  [" + limpio(v.nombre) + "] dice «" + dicho + "» y debia decir «" + esperado + "»"); fallos++; }
+    // El simbolo va por ACIERTO, no por si se cedio: un cedido que falto lleva ✗.
+    const simbolo = v.nombre.indexOf("✓") >= 0 ? "✓" : v.nombre.indexOf("✗") >= 0 ? "✗" : "";
+    const simboloToca = cedido === entregado ? "✓" : "✗";
+    if (v.donde === "mapa" && simbolo) { console.log("  ✗ " + n + " se queda en el mapa y lleva un " + simbolo + ": no debia llevar nada"); fallos++; }
+    else if (v.donde === "panel" && simbolo !== simboloToca) { console.log("  ✗ " + n + " lleva " + (simbolo || "nada") + " y le tocaba " + simboloToca); fallos++; }
+    else console.log("  ✓ " + v.donde + "  " + (simbolo ? simbolo + " " : "") + n + (dicho ? "  «" + dicho + "»" : "  (sin frase)"));
   });
 
   // ⚠ Los rotulos del mapa viven DENTRO del SVG: el medidor general de solapes

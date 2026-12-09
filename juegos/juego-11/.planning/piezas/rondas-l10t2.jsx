@@ -454,9 +454,15 @@ function J11L10Pieza({ nombre, alto, relleno, borde }) {
 //   propuso ella misma: "lo que arrastro, que ahi se muestre si es correcto o no,
 //   y si me falto alguno, que se muestre que me falto de seleccionar". La frase
 //   habla de SU jugada. Palabras del estudiante, no del libro (regla 31).
+// ⚠ LO AFINO LA AUTORA el 2026-12-09: "que es eso de bien dejado, esta bien feo;
+//   lo que dice bien entregado solo quiero que tenga un visto y ya, y los que me
+//   faltan que diga te falto y con una x; ademas los que se quedan en el mapa
+//   deberian quedarse ahi sin ningun visto ni nada". Asi que SOLO habla lo que
+//   necesita explicacion: el acierto se dice con el ✓, y lo que quedo en su sitio
+//   no se dice de ninguna manera. Cadena vacia = ni linea ni simbolo.
 function J11_L10_VEREDICTO(cedido, entregado) {
-  if (entregado) return cedido ? "bien entregado" : "no se cedía";
-  return cedido ? "te faltó entregarlo" : "bien dejado";
+  if (entregado) return cedido ? "" : "no se cedía";
+  return cedido ? "te faltó" : "";
 }
 
 function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
@@ -551,7 +557,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   //   nadie habia medido porque las sondas entregaban solo los cedidos. Lo mide
   //   .planning/destino-l10t2.js con TODOS=1.
   const PANEL_GAP = enPanel.length >= 5 ? 3 : 5;
-  const PANEL_TEXTO = verificado ? 31 : 11;   // rotulo + veredicto (que parte en dos renglones)
+  const PANEL_TEXTO = verificado ? 21 : 11;   // rotulo + veredicto ("te falto" / "no se cedia" caben en un renglon)
   const PANEL_FICHA = Math.max(
     14,
     Math.min(34, Math.floor((MH - 12 - 26 - (Math.max(1, enPanel.length) - 1) * PANEL_GAP) / Math.max(1, enPanel.length)) - PANEL_TEXTO)
@@ -611,11 +617,11 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
               const ok = verificado && esCedido(n) === estaEntregado(n);
               const mal = verificado && !ok;
               return (
-                <text key={n} data-qa="rotulo" data-nombre={n} x={p.cx} y={verificado ? p.cy - 6 : p.cy} textAnchor="middle" dominantBaseline="middle"
+                <text key={n} data-qa="rotulo" data-nombre={n} x={p.cx} y={verificado && J11_L10_VEREDICTO(esCedido(n), estaEntregado(n)) ? p.cy - 6 : p.cy} textAnchor="middle" dominantBaseline="middle"
                   style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, fill: "#fff", paintOrder: "stroke", stroke: "rgba(0,0,0,0.75)", strokeWidth: 2.6, pointerEvents: "none" }}>
-                  <tspan x={p.cx}>{(mal ? "✗ " : ok ? "✓ " : "") + j11L10Rot(n)}</tspan>
-                  {verificado && (
-                    <tspan x={p.cx} dy={11.5} data-qa="destino" style={{ fontSize: 8, fontWeight: 900, fill: mal ? "#8ef0c4" : "rgba(255,255,255,0.75)" }}>
+                  <tspan x={p.cx}>{(mal ? "✗ " : "") + j11L10Rot(n)}</tspan>
+                  {verificado && !!J11_L10_VEREDICTO(esCedido(n), estaEntregado(n)) && (
+                    <tspan x={p.cx} dy={11.5} data-qa="destino" style={{ fontSize: 8, fontWeight: 900, fill: "#8ef0c4" }}>
                       {J11_L10_VEREDICTO(esCedido(n), estaEntregado(n))}
                     </tspan>
                   )}
@@ -649,11 +655,11 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                 onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, cursor: verificado ? "default" : "pointer", touchAction: "none", opacity: arrastre && arrastre.n === n ? 0.25 : 1 }}>
                 <J11L10Pieza nombre={n} alto={PANEL_FICHA} relleno={c.f} borde={c.s} />
-                <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.1, color: verificado ? (esCedido(n) ? "#8ef0c4" : "#ffb3b3") : "#fce9a8", textAlign: "center" }}>
-                  {(verificado ? (esCedido(n) ? "✓ " : "✗ ") : "") + j11L10Rot(n)}
+                <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.1, color: verificado ? (esCedido(n) === estaEntregado(n) ? "#8ef0c4" : "#ffb3b3") : "#fce9a8", textAlign: "center" }}>
+                  {(verificado ? (esCedido(n) === estaEntregado(n) ? "✓ " : "✗ ") : "") + j11L10Rot(n)}
                 </div>
-                {verificado && (
-                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: esCedido(n) === estaEntregado(n) ? "rgba(255,255,255,0.75)" : "#8ef0c4" }}>
+                {verificado && !!J11_L10_VEREDICTO(esCedido(n), estaEntregado(n)) && (
+                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: "#8ef0c4" }}>
                     {J11_L10_VEREDICTO(esCedido(n), estaEntregado(n))}
                   </div>
                 )}
