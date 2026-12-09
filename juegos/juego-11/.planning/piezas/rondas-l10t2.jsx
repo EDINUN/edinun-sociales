@@ -322,12 +322,17 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
               const bienFuera = b.nivel === "fuera";
               return (
                 <div key={b.n} data-qa="sobra" data-nombre={b.n} data-bien={bienFuera ? "1" : "0"} style={{
+                  // ⚠ LO PIDIO LA AUTORA el 2026-12-09: "el pais que no va en ningun
+                  //   lugar solo dejalo ahi sin marcar ni colorear". Antes salia en
+                  //   VERDE con ✓, y ese ✓ premiaba algo que ella no habia hecho:
+                  //   nunca toco Mexico, se quedo ahi solo. Mismo criterio que la R2:
+                  //   solo habla lo que necesita explicacion.
                   padding: "4px 8px", borderRadius: 7, boxSizing: "border-box",
-                  background: bienFuera ? "linear-gradient(180deg,#8ef0c4,#2ecc8f)" : "linear-gradient(180deg,#ffb3b3,#ff6b6b)",
-                  border: "2px solid " + (bienFuera ? "#1b9c6c" : "#c4392f"),
+                  background: bienFuera ? "rgba(0,0,0,0.3)" : "linear-gradient(180deg,#ffb3b3,#ff6b6b)",
+                  border: "2px solid " + (bienFuera ? "rgba(255,255,255,0.18)" : "#c4392f"),
                   fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10.5, lineHeight: 1.15,
-                  color: bienFuera ? "#06381f" : "#4a0f0f",
-                }}>{(bienFuera ? "✓ " : "✗ ") + b.n}</div>
+                  color: bienFuera ? "rgba(255,255,255,0.55)" : "#4a0f0f",
+                }}>{(bienFuera ? "" : "✗ ") + b.n}</div>
               );
             })}
             {sobran.some(function (b) { return b.nivel === "fuera"; }) && (

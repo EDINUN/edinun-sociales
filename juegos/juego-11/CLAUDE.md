@@ -81,7 +81,7 @@ vez de reciclar — se propone en boceto ASCII y se espera el OK antes de constr
 | **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
 | **10 · T1** | girar una llave | empujar dos mitades hasta que se encuentran | pintar zonas del mapa con un pincel |
 | **10 · T2** | apilar bloques | entregar un trozo de territorio | tender un cable |
-| **10 · T3** | colgar una ficha de un gancho | estirar una banda sobre una regla de años | enganchar un eslabón en la cadena |
+| **10 · T3** | colgar una ficha de un gancho | estirar una banda sobre una regla de años | intercambiar dos fichas de dominó tocándolas |
 
 ✅ **LOS NUEVE VERBOS DEL LIBRO 10 ESTÁN CERRADOS** (2026-12-09) y son distintos
 entre sí. Si algún día se añade un cuarto tema a este libro, hay que inventar tres
@@ -634,6 +634,26 @@ corta. Si alguien vuelve a plantearlo, esto es lo que hay detrás.
   seis y `NADA=1` entrega solo uno equivocado (con cero no deja verificar).
   Probada en rojo invirtiendo la frase: 6 fallos.
 
+### ⚠ En la bandeja de la R1, el país que sobra no se marca
+
+Lo pidió la autora el 2026-12-09, viendo un **✓ verde sobre «México»** en la bandeja:
+*"no entiendo por qué México está en verde"*, y luego *"el país que no va en ningún
+lugar solo déjalo ahí sin marcar ni colorear"*. Ese ✓ premiaba algo que **ella no
+había hecho**: nunca tocó México, se quedó en la bandeja solo. Es el mismo criterio
+que la R2: **solo habla lo que necesita explicación**.
+
+- País que sobra (`nivel === "fuera"`) → **el nombre solo**, apagado, sin símbolo ni
+  color. El cartel de abajo sigue explicando por qué está ahí, y sigue saliendo solo
+  si de verdad quedó alguno.
+- Pieza de la pirámide que sobra → **✗ en rojo**: esa sí faltaba por colocar.
+
+Lo comprueba `revelado-l10t2.js`, que además acepta `PAIS=1`: sin ese modo el reparto
+mete los dos intrusos dentro de la pirámide y **la bandeja nunca llega a tener un
+país**, así que la comprobación no corría. Probada en rojo devolviendo el ✓ verde.
+
+⚠ Ese mismo modo destapó una suposición vieja de la sonda: daba por hecho que **todos**
+los huecos estaban mal. Un hueco acertado **no revela nada**, y hace bien.
+
 ### ⚠ El orden NO cuenta, pero el revelado sí es por casilla
 
 Lo preguntó la autora el 2026-12-09 mirando la R1: *"¿aquí depende el orden en que
@@ -719,23 +739,35 @@ enseñando algo que el libro desmiente dos páginas después.
   - ⚠ Al revelar, la banda de verdad se pinta **encima, en verde discontinuo**, con sus
     dos años — así se ve en qué se pasó, no solo que falló.
 
-- **R3 `L10T3R3Cadena` — ENGANCHAR un eslabón donde continúa la cadena + ¡VERIFICAR!.**
-  Los tres primeros párrafos de la p. 125 son una cadena de causas de seis eslabones;
-  tres vienen puestos y tres están en la bandeja. **+1 ⭐ por eslabón.**
+- **R3 `L10T3R3Domino` — INTERCAMBIAR DOS FICHAS TOCÁNDOLAS + ¡VERIFICAR!.** Las seis
+  causas de la p. 125 están de pie como fichas de dominó; tres vienen en su sitio y tres
+  llegan barajadas. **Se toca una ficha y se toca otra, y cambian de sitio.**
+  **+1 ⭐ por ficha en su sitio.**
+  - ⚠ **SEGUNDA VERSIÓN. La primera la tumbó la autora el 2026-12-09** mirando la
+    captura: *"es lo mismo de arrastrar así como la 1"*. La había bautizado
+    *"enganchar un eslabón"* y la defendí como mano nueva, pero los dedos hacían lo
+    mismo que en la R1 — coger de una bandeja y soltar en un hueco. **El fallo fue mío
+    otra vez, y por lo mismo que en el Tema 1: el nombre del verbo no es el verbo.**
+    **AQUÍ NO SE ARRASTRA NADA**; si alguien vuelve a meter una bandeja, el choque vuelve.
   - ⚠ **NO ES UNA LÍNEA DE TIEMPO** (que es la R2 del Libro 9 · Tema 2): aquí no se
-    ordena por fecha sino por **causa**. El primer eslabón viene siempre puesto, para
-    que la cadena tenga de dónde colgar.
-  - **Variedad: 3 huecos de las posiciones 1-5 → 10 repartos.**
-  - ⚠ **EL ESTADO MÁS ALTO NO ES EL REVELADO, ES EL INICIAL.** Con la cadena rota los
-    tres eslabones están en la bandeja; con fichas de 212 px se apilaban en **tres
-    filas** y la ronda medía **462 de 462** — el carril entero, sin un píxel de aire.
-    A 188 px caben dos por fila. Y al revelar, el eslabón de unión se encoge de 10 a
-    6 px: sin eso, las tres cajas verdes volvían a llegar a 462.
+    ordena por fecha sino por **causa**, y allí se ordena **arrastrando** — otro libro
+    y otra mano.
+  - ⚠ **Las tres barajadas llegan SIN NINGUNA ACERTADA**: el reparto aplica un
+    *desarreglo* (una de las dos rotaciones de tres), no una mezcla al azar. Barajando
+    sin más, a veces se regalaba una ficha ya puesta.
+  - ⚠ `listo` apaga ¡VERIFICAR! hasta que **se ha hecho algún cambio**. Como el
+    reparto no trae ninguna acertada y un solo cambio deja exactamente una bien, **el
+    suelo de la ronda es 1 ⭐, no 0** — igual que la R2 del Tema 2. Está medido.
+  - ⚠ **LA CASCADA CAE HACIA ATRÁS (`rotateX`), NO DE LADO.** La volqué primero con un
+    `rotate()` de 5°: en una ficha de 404 px eso mueve las esquinas 17 px, más que el
+    hueco de 7 entre filas, y `espacios-l10t3.js` cantó **cinco solapes**. Girando sobre
+    el eje X la ficha solo puede menguar de alto, así que no puede pisar a su vecina.
+  - **Variedad: 3 libres de las posiciones 1-5 → 10 repartos.**
 
 ### ⚠ Las tres rondas miden casi lo mismo (regla 34)
 
 Medido con `huecos-l10t3.js` y `espacios-l10t3.js` en tres viewports:
-**R1 408 · R2 411 · R3 415** de los 462 del carril (R3 revelada, 427), y **452 de 470**
+**R1 408 · R2 411 · R3 389** de los 462 del carril (R3 revelada, 425), y **452 de 470**
 de ancho las tres. **Las bandejas del fondo miden 410, no 452**: a 452 pisaban el nombre
 de Sisa, que llega hasta x=228. Cero solapes en los nueve estados.
 
