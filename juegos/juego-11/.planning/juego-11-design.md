@@ -38,21 +38,25 @@ diferentes.**
 | 10 | 9 | **los 9** |
 
 Entre libros distintos **sí** se puede reutilizar una mano con otro contenido.
-El libro 10 es el exigente: es probable que en su tercer tema haya que
-**inventar** una mecánica en vez de reciclar — se propone en boceto antes de
-construir.
+El libro 10 era el exigente y **ya está cerrado**: sus nueve manos son distintas
+entre sí. Las tres del Tema 3 hubo que inventarlas (colgar · estirar una banda de
+años · intercambiar dos fichas tocándolas), y se propusieron en boceto antes de construir.
 
 ### Inventario de verbos (se rellena al diseñar cada tema)
 
 | Libro · Tema | R1 | R2 | R3 |
 |---|---|---|---|
 | **4 · T2** | deslizar una línea hasta su sitio | trazar una ruta continua | encajar piezas |
-| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | estirar hasta una magnitud |
-| 9 · T? | — | — | — |
-| 9 · T? | — | — | — |
-| 10 · T? | — | — | — |
-| 10 · T? | — | — | — |
-| 10 · T? | — | — | — |
+| **8 · T4** | colocar rótulos sobre un mapa | volcar una balanza | buscar con una lupa |
+| **9 · T1** | estampar un sello | componer una sigla | pintar tocando |
+| **9 · T2** | mover palancas | ordenar en el tiempo | tirar de un bloque |
+| **10 · T1** | girar una llave | empujar dos mitades hasta que se encuentran | pintar zonas del mapa con un pincel |
+| **10 · T2** | apilar bloques | entregar un trozo de territorio | tender un cable |
+| **10 · T3** | colgar una ficha de un gancho | estirar una banda sobre una regla de años | intercambiar dos fichas de dominó tocándolas |
+
+✅ **Las 18 manos están cerradas (2026-12-09)** y la del Libro 8 · T3 dice ahora
+"buscar con una lupa": "estirar hasta una magnitud" era la ronda de las burbujas,
+que la autora retiró el 2026-12-01.
 
 ---
 

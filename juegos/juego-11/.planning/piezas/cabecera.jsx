@@ -11,6 +11,13 @@
 // verbos del Libro 9 son distintos entre sí, y los nueve del Libro 10 también. Entre
 // libros distintos sí se puede reutilizar un gesto con otro contenido.
 //
+// ✅ LOS NUEVE VERBOS DEL LIBRO 10 ESTAN CERRADOS (2026-12-09):
+//   T1  girar una llave · empujar dos mitades · pintar con un pincel
+//   T2  apilar bloques · entregar un territorio · tender un cable
+//   T3  colgar una ficha · estirar una banda de años · intercambiar tocando
+//   Si alguna vez se añade un cuarto tema a este libro, hay que inventar tres
+//   manos mas: ninguna de estas nueve vale.
+//
 // LIBRO 4 · TEMA 2 · "Ecuador y América" — 8 años —
 // D.C.D. CS.2.2.17 / CS.2.2.18 / CS.2.2.19 — L4T2_ROUNDS:
 //   R1 "La Mitad del Mundo" — DESLIZAR una línea hasta su sitio

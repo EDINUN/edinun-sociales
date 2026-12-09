@@ -168,6 +168,7 @@ const LIBROS = [
   { id: "libro-10", label: "Libro 10", temas: [
     { id: "l10-t1", label: "Estados nacionales latinoamericanos", titulo: "Estados nacionales latinoamericanos", desc: "Lo que la independencia cambió, el mestizaje y el nombre América Latina" },
     { id: "l10-t2", label: "Fronteras en América Latina", titulo: "Fronteras en América Latina", desc: "La herencia colonial, el mapa que cambió de manos y las guerras por el territorio" },
+    { id: "l10-t3", label: "Dictaduras en América Latina", titulo: "Dictaduras en América Latina", desc: "El Plan Cóndor, cuánto duró cada dictadura y cómo volvió la democracia" },
   ] },
 ];
 
