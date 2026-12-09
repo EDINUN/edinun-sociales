@@ -33,7 +33,9 @@ const VUELTAS = 14;
       const r2 = j11L10T2R2Build();
       const r3 = j11L10T2R3Build();
       return {
-        R1: r1.bloques.filter((b) => b.nivel === "fuera").map((b) => b.n).sort().join(" · "),
+        // ⚠ La R1 reparte DOS cosas: que 4 audiencias de las 6 y que 2 intrusos de
+        //   los 5. Mirar solo los intrusos medía media ronda.
+        R1: r1.bloques.filter((b) => b.nivel !== "virrey").map((b) => b.nivel + ":" + b.n).sort().join(" · "),
         R2: r2.enJuego.slice().sort().join(" · "),
         R3: r3.izq.map((i) => J11_L10_GUERRAS[i].g).sort().join(" · "),
       };

@@ -479,6 +479,20 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     INTRUSOS. Sin esa segunda frase los intrusos serían adivinanza, no lectura.
   - ⚠ **Un piso no acepta bloques hasta que el de abajo está lleno.** Es lo que cuenta
     el tema: las audiencias sostienen y Lima manda.
+  - ✅ **EL REVELADO, 2026-12-09.** La autora preguntó *"¿seguro estás correcto
+    sobre las opciones que están mal?"*. El marcado **sí** era correcto, pero la
+    pantalla no le daba con qué comprobarlo. Ahora cada hueco fallado enseña
+    **debajo, en verde, el nombre que le tocaba** (`correctoDe(i)`), sin borrar lo
+    que puso el niño — se ven los dos. Lo mide `.planning/revelado-l10t2.js`, que
+    comprueba el **contenido** (que el nombre revelado sea del nivel del hueco),
+    no que el cartel exista; probado rompiéndolo a propósito → 4 fallos.
+  - ⚠ **El cartel de la bandeja MENTÍA.** Decía *"lo que queda abajo son países de
+    1825"* siempre, aunque el niño hubiera metido esos países dentro de la pirámide
+    y abajo no quedara ninguno. Ahora la bandeja **enseña lo que de verdad quedó**,
+    marcado uno a uno (✓ el que hacía bien en quedarse fuera, ✗ el que debía subir),
+    y el cartel solo sale si quedó algún país.
+  - ⚠ **Al revelar, la ronda crece**: huecos a 52 px y un piso de aire menos. Con 58
+    llegaba a **460 de 462**, a 1 px del carril. Medido ahora: 446.
   - ⚠ **Dejar los intrusos en la bandeja ES la respuesta correcta**; no hay hueco para
     ellos y ponerlos cuesta el bloque.
   - ⚠ Solo las **seis audiencias que nombra el cuaderno**. El texto dice que fueron

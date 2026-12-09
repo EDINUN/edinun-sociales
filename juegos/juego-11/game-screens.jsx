@@ -4176,6 +4176,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
   const baseLlena = puesto.slice(2).every((x) => x !== null);
   const todoLleno = puesto.every((x) => x !== null);
   const colocados = puesto.filter((x) => x !== null).length;
+  const sobran = pide.bloques.filter(function (b) { return puesto.indexOf(b.n) < 0; });
 
   useEffectG(() => {
     if (listo) listo(verificado ? null : (todoLleno ? null : "Llena la pirámide"));
@@ -4257,6 +4258,15 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
     setEnMano(null);
   }
 
+  // ⚠ EL REVELADO (lo cazo la autora el 2026-12-09: "¿seguro estas correcto
+  //   sobre las opciones que estan mal?"). Marcar el fallo en rojo sin enseñar
+  //   el acierto no enseña nada — ella misma no pudo comprobarlo mirando la
+  //   pantalla. Cada hueco fallado enseña DEBAJO el nombre que le tocaba, en
+  //   verde, sin borrar lo que puso el niño (esa es la regla: se ven los dos).
+  const VIR_EN_JUEGO = pide.bloques.filter(function (b) { return b.nivel === "virrey"; }).map(function (b) { return b.n; });
+  const AUD_EN_JUEGO = pide.bloques.filter(function (b) { return b.nivel === "audiencia"; }).map(function (b) { return b.n; });
+  function correctoDe(i) { return i < 2 ? VIR_EN_JUEGO[i] : AUD_EN_JUEGO[i - 2]; }
+
   function nivelCorrecto(nombre) {
     if (J11_L10_VIRREINATOS.indexOf(nombre) >= 0) return "virrey";
     if (J11_L10_AUDIENCIAS.indexOf(nombre) >= 0) return "audiencia";
@@ -4315,7 +4325,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
       </div>
 
       {/* La pirámide. La CORONA viene puesta: es el título del montón. */}
-      <div data-qa="piramide" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+      <div data-qa="piramide" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: verificado ? 8 : 12 }}>
         <Bloque ancho={170} fondo="linear-gradient(180deg,#ffe49a,#f2c260)" borde="#a97c15">👑 LA CORONA</Bloque>
         {PISO.map(function (piso, pi) {
           return (
@@ -4341,7 +4351,7 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
                     onPointerMove={function (e) { e.stopPropagation(); mover(e); }}
                     onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
                     style={{
-                      width: piso.ancho, minHeight: 44, boxSizing: "border-box", padding: "3px 5px",
+                      width: piso.ancho, minHeight: verificado ? 52 : 44, boxSizing: "border-box", padding: "3px 5px",
                       borderRadius: 7, border: (n || apuntado ? "2px solid " : "2px dashed ") + borde,
                       background: fondo, display: "flex", alignItems: "center", justifyContent: "center",
                       textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 800,
@@ -4351,7 +4361,12 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
                       cursor: verificado ? "default" : (n || (enMano && abierto) ? "pointer" : "default"),
                       boxShadow: apuntado ? "0 0 0 3px rgba(79,216,255,0.35)" : (n ? "0 2px 5px rgba(0,0,0,0.3)" : "none"),
                     }}>
-                    {n || (vacio ? "—" : "")}
+                    {mal || vacio ? (
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, width: "100%" }}>
+                        {n && <span style={{ fontSize: piso.ancho > 130 ? 10 : 9, opacity: 0.85, textDecoration: "line-through" }}>{n}</span>}
+                        <span data-qa="revelado" style={{ fontSize: piso.ancho > 130 ? 10.5 : 9.5, fontWeight: 900, color: "#06381f", background: "linear-gradient(180deg,#8ef0c4,#2ecc8f)", border: "1.5px solid #1b9c6c", borderRadius: 5, padding: "1px 4px", width: "100%", boxSizing: "border-box" }}>{correctoDe(i)}</span>
+                      </div>
+                    ) : (n || "")}
                   </div>
                 );
               })}
@@ -4368,8 +4383,29 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
           quedan aquí: dejarlos es la respuesta correcta. */}
       <div data-qa="bandeja" style={{ width: 452, minHeight: 82, display: "flex", flexWrap: "wrap", gap: 7, alignItems: "center", justifyContent: "center" }}>
         {verificado ? (
-          <div data-qa="bandeja-final" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11.5, color: "#fce9a8", textAlign: "center", lineHeight: 1.35, maxWidth: 440 }}>
-            Lo que queda abajo son países de 1825, no piezas del gobierno colonial.
+          // ⚠ ANTES MENTIA (2026-12-09): el cartel decia "lo que queda abajo son
+          //   paises de 1825" SIEMPRE, incluso cuando el niño habia metido esos
+          //   paises dentro de la piramide y abajo no quedaba ninguno. Ahora la
+          //   bandeja enseña lo que de verdad quedo, marcado uno a uno, y el
+          //   cartel solo sale si quedo algun pais.
+          <div data-qa="bandeja-final" style={{ display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center", justifyContent: "center", width: "100%" }}>
+            {sobran.map(function (b) {
+              const bienFuera = b.nivel === "fuera";
+              return (
+                <div key={b.n} data-qa="sobra" data-nombre={b.n} data-bien={bienFuera ? "1" : "0"} style={{
+                  padding: "4px 8px", borderRadius: 7, boxSizing: "border-box",
+                  background: bienFuera ? "linear-gradient(180deg,#8ef0c4,#2ecc8f)" : "linear-gradient(180deg,#ffb3b3,#ff6b6b)",
+                  border: "2px solid " + (bienFuera ? "#1b9c6c" : "#c4392f"),
+                  fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10.5, lineHeight: 1.15,
+                  color: bienFuera ? "#06381f" : "#4a0f0f",
+                }}>{(bienFuera ? "✓ " : "✗ ") + b.n}</div>
+              );
+            })}
+            {sobran.some(function (b) { return b.nivel === "fuera"; }) && (
+              <div style={{ width: "100%", textAlign: "center", fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 11, color: "#fce9a8", lineHeight: 1.3, marginTop: 2 }}>
+                Los países de 1825 se quedan fuera: no son piezas del gobierno colonial.
+              </div>
+            )}
           </div>
         ) : (
           pide.bloques.filter(function (b) { return puesto.indexOf(b.n) < 0; }).map(function (b) {
