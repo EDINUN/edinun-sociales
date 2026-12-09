@@ -11,6 +11,28 @@ const ROOT = "c:/Users/Analist Prod & Platf/OneDrive/Desktop/edinun-sociales", P
 const M = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "Content-Type": M[path.extname(p)] || "application/octet-stream" }); r.end(d); } }); });
 
+// R2 · EMPUJAR las dos mitades de la mascara (el gesto cambio el 2026-12-08).
+async function empujar(p, sel, haciaDerecha) {
+  const b = await p.locator(sel).first().boundingBox();
+  if (!b) return false;
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const d = haciaDerecha ? 230 : -230;
+  await p.mouse.move(x, y); await p.mouse.down();
+  for (let i = 1; i <= 8; i++) { await p.mouse.move(x + (d * i) / 8, y); await p.waitForTimeout(16); }
+  await p.mouse.up(); await p.waitForTimeout(260);
+  return true;
+}
+async function juntarMascaras(p, bien) {
+  const ids = [];
+  for (const d of await p.locator("[data-qa^=der-]").all()) ids.push((await d.getAttribute("data-qa")).slice(4));
+  for (let i = 0; i < ids.length; i++) {
+    const der = ids[i];
+    const izq = bien ? ids[i] : ids[(i + 1) % ids.length];
+    await empujar(p, "[data-qa=izq-" + izq + "]", true);
+    await empujar(p, "[data-qa=der-" + der + "]", false);
+    await p.waitForTimeout(520);
+  }
+}
 function informe(et, lista, posibles) {
   const distintos = new Set(lista).size;
   let seguidas = 0;
@@ -54,16 +76,7 @@ function informe(et, lista, posibles) {
     // R2 — qué tres parejas salen
     await p.waitForSelector("[data-qa^=der-]");
     r2.push((await p.$$eval("[data-qa^=der-]", (es) => es.map((e) => e.getAttribute("data-qa")).sort())).join("\u00b7"));
-    for (let i = 0; i < 3; i++) {
-      const a = p.locator("[data-qa^=izq-]").first();
-      if (!(await a.count())) break;
-      const d = p.locator("[data-qa^=der-]").first();
-      if (!(await d.count())) break;
-      const ca = await a.boundingBox(), cd = await d.boundingBox();
-      await p.mouse.move(ca.x + ca.width / 2, ca.y + ca.height / 2); await p.mouse.down();
-      await p.mouse.move(cd.x + cd.width / 2, cd.y + cd.height / 2, { steps: 8 }); await p.mouse.up();
-      await p.waitForTimeout(160);
-    }
+    await juntarMascaras(p, true);
     await p.click("button:has-text('\u00a1VERIFICAR!')");
     await p.waitForTimeout(9000);
 
@@ -73,7 +86,7 @@ function informe(et, lista, posibles) {
   }
   console.log("");
   const ok1 = informe("R1 los cuatro cerrojos", r1, 60);
-  const ok2 = informe("R2 las tres fusiones", r2, 4);
+  const ok2 = informe("R2 las tres mascaras", r2, 4);
   const ok3 = informe("R3 el nombre que se vierte", r3, 2);
   console.log("");
   console.log(ok1 && ok2 && ok3 ? "OK  Ninguna ronda repite el ejercicio de la recarga anterior." : "\u2717  Alguna ronda repite el ejercicio anterior.");
