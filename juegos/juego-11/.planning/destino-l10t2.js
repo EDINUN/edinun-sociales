@@ -1,5 +1,6 @@
-// destino-l10t2.js — R2: tras verificar, cada territorio tiene que decir ADONDE
-// IBA, no solo si se acerto. Se juega a proposito MEZCLADO: algunos cedidos
+// destino-l10t2.js — R2: tras verificar, cada territorio tiene que decir QUE HIZO
+// EL JUGADOR con el (bien entregado / no se cedia / te falto entregarlo / bien
+// dejado), y los que faltaron tienen que haber VIAJADO al panel. Se juega a proposito MEZCLADO: algunos cedidos
 // entregados, algun cedido dejado en el mapa y algun no-cedido entregado.
 //   node .planning/destino-l10t2.js
 //
@@ -54,7 +55,9 @@ async function entrar(p) {
   // Entrego todos los cedidos MENOS uno, y encima entrego un no-cedido.
   // ⚠ TODOS=1 entrega los seis: es el caso que mas aprieta el panel, que tiene
   //   alto fijo y overflow oculto. Si cabe esto, cabe cualquier partida.
-  const entrego = process.env.TODOS === "1" ? enJuego.slice() : si.slice(0, Math.max(1, si.length - 1)).concat(no.slice(0, 1));
+  // ⚠ NADA=1 entrega SOLO UNO equivocado (la ronda no deja verificar con cero):
+  //   asi los cedidos viajan todos al panel de golpe, el otro extremo del recorte.
+  const entrego = process.env.NADA === "1" ? no.slice(0, 1) : process.env.TODOS === "1" ? enJuego.slice() : si.slice(0, Math.max(1, si.length - 1)).concat(no.slice(0, 1));
   for (const n of entrego) {
     const q = M.piezas[n];
     await p.mouse.move(caja.x + q.cx * s, caja.y + q.cy * s);
@@ -87,7 +90,12 @@ async function entrar(p) {
     //   que no existia.
     const n = v.n;
     if (!n || enJuego.indexOf(n) < 0) { console.log("  ✗ rotulo sin territorio: " + JSON.stringify(v)); fallos++; return; }
-    const esperado = cedidos.indexOf(n) >= 0 ? "iba a EE. UU." : "se quedaba";
+    const cedido = cedidos.indexOf(n) >= 0, entregado = entrego.indexOf(n) >= 0;
+    const esperado = entregado ? (cedido ? "bien entregado" : "no se cedía") : (cedido ? "te faltó entregarlo" : "bien dejado");
+    // ⚠ Al verificar, lo cedido vive en el PANEL aunque no se haya entregado:
+    //   los que faltaron viajan alli. Lo que se quedo en el mapa es lo NO cedido.
+    const dondeToca = cedido || entregado ? "panel" : "mapa";
+    if (v.donde !== dondeToca) { console.log("  ✗ " + n + " aparece en el " + v.donde + " y tocaba el " + dondeToca); fallos++; }
     if (!v.destino) { console.log("  ✗ " + v.donde + "  [" + limpio(v.nombre) + "] no dice adonde iba"); fallos++; }
     else if (v.destino.trim() !== esperado) { console.log("  ✗ " + v.donde + "  [" + limpio(v.nombre) + "] dice «" + v.destino + "» y debia decir «" + esperado + "»"); fallos++; }
     else console.log("  ✓ " + v.donde + "  " + limpio(v.nombre) + " → «" + v.destino.trim() + "»");

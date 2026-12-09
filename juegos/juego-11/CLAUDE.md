@@ -578,11 +578,26 @@ claro entonces qué sería correcto y qué sería incorrecto"*. El color decía 
 acertado, pero no **qué había que hacer** con cada territorio: un rojo en el mapa se
 podía leer igual como *"este no se cedió"* que como *"te faltó entregarlo"*.
 
-Al verificar, cada territorio añade una segunda línea — **«iba a EE. UU.»** o
-**«se quedaba»** (`J11_L10_DESTINO`, un solo sitio para las dos frases) — en el mapa
-y en el panel. El ✓/✗ sigue diciendo si acertó; la línea dice la respuesta. En los
-fallados va en verde, que es la corrección (regla 33); en los acertados, en blanco
-apagado, para que no compita.
+Primero se probó con la frase contando **la historia** («iba a EE. UU.» / «se
+quedaba») y **siguió sin quedarle claro**, porque eso dice lo que pasó, no lo que
+hizo ella. Lo propuso ella misma: *"lo que arrastro, que ahí se muestre si es
+correcto o no, y si me faltó alguno, que se muestre que me faltó de seleccionar"*.
+
+Así que la línea habla de **su jugada** (`J11_L10_VEREDICTO`, un solo sitio para las
+cuatro frases): **«bien entregado»**, **«no se cedía»**, **«te faltó entregarlo»** o
+**«bien dejado»**. En los fallados va en verde, que es la corrección (regla 33); en
+los acertados, en blanco apagado, para que no compita.
+
+Y al verificar, **los cedidos que se quedaron en el mapa VIAJAN al panel** con su ✗
+(`enElPanel()`). Queda: **panel = lo que salió de México y lo que debía salir**,
+**mapa = lo que se quedó**. ⚠ Se le advirtió que así **se pierde de vista dónde los
+había dejado ella** (regla 12) y lo eligió igual. ⚠ El marcador **no** usa esto:
+sigue contando con `estaEntregado`.
+
+⚠ **La lectura sigue corta, por decisión suya.** Se le dijo el 2026-12-09 que sin los
+nombres (*California, Arizona, Nuevo México, Nevada y Utah*) la ronda **no se resuelve
+con lo que se ve** (regla 18): hay que traer el tema sabido. Respondió que la dejaba
+corta. Si alguien vuelve a plantearlo, esto es lo que hay detrás.
 
 ⚠ **Tres cosas que se midieron y hay que volver a medir si se toca:**
 - El `dy` de la segunda línea es **11.5** y el rótulo sube 6: con 10 las cajas de
@@ -591,7 +606,9 @@ apagado, para que no compita.
   cuántas haya. Entregando las seis cortaba **54 px ya antes de este cambio** (113
   con él) y nadie lo había visto, porque las sondas solo entregaban los cedidos.
 - Lo comprueba `.planning/destino-l10t2.js`, que juega MEZCLADO (algún cedido
-  dejado en el mapa y algún no-cedido entregado) y con `TODOS=1` entrega los seis.
+  dejado en el mapa y algún no-cedido entregado), comprueba **en qué lado aparece
+  cada uno** tras el viaje, y mide los dos extremos del panel: `TODOS=1` entrega los
+  seis y `NADA=1` entrega solo uno equivocado (con cero no deja verificar).
   Probada en rojo invirtiendo la frase: 6 fallos.
 
 ### ⚠ El orden NO cuenta, pero el revelado sí es por casilla

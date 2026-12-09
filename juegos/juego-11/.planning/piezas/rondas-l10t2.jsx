@@ -448,12 +448,16 @@ function J11L10Pieza({ nombre, alto, relleno, borde }) {
 }
 
 // ⚠ LO PIDIO LA AUTORA el 2026-12-09, mirando la R2 verificada: "no tengo muy
-//   claro entonces que seria correcto y que seria incorrecto". El color decia si
-//   habia acertado, pero no QUE habia que hacer con cada territorio: un rojo en el
-//   mapa se podia leer como "este no se cedio" igual que como "te falto entregarlo".
-//   La segunda linea dice la respuesta; el ✓/✗ sigue diciendo si acerto. Palabras
-//   del estudiante, no del libro (regla 31).
-function J11_L10_DESTINO(cedido) { return cedido ? "iba a EE. UU." : "se quedaba"; }
+//   claro entonces que seria correcto y que seria incorrecto". Primero se probo
+//   con la frase contando la HISTORIA ("iba a EE. UU." / "se quedaba") y seguia
+//   sin quedarle claro, porque eso dice lo que paso, no lo que hizo ella. Lo
+//   propuso ella misma: "lo que arrastro, que ahi se muestre si es correcto o no,
+//   y si me falto alguno, que se muestre que me falto de seleccionar". La frase
+//   habla de SU jugada. Palabras del estudiante, no del libro (regla 31).
+function J11_L10_VEREDICTO(cedido, entregado) {
+  if (entregado) return cedido ? "bien entregado" : "no se cedía";
+  return cedido ? "te faltó entregarlo" : "bien dejado";
+}
 
 function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   const [pide] = useStateG(j11L10T2R2Build);
@@ -533,14 +537,21 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
   //   mapa solo puede crecer un 3 % sin distorsion ni invadir los botones.
   //   El viewBox no se toca: la forma es la misma, solo se dibuja mas grande.
   const MW = Math.round(M.w * 1.03), MH = Math.round(M.h * 1.03);
-  const enPanel = pide.enJuego.filter(estaEntregado);
+  // ⚠ LO PIDIO LA AUTORA el 2026-12-09: "si me falto alguno mas, que se muestre
+  //   que me falto de seleccionar". Al verificar, los cedidos que se quedaron en
+  //   el mapa VIAJAN al panel con su ✗. Se le advirtio que asi se pierde de vista
+  //   donde los habia dejado ella (regla 12) y lo eligio igual.
+  //   Queda, al verificar: PANEL = lo que salio de Mexico (y lo que debia salir),
+  //   MAPA = lo que se quedo. El marcador NO usa esto: sigue con estaEntregado.
+  function enElPanel(n) { return estaEntregado(n) || (verificado && esCedido(n)); }
+  const enPanel = pide.enJuego.filter(enElPanel);
   // ⚠ El panel tiene alto FIJO (el del mapa) y recorta lo que sobra, asi que la
   //   ficha se encoge segun cuantas haya. Con las seis entregadas y alto fijo 34
   //   cortaba 54 px ANTES de la linea de destino, y 113 con ella: un recorte que
   //   nadie habia medido porque las sondas entregaban solo los cedidos. Lo mide
   //   .planning/destino-l10t2.js con TODOS=1.
   const PANEL_GAP = enPanel.length >= 5 ? 3 : 5;
-  const PANEL_TEXTO = verificado ? 21 : 11;   // rotulo (+ linea de destino)
+  const PANEL_TEXTO = verificado ? 31 : 11;   // rotulo + veredicto (que parte en dos renglones)
   const PANEL_FICHA = Math.max(
     14,
     Math.min(34, Math.floor((MH - 12 - 26 - (Math.max(1, enPanel.length) - 1) * PANEL_GAP) / Math.max(1, enPanel.length)) - PANEL_TEXTO)
@@ -579,7 +590,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
             <path d={M.resto} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)" strokeWidth={0.7} />
             {Object.keys(M.piezas).map(function (n) {
               const enJuego = pide.enJuego.indexOf(n) >= 0;
-              const fuera = estaEntregado(n);
+              const fuera = enElPanel(n);
               const c = pinta(n);
               return (
                 <path key={n} data-qa={enJuego ? "pieza" : "fondo"} data-nombre={n} data-entregado={fuera ? "1" : "0"}
@@ -595,7 +606,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
               );
             })}
             {pide.enJuego.map(function (n) {
-              if (estaEntregado(n)) return null;
+              if (enElPanel(n)) return null;
               const p = M.piezas[n];
               const ok = verificado && esCedido(n) === estaEntregado(n);
               const mal = verificado && !ok;
@@ -605,7 +616,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                   <tspan x={p.cx}>{(mal ? "✗ " : ok ? "✓ " : "") + j11L10Rot(n)}</tspan>
                   {verificado && (
                     <tspan x={p.cx} dy={11.5} data-qa="destino" style={{ fontSize: 8, fontWeight: 900, fill: mal ? "#8ef0c4" : "rgba(255,255,255,0.75)" }}>
-                      {J11_L10_DESTINO(esCedido(n))}
+                      {J11_L10_VEREDICTO(esCedido(n), estaEntregado(n))}
                     </tspan>
                   )}
                 </text>
@@ -632,7 +643,7 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
           {enPanel.map(function (n) {
             const c = pinta(n);
             return (
-              <div key={n} data-qa="entregado" data-nombre={n}
+              <div key={n} data-qa="entregado" data-nombre={n} data-falto={!estaEntregado(n) ? "1" : "0"}
                 onPointerDown={function (e) { e.stopPropagation(); tomar(e, n, true); }}
                 onPointerMove={function (e) { e.stopPropagation(); mover(e); }}
                 onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
@@ -642,8 +653,8 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                   {(verificado ? (esCedido(n) ? "✓ " : "✗ ") : "") + j11L10Rot(n)}
                 </div>
                 {verificado && (
-                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: esCedido(n) ? "rgba(255,255,255,0.75)" : "#8ef0c4" }}>
-                    {J11_L10_DESTINO(esCedido(n))}
+                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: esCedido(n) === estaEntregado(n) ? "rgba(255,255,255,0.75)" : "#8ef0c4" }}>
+                    {J11_L10_VEREDICTO(esCedido(n), estaEntregado(n))}
                   </div>
                 )}
               </div>
