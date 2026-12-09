@@ -558,6 +558,32 @@ queda con lo que es suyo: **la raíz colonial de las fronteras y las cuatro guer
     (regla 19). Un borne, un cable.
   - ⚠ Al revelar, el cable fallado va en rojo y **el que iba se pinta en verde
     discontinuo** (regla 33).
+  - ⚠ **El componente del borne vive FUERA de la ronda** (`J11L10R3Borne`, a nivel
+    de módulo), y su callback de `ref` es fijo por borne. Definido *dentro* del
+    componente, React lo tomaba por un tipo distinto en cada render y
+    **desmontaba y volvía a montar los seis bornes en cada `pointermove`**: eso
+    era el *"está super lenta, es como que tiene un lag"* que reportó la autora
+    el 2026-12-09. Si alguien vuelve a meterlo dentro, el lag vuelve.
+  - ⚠ **El arrastre se pinta una vez por cuadro** (`requestAnimationFrame`): el
+    ratón manda hasta 120 eventos por segundo y cada uno medía cuatro
+    rectángulos y repintaba la ronda entera.
+  - ⚠ Lo comprueba `.planning/arrastre-l10t2.js`, que mira que los nodos del DOM
+    de los bornes **sean los mismos** tras 40 movimientos. Probada en rojo
+    contra el código anterior: *6 de 6 bornes se remontaron*.
+
+### ⚠ El orden NO cuenta, pero el revelado sí es por casilla
+
+Lo preguntó la autora el 2026-12-09 mirando la R1: *"¿aquí depende el orden en que
+se coloquen las opciones?"*. **No**: `verificar()` compara `nivelCorrecto(puesto[i])`
+con `nivelDe(i)` — solo mira el **piso**. Los dos virreinatos arriba en cualquier
+orden valen igual, y las cuatro audiencias abajo también.
+
+Pero el **revelado** sí se escribe casilla por casilla, y repartía los nombres por
+índice. Si el chico acertaba una audiencia en una casilla que no era la de su
+índice, la casilla de al lado revelaba en verde **ese mismo nombre que ya estaba
+bien puesto**. Ahora `correctoDe(i)` reparte solo **los que faltan**. Lo comprueba
+`.planning/arrastre-l10t2.js` con cinco repartos; probada en rojo contra el código
+anterior (los cinco repartos fallaban).
 
 ### ⚠ El suelo de la R2 no es 0, es 1
 

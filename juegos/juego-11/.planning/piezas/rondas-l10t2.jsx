@@ -172,7 +172,29 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
   //   verde, sin borrar lo que puso el niño (esa es la regla: se ven los dos).
   const VIR_EN_JUEGO = pide.bloques.filter(function (b) { return b.nivel === "virrey"; }).map(function (b) { return b.n; });
   const AUD_EN_JUEGO = pide.bloques.filter(function (b) { return b.nivel === "audiencia"; }).map(function (b) { return b.n; });
-  function correctoDe(i) { return i < 2 ? VIR_EN_JUEGO[i] : AUD_EN_JUEGO[i - 2]; }
+  // El marcado NO depende del orden (verificar solo mira el piso), pero el revelado SI
+  // se escribe casilla por casilla: si repartiera por indice podria escribir en verde un
+  // nombre que el chico ya coloco bien en la casilla de al lado. Se reparten solo los
+  // que faltan, en el orden en que quedan los huecos sin resolver.
+  function faltantes(nivel, banco) {
+    const ya = [];
+    for (let i = 0; i < 6; i++) {
+      if (puesto[i] && nivelCorrecto(puesto[i]) === nivelDe(i) && nivelDe(i) === nivel) ya.push(puesto[i]);
+    }
+    return banco.filter(function (n) { return ya.indexOf(n) < 0; });
+  }
+  function correctoDe(i) {
+    const nivel = nivelDe(i);
+    const banco = nivel === "virrey" ? VIR_EN_JUEGO : AUD_EN_JUEGO;
+    const resto = faltantes(nivel, banco);
+    let k = 0;
+    for (let j = 0; j < i; j++) {
+      if (nivelDe(j) !== nivel) continue;
+      const okj = puesto[j] && nivelCorrecto(puesto[j]) === nivel;
+      if (!okj) k++;
+    }
+    return resto[k] || "";
+  }
 
   function nivelCorrecto(nombre) {
     if (J11_L10_VIRREINATOS.indexOf(nombre) >= 0) return "virrey";
@@ -656,6 +678,27 @@ function j11L10T2R3Build() {
   return { izq: idx, der: der };
 }
 
+// Vive FUERA del componente a proposito. Definido dentro, React lo tomaba por un
+// componente distinto en cada render y DESMONTABA Y VOLVIA A MONTAR los seis
+// bornes en cada pointermove: eso era el "lag" que noto la autora al arrastrar.
+function J11L10R3Borne(props) {
+  const enchufado = props.enchufado, apuntado = props.apuntado;
+  return (
+    <div data-qa="borne" data-lado={props.lado} data-k={props.k} data-enchufado={enchufado ? "1" : "0"}
+      ref={props.guardaRef}
+      onPointerDown={function (e) { e.stopPropagation(); props.onTomar(e, props.lado, props.k); }}
+      onPointerMove={function (e) { e.stopPropagation(); props.onMover(e); }}
+      onPointerUp={function (e) { e.stopPropagation(); props.onSoltar(e); }}
+      style={{
+        width: 16, height: 16, borderRadius: "50%", boxSizing: "border-box",
+        border: "3px solid " + (apuntado ? "#4fd8ff" : enchufado ? "#f2c260" : "rgba(242,194,96,0.55)"),
+        background: apuntado ? "#4fd8ff" : enchufado ? "#f2c260" : "rgba(0,0,0,0.55)",
+        boxShadow: apuntado ? "0 0 0 4px rgba(79,216,255,0.35)" : "none",
+        cursor: props.verificado ? "default" : "pointer", touchAction: "none", flex: "0 0 auto",
+      }} />
+  );
+}
+
 function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
   const [pide] = useStateG(j11L10T2R3Build);
   const [cables, setCables] = useStateG([]);        // [{i, j}] índices de FILA, no del banco
@@ -664,6 +707,19 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
   const [, setTick] = useStateG(0);
   const cajaRef = useRefG(null);
   const borneRef = useRefG({});
+  const refCbs = useRefG({});
+  const cuadro = useRefG(0);
+  const ultimo = useRefG(null);
+
+  // Un callback de ref FIJO por borne: uno nuevo en cada render hace que React
+  // lo suelte y lo vuelva a tomar en cada movimiento.
+  function refBorne(lado, k) {
+    const clave = lado + k;
+    if (!refCbs.current[clave]) {
+      refCbs.current[clave] = function (el) { borneRef.current[clave] = el; };
+    }
+    return refCbs.current[clave];
+  }
 
   // Las posiciones de los bornes solo existen tras el primer pintado.
   useEffectG(function () { setTick(function (t) { return t + 1; }); }, []);
@@ -719,14 +775,29 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
     setArrastre({ lado: lado, k: k, p: puntoLogico(e.clientX, e.clientY) });
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
   }
+  // El raton manda hasta 120 eventos por segundo y cada uno repintaba la ronda
+  // entera midiendo cuatro rectangulos. Se guarda el ultimo punto y se pinta una
+  // sola vez por cuadro de animacion.
+  function aplicarMover(clientX, clientY) {
+    const p = puntoLogico(clientX, clientY);
+    setArrastre(function (a) {
+      if (!a) return a;
+      const otro = a.lado === "i" ? "d" : "i";
+      return { ...a, p: p, sobre: borneEn(clientX, clientY, otro) };
+    });
+  }
   function mover(e) {
     if (!arrastre) return;
-    const p = puntoLogico(e.clientX, e.clientY);
-    const otro = arrastre.lado === "i" ? "d" : "i";
-    const sobre = borneEn(e.clientX, e.clientY, otro);
-    setArrastre(function (a) { return a ? { ...a, p: p, sobre: sobre } : a; });
+    ultimo.current = { x: e.clientX, y: e.clientY };
+    if (cuadro.current) return;
+    cuadro.current = requestAnimationFrame(function () {
+      cuadro.current = 0;
+      const u = ultimo.current;
+      if (u) aplicarMover(u.x, u.y);
+    });
   }
   function soltar(e) {
+    if (cuadro.current) { cancelAnimationFrame(cuadro.current); cuadro.current = 0; }
     if (!arrastre) return;
     const a = arrastre;
     setArrastre(null);
@@ -776,24 +847,6 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
       const a = centro("i", i), b = centro("d", j);
       if (a && b) trazos.push({ a: a, b: b, color: "#2ecc8f", guion: true });
     }
-  }
-
-  function Borne(props) {
-    const enchufado = props.enchufado, apuntado = props.apuntado;
-    return (
-      <div data-qa="borne" data-lado={props.lado} data-k={props.k} data-enchufado={enchufado ? "1" : "0"}
-        ref={function (el) { borneRef.current[props.lado + props.k] = el; }}
-        onPointerDown={function (e) { e.stopPropagation(); tomar(e, props.lado, props.k); }}
-        onPointerMove={function (e) { e.stopPropagation(); mover(e); }}
-        onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
-        style={{
-          width: 16, height: 16, borderRadius: "50%", boxSizing: "border-box",
-          border: "3px solid " + (apuntado ? "#4fd8ff" : enchufado ? "#f2c260" : "rgba(242,194,96,0.55)"),
-          background: apuntado ? "#4fd8ff" : enchufado ? "#f2c260" : "rgba(0,0,0,0.55)",
-          boxShadow: apuntado ? "0 0 0 4px rgba(79,216,255,0.35)" : "none",
-          cursor: verificado ? "default" : "pointer", touchAction: "none", flex: "0 0 auto",
-        }} />
-    );
   }
 
   return (
@@ -851,7 +904,7 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
                 fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 12, lineHeight: 1.25, color: "#fff",
               }}>{bIzq.g}</div>
               <div style={{ position: "absolute", left: J11_L10_R3_IZQ + 5, top: top + J11_L10_R3_FILA / 2 - 8, zIndex: 4 }}>
-                <Borne lado="i" k={k} enchufado={!!cIzq} apuntado={!!(arrastre && arrastre.lado === "d" && arrastre.sobre === k)} />
+                <J11L10R3Borne lado="i" k={k} enchufado={!!cIzq} verificado={verificado} guardaRef={refBorne("i", k)} onTomar={tomar} onMover={mover} onSoltar={soltar} apuntado={!!(arrastre && arrastre.lado === "d" && arrastre.sobre === k)} />
               </div>
 
               <div data-qa="tarjeta-cambio" data-k={k} style={{
@@ -862,7 +915,7 @@ function L10T2R3Cables({ onSolve, verifyRef, say, onClear, listo }) {
                 fontFamily: "var(--ed-font-ui)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.3, color: "#ffeec2",
               }}>{bDer.c}</div>
               <div style={{ position: "absolute", right: J11_L10_R3_DER + 5, top: top + J11_L10_R3_FILA / 2 - 8, zIndex: 4 }}>
-                <Borne lado="d" k={k} enchufado={!!cDer} apuntado={!!(arrastre && arrastre.lado === "i" && arrastre.sobre === k)} />
+                <J11L10R3Borne lado="d" k={k} enchufado={!!cDer} verificado={verificado} guardaRef={refBorne("d", k)} onTomar={tomar} onMover={mover} onSoltar={soltar} apuntado={!!(arrastre && arrastre.lado === "i" && arrastre.sobre === k)} />
               </div>
             </div>
           );
