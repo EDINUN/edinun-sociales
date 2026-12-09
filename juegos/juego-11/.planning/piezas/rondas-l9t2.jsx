@@ -660,7 +660,10 @@ function L9T2R3Muro({ onSolve, verifyRef, say, onClear, listo }) {
           //     - lo que se quedo y DEBIA caer             -> rojo, ✗ y "Te falto"
           //     - lo que saco                             -> se juzga abajo, en el
           //       suelo, que es donde esta su ficha: aqui queda su hueco, neutro.
-          const borde = falto ? "#c4392f" : "rgba(255,255,255,0.20)";
+          // ⚠ AMBAR para lo que falto (asi estaba antes y asi lo mando unificar la
+          //   autora el 2026-12-09): olvidarse no es equivocarse. Lo que saco mal se
+          //   ve rojo abajo, en el suelo.
+          const borde = falto ? "#f1c40f" : "rgba(255,255,255,0.20)";
           return (
             <div key={b.id} data-qa={"bloque-" + b.id} ref={(el) => { refs.current[b.id] = el; }}
               onPointerDown={(e) => onDownBloque(b.id, e)}

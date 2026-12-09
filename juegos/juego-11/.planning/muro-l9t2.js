@@ -70,7 +70,17 @@ function centroDe(caja) { return { x: caja.x + caja.width / 2, y: caja.y + caja.
     (window.__L9T2_BLOQUES || []).forEach(function (b) { r[b.id] = b.cae; });
     return r;
   });
-  const saco = info[0];
+  // ⚠ Se saca uno que NO debia caer, nunca el que si: si por azar se sacaba "El
+  //   dominio español", no quedaba ningun bloque en el caso "te falto" y la sonda
+  //   se quedaba sin probar justo lo que vino a probar.
+  const textos = await p.evaluate(function () {
+    const r = {};
+    document.querySelectorAll("[data-qa^=bloque-]").forEach(function (e) {
+      r[e.getAttribute("data-qa").replace("bloque-", "")] = (e.textContent || "").trim();
+    });
+    return r;
+  });
+  const saco = info.filter(function (id) { return textos[id] !== "El dominio español"; })[0] || info[0];
   {
     const a = centroDe(await p.locator("[data-qa=bloque-" + saco + "]").boundingBox());
     const z = centroDe(await p.locator("[data-qa=suelo]").boundingBox());
@@ -101,8 +111,11 @@ function centroDe(caja) { return { x: caja.x + caja.width / 2, y: caja.y + caja.
     if (x.enSuelo) { console.log("  · " + x.id + " lo sacó: se juzga abajo"); return; }
     if (VERDE.test(x.borde)) { fallos.push("el bloque [" + x.id + "] se quedó en el muro y lleva borde VERDE: " + x.borde); return; }
     if (falto) {
+      // ⚠ AMBAR, no rojo: olvidarse no es equivocarse. Unificado el 2026-12-09.
+      const ROJO = /255,\s*107,\s*107|196,\s*57,\s*47/;
       if (x.texto.indexOf("✗") < 0) fallos.push("el bloque [" + x.id + "] dice «Te faltó» sin ✗");
-      else console.log("  ✓ " + x.id + " debía caer y no lo sacó → «" + x.texto + "», rojo");
+      else if (ROJO.test(x.borde)) fallos.push("el bloque [" + x.id + "] faltó y va en ROJO: " + x.borde);
+      else console.log("  ✓ " + x.id + " debía caer y no lo sacó → «" + x.texto + "», ámbar");
     } else {
       console.log("  ✓ " + x.id + " hacía bien en quedarse → sin marca ni verde");
     }

@@ -4,7 +4,7 @@
 //   R2 · lo que dice el libro va DENTRO del cuadro del enunciado y la bandeja
 //        desaparece: nada de texto suelto al pie ni hueco vacío abajo.
 //   R3 · el país pintado por error va en ROJO con su ✗; el que SE OLVIDO va en
-//        rojo A RAYAS con "✗ ... · te falto"; y el verde es solo de lo que pinto.
+//        AMBAR a rayas con "✗ ... · te falto"; y el verde es solo de lo que pinto.
 //   node .planning/revelado-l9t1.js
 //
 // ⚠ Sin capturas: page.screenshot falla en esta maquina. Todo sobre el DOM.
@@ -142,16 +142,19 @@ const U = "file:///" + path.join(__dirname, "..", "index.html").split(path.sep).
     const r = rot.filter((x) => x.t.indexOf(nom) >= 0)[0];
     const pais = p.locator('[data-qa=pais][data-iso="' + iso + '"]');
     const pin = await pais.evaluate((el) => ({ fill: el.getAttribute("fill"), rayas: el.getAttribute("stroke-dasharray") }));
+    // ⚠ AMBAR, no rojo: lo unifico la autora el 2026-12-09 con los juegos 6, 10 y
+    //   12. El rojo es de lo que pinto de mas.
     if (/2ecc8f/i.test(pin.fill)) fallos.push("R3: [" + nom + "] se quedó sin pintar y aun así salió VERDE");
-    else if (!/ff6b6b/i.test(pin.fill)) fallos.push("R3: [" + nom + "] faltó y no salió en rojo -> " + pin.fill);
-    else if (!pin.rayas) fallos.push("R3: [" + nom + "] faltó y no lleva el borde a rayas que lo distingue de lo pintado de más");
+    else if (/ff6b6b/i.test(pin.fill)) fallos.push("R3: [" + nom + "] faltó y salió en ROJO, que es el color de lo que pintó de más");
+    else if (!/f2c260/i.test(pin.fill)) fallos.push("R3: [" + nom + "] faltó y no salió en ámbar -> " + pin.fill);
+    else if (!pin.rayas) fallos.push("R3: [" + nom + "] faltó y no lleva el borde a rayas");
     else if (!r) fallos.push("R3: [" + nom + "] faltó y no tiene rótulo");
     else if (r.t.indexOf("✗") !== 0 || r.t.indexOf("te faltó") < 0) fallos.push("R3: [" + nom + "] faltó y su rótulo dice «" + r.t + "»");
-    else console.log("  ✓ R3  " + nom + " → «" + r.t + "», rojo a rayas");
+    else console.log("  ✓ R3  " + nom + " → «" + r.t + "», ámbar a rayas");
   }
   console.log("  ✓ R3  " + nombreBueno + " pintado y acertado → verde, sin palabras");
 
   await b.close();
-  console.log(fallos.length ? "FALLA\n  " + fallos.join("\n  ") : "OK  R1 dice CORRECTO · R2 sin nada colgando abajo · R3 marca en rojo con ✗");
+  console.log(fallos.length ? "FALLA\n  " + fallos.join("\n  ") : "OK  R1 dice CORRECTO · R2 sin nada colgando abajo · R3 ámbar lo que faltó, rojo lo de más");
   process.exit(fallos.length ? 1 : 0);
 })();

@@ -167,7 +167,7 @@ ronda nueva:
 |---|---|
 | Acertó **haciendo algo** | **✓**, y nada más |
 | Se equivocó haciendo algo | **✗** en rojo (y, si hace falta, por qué) |
-| **Le faltó** hacer algo | **✗** en rojo + **«te faltó»** |
+| **Le faltó** hacer algo | **✗** en **ÁMBAR** + **«te faltó»** |
 | Acertó **no haciendo nada** | **nada**: ni ✓, ni verde, ni palabras, **ni color en la pieza** |
 
 ⚠ La última fila es la que estaba mal en tres sitios. Un ✓ verde sobre algo que el
@@ -190,8 +190,14 @@ el bloque que hacía bien en quedarse ya no lleva borde verde).
 verde con ✓ aunque el chico eligiera la otra: ahí **sí eligió**, y ese ✓ es el revelado
 que ella misma pidió el 2026-12-01. Se lo planteé y decidió dejarlo.
 
-Lo comprueban `revelado-l9t1.js` (R3) y `muro-l9t2.js`, las dos probadas en rojo
-contra el código anterior.
+⚠ **El ámbar no es un adorno: olvidarse no es equivocarse.** El rojo es de lo que el
+chico **hizo y estaba mal**; lo que **no llegó a hacer** va en ámbar. Primero se hizo en
+rojo y la autora mandó unificarlo el 2026-12-09 — *"unifica el te faltó en ámbar en
+todos"* — porque los juegos **6, 10 y 12** ya lo distinguían así. Tono: relleno
+`#f2c260`, borde `#c98a1e`, tinta `#4a3608`.
+
+Lo comprueban `revelado-l9t1.js` (R3), `muro-l9t2.js` y `destino-l10t2.js`, las tres
+probadas en rojo contra el código anterior.
 
 ### El mapa del Libro 8 · Tema 4 — `.planning/gen-mapas-l8.js`
 

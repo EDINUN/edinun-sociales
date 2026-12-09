@@ -634,7 +634,12 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
     const e = estadoPais(iso);
     if (e === "acierto") return "#2ecc8f";
     if (e === "demas") return "#ff6b6b";
-    if (e === "falto") return "#ff6b6b";
+    // ⚠ AMBAR, no rojo: olvidarse no es equivocarse, y asi lo distingue ya el
+    //   resto del catalogo (juegos 6, 10 y 12). Lo mando unificar la autora el
+    //   2026-12-09. Con el color distinto, las rayas del borde dejan de hacer
+    //   falta para separarlo de lo que pinto de mas, pero se quedan: ayudan a
+    //   verlo en un mapa donde el ambar tambien es el color de "lo tocaste".
+    if (e === "falto") return "#f2c260";
     if (e === "mio") return "#f2c260";
     return "#d9d0b2";
   }
@@ -687,7 +692,7 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
               <path key={iso} data-qa={tocable ? "pais" : "fondo"} data-iso={iso}
                 onPointerDown={tocable ? () => tocar(iso) : undefined}
                 d={J11_L9_MAPA.paises[iso]} fill={tocable ? colorPais(iso) : "#b9b094"}
-                stroke={tocable && estadoPais(iso) === "falto" ? "#5a0f0f" : "#6f6448"}
+                stroke={tocable && estadoPais(iso) === "falto" ? "#8a5c0a" : "#6f6448"}
                 strokeWidth={tocable && estadoPais(iso) === "falto" ? 1.6 : 0.5}
                 strokeDasharray={tocable && estadoPais(iso) === "falto" ? "3 2" : undefined}
                 style={{ cursor: tocable && !verificado ? "pointer" : "default", transition: "fill 0.15s" }} />
@@ -702,7 +707,7 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
             const a = J11_L9_MAPA.anclas[iso];
             return (
               <text key={iso} data-qa="rotulo-pais" x={j11L9RotX(a[0], j11L9Nombre(iso))} y={a[1]} textAnchor="middle"
-                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && (!esBueno || !mio) ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
+                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && !esBueno && mio ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
                 {verificado && !esBueno && mio ? "✗ " : ""}
                 {verificado && esBueno && !mio ? "✗ " : ""}
                 {j11L9Nombre(iso)}
