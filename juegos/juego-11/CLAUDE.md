@@ -157,6 +157,36 @@ Lo que produce:
   a mano** `J11_SA_FUERA` (los rótulos que van fuera del país): son píxeles, no
   proporciones.
 
+### ⚠ Al revelar, SOLO habla lo que necesita explicación (vale para todo el juego)
+
+Lo pidió la autora el 2026-12-09, primero en el Libro 10 · Tema 2 y después *"revisa
+las otras rondas por si tienen lo mismo"*. El criterio es uno y vale para cualquier
+ronda nueva:
+
+| Lo que hizo el chico | Qué se ve al verificar |
+|---|---|
+| Acertó **haciendo algo** | **✓**, y nada más |
+| Se equivocó haciendo algo | **✗** en rojo (y, si hace falta, por qué) |
+| **Le faltó** hacer algo | **✗** en rojo + **«te faltó»** |
+| Acertó **no haciendo nada** | **nada**: ni ✓, ni verde, ni palabras |
+
+⚠ La última fila es la que estaba mal en tres sitios. Un ✓ verde sobre algo que el
+chico **nunca tocó** lo lee como *"bien hecho"* y no lo es: no hizo nada. Y en el
+Libro 9 · Tema 1 era peor todavía — lo acertado y **lo olvidado** se pintaban del
+mismo verde, así que no había forma de saber qué le faltó.
+
+Arreglado en: **L10T2 R1** (bandeja), **L10T2 R2** (mapa y panel), **L9T1 R3** (pintar
+la Gran Colombia: el verde es solo de lo que pintó, y lo que faltó va rojo **a rayas**
+con «te faltó», para no confundirlo con lo que pintó de más) y **L9T2 R3** (el muro:
+el bloque que hacía bien en quedarse ya no lleva borde verde).
+
+⚠ **No es lo mismo que el revelado del Libro 8 · Tema 4**, donde la ficha ganadora sale
+verde con ✓ aunque el chico eligiera la otra: ahí **sí eligió**, y ese ✓ es el revelado
+que ella misma pidió el 2026-12-01. Se lo planteé y decidió dejarlo.
+
+Lo comprueban `revelado-l9t1.js` (R3) y `muro-l9t2.js`, las dos probadas en rojo
+contra el código anterior.
+
 ### El mapa del Libro 8 · Tema 4 — `.planning/gen-mapas-l8.js`
 
 ```bash
@@ -738,6 +768,17 @@ enseñando algo que el libro desmiente dos páginas después.
     verificar con los tres trozos de arranque puestos.
   - ⚠ Al revelar, la banda de verdad se pinta **encima, en verde discontinuo**, con sus
     dos años — así se ve en qué se pasó, no solo que falló.
+  - ⚠ **LOS DOS AÑOS VAN FUERA DE LA BANDA, UNO A CADA LADO.** Lo cazó la autora el
+    2026-12-09 con Ecuador (1972-1979): siete años miden 50 px, los dos números iban
+    DENTRO y se leía **«19721979»**. Fuera, el hueco entre ellos es el ancho de la banda
+    MÁS el suyo propio, así que no pueden pisarse ni con una banda de un solo año.
+  - ⚠ **LA REGLA NO EMPIEZA EN EL BORDE**: 1950 cae al **9 %** y 2000 al **91 %**
+    (`J11_L10T3_MARGEN_REGLA`). Ese margen es lo que deja sitio a la etiqueta de los
+    extremos. Probé antes a **voltear** la etiqueta cerca del borde y
+    `etiquetas-l10t3.js` cantó el caso que faltaba: en 1998-1999 las dos se volteaban
+    al mismo lado y se pisaban 28 px. ⚠ **La cuenta año↔píxel está en `j11T3Pct` y los
+    cuatro QA usan la misma** (`xEnRegla`): cuando la cambié sin tocarlos, el e2e de
+    la partida perfecta bajó a **8 / 10**.
 
 - **R3 `L10T3R3Domino` — INTERCAMBIAR DOS FICHAS TOCÁNDOLAS + ¡VERIFICAR!.** Las seis
   causas de la p. 125 están de pie como fichas de dominó; tres vienen en su sitio y tres
@@ -762,7 +803,26 @@ enseñando algo que el libro desmiente dos páginas después.
     `rotate()` de 5°: en una ficha de 404 px eso mueve las esquinas 17 px, más que el
     hueco de 7 entre filas, y `espacios-l10t3.js` cantó **cinco solapes**. Girando sobre
     el eje X la ficha solo puede menguar de alto, así que no puede pisar a su vecina.
+  - ⚠ **EL ENUNCIADO DICE QUE HAY QUE ORDENAR.** Decía *"Una cosa llevó a la
+    siguiente: así llegaron las dictaduras"* — un **hecho**, no una tarea — y la autora
+    lo cazó el 2026-12-09: *"aquí debería aclarar sobre poner en orden"*. Ahora:
+    **"Ordena las causas: cada una llevó a la siguiente."** Enunciado = QUÉ,
+    bocadillo = CÓMO. `humo-l10t3.js` comprueba el texto exacto de los tres.
+  - ⚠ **TOCAR UNA FICHA CLAVADA NO PUEDE SER UN SILENCIO.** La autora se atascó aquí
+    el 2026-12-09: *"no me deja tocar las dos fichas, no sé qué pasa"*. Había elegido
+    una suelta y luego tocaba una de las fijas, que no respondía nada. Ahora la fija
+    **se sacude** (aviso, no corrección), lleva **un clavo dibujado en el lomo** en vez
+    de los dos puntos del dominó, va más apagada, y el bocadillo dice **"fichas
+    claras"**. Si alguien vuelve a igualar el aspecto de las dos, el atasco vuelve.
   - **Variedad: 3 libres de las posiciones 1-5 → 10 repartos.**
+
+### ⚠ Dos sondas que hacen falta además de `espacios`
+
+- `espacios-l10t3.js` **falla la R2 a propósito** (+4 años en los tres tiradores). Con
+  la banda acertada el **revelado no se dibuja**, que es justo donde salió el solape.
+- `etiquetas-l10t3.js` prueba el **caso peor que el niño puede fabricar**: una banda de
+  **un solo año** en cinco puntos de la regla, más el revelado de las tres. Probada en
+  rojo contra el código anterior: 3 fallos de 15.
 
 ### ⚠ Las tres rondas miden casi lo mismo (regla 34)
 
@@ -836,6 +896,7 @@ node .planning/humo-l10t2.js      # arranque rápido
 node .planning/e2e-l10t3.js       # Libro 10 · Tema 3: perfecta (10 ⭐) y fallada (0 ⭐)
 node .planning/espacios-l10t3.js  # aire del carril y solapes, 9 estados × 3 viewports
 node .planning/huecos-l10t3.js    # ¿llena cada ronda el carril de 470×462?
+node .planning/etiquetas-l10t3.js # R2: ¿se pisan los dos años de una banda corta?
 node .planning/variedad-l10t3.js  # ¿se repite el ejercicio al recargar?
 node .planning/humo-l10t3.js      # arranque rápido
 

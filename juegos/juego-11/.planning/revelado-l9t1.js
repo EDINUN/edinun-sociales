@@ -3,7 +3,8 @@
 //   R1 · el documento acertado dice "✓ CORRECTO".
 //   R2 · lo que dice el libro va DENTRO del cuadro del enunciado y la bandeja
 //        desaparece: nada de texto suelto al pie ni hueco vacío abajo.
-//   R3 · el país pintado por error va en ROJO y con su ✗ junto al nombre.
+//   R3 · el país pintado por error va en ROJO con su ✗; el que SE OLVIDO va en
+//        rojo A RAYAS con "✗ ... · te falto"; y el verde es solo de lo que pinto.
 //   node .planning/revelado-l9t1.js
 //
 // ⚠ Sin capturas: page.screenshot falla en esta maquina. Todo sobre el DOM.
@@ -126,6 +127,29 @@ const U = "file:///" + path.join(__dirname, "..", "index.html").split(path.sep).
   const nombreBueno = await p.evaluate((k) => J11_L9_MAPA.nombres[k] || k, bueno);
   const elBueno = rot.filter((r) => r.t.indexOf(nombreBueno) >= 0)[0];
   if (elBueno && elBueno.t.indexOf("✗") === 0) fallos.push("R3: el país BIEN pintado salió con ✗");
+  if (elBueno && elBueno.t.indexOf("te faltó") >= 0) fallos.push("R3: el país BIEN pintado dice «te faltó»");
+  const rellenoBueno = await p.locator('[data-qa=pais][data-iso="' + bueno + '"]').evaluate((el) => el.getAttribute("fill"));
+  if (!/2ecc8f/i.test(rellenoBueno)) fallos.push("R3: el país BIEN pintado no quedó verde -> " + rellenoBueno);
+
+  // ⚠ LO PIDIO LA AUTORA el 2026-12-09: antes TODO lo que iba salia verde, lo
+  //   hubiera pintado o no, asi que lo acertado y lo OLVIDADO eran identicos.
+  //   Ahora el verde es solo suyo; lo que falto va rojo, a rayas, con ✗ y la
+  //   palabra. En esta partida solo se pinto J11_L9_GRAN_COLOMBIA[0]: todos los
+  //   demas de la lista son "te falto".
+  const faltaron = await p.evaluate((pintado) => J11_L9_GRAN_COLOMBIA.filter((k) => k !== pintado), bueno);
+  for (const iso of faltaron) {
+    const nom = await p.evaluate((k) => J11_L9_MAPA.nombres[k] || k, iso);
+    const r = rot.filter((x) => x.t.indexOf(nom) >= 0)[0];
+    const pais = p.locator('[data-qa=pais][data-iso="' + iso + '"]');
+    const pin = await pais.evaluate((el) => ({ fill: el.getAttribute("fill"), rayas: el.getAttribute("stroke-dasharray") }));
+    if (/2ecc8f/i.test(pin.fill)) fallos.push("R3: [" + nom + "] se quedó sin pintar y aun así salió VERDE");
+    else if (!/ff6b6b/i.test(pin.fill)) fallos.push("R3: [" + nom + "] faltó y no salió en rojo -> " + pin.fill);
+    else if (!pin.rayas) fallos.push("R3: [" + nom + "] faltó y no lleva el borde a rayas que lo distingue de lo pintado de más");
+    else if (!r) fallos.push("R3: [" + nom + "] faltó y no tiene rótulo");
+    else if (r.t.indexOf("✗") !== 0 || r.t.indexOf("te faltó") < 0) fallos.push("R3: [" + nom + "] faltó y su rótulo dice «" + r.t + "»");
+    else console.log("  ✓ R3  " + nom + " → «" + r.t + "», rojo a rayas");
+  }
+  console.log("  ✓ R3  " + nombreBueno + " pintado y acertado → verde, sin palabras");
 
   await b.close();
   console.log(fallos.length ? "FALLA\n  " + fallos.join("\n  ") : "OK  R1 dice CORRECTO · R2 sin nada colgando abajo · R3 marca en rojo con ✗");

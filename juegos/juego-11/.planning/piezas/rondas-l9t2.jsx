@@ -652,7 +652,15 @@ function L9T2R3Muro({ onSolve, verifyRef, say, onClear, listo }) {
           const ok = verificado && sacado === b.cae;
           const falto = verificado && !sacado && b.cae;       // se cayó y no lo sacaste
           const sobra = verificado && sacado && !b.cae;       // lo sacaste y seguía en pie
-          const borde = ok ? "#2ecc8f" : falto ? "#f1c40f" : "#ff6b6b";
+          // ⚠ LO PIDIO LA AUTORA el 2026-12-09, repasando todo el juego tras
+          //   arreglar el Libro 10 Tema 2: un bloque que hacia bien en QUEDARSE en
+          //   el muro salia con borde VERDE, y ese verde premiaba algo que ella no
+          //   habia hecho. Solo habla lo que necesita explicacion:
+          //     - lo que se quedo y hacia bien en quedarse -> borde neutro, sin nada
+          //     - lo que se quedo y DEBIA caer             -> rojo, ✗ y "Te falto"
+          //     - lo que saco                             -> se juzga abajo, en el
+          //       suelo, que es donde esta su ficha: aqui queda su hueco, neutro.
+          const borde = falto ? "#c4392f" : "rgba(255,255,255,0.20)";
           return (
             <div key={b.id} data-qa={"bloque-" + b.id} ref={(el) => { refs.current[b.id] = el; }}
               onPointerDown={(e) => onDownBloque(b.id, e)}
@@ -663,7 +671,7 @@ function L9T2R3Muro({ onSolve, verifyRef, say, onClear, listo }) {
                 fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 14, lineHeight: 1.25,
                 color: sacado ? "rgba(255,255,255,0.5)" : "#1d1812",
                 cursor: verificado ? "default" : "pointer", userSelect: "none" }}>
-              {verificado && falto ? "Te faltó: " : ""}{b.t}
+              {verificado && falto ? "✗ Te faltó: " : ""}{b.t}
             </div>
           );
         })}

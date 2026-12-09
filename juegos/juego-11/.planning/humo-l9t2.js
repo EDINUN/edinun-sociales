@@ -33,9 +33,21 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   // R1 — las tres palancas
   pasos.push(["R1 enunciado", (await p.locator("[data-qa=enunciado]").first().textContent()).trim()]);
   pasos.push(["R1 palancas", String(await p.locator("[data-qa^=palanca-]").count())]);
-  for (const el of await p.locator("[data-qa^=palanca-]").all()) {
-    const c = await el.locator("div").nth(3).boundingBox();
-    if (c) { await p.mouse.move(c.x + c.width / 2, c.y + 6); await p.mouse.down(); await p.mouse.up(); }
+  // ⚠ ESTA SONDA LLEVABA TIEMPO ROTA (visto el 2026-12-09): movia la palanca
+  //   pulsando el cuarto <div> de dentro, que ya no es el tirador, asi que no se
+  //   movia nada, ¡VERIFICAR! se quedaba apagado y la sonda moria de timeout en
+  //   la R1 sin llegar a mirar las otras dos. Se arrastra por el CARRIL, que es
+  //   el gesto que usa el e2e del tema.
+  for (const qa of await p.$$eval("[data-qa^=palanca-]", (es) => es.map((e) => e.getAttribute("data-qa")))) {
+    const id = qa.replace("palanca-", "");
+    const carril = await p.locator("[data-qa=carril-" + id + "]").boundingBox();
+    if (!carril) continue;
+    const x = carril.x + carril.width / 2;
+    await p.mouse.move(x, carril.y + carril.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(x, carril.y + 5, { steps: 6 });
+    await p.mouse.up();
+    await p.waitForTimeout(90);
   }
   await p.waitForTimeout(150);
   await p.getByRole("button", { name: "¡VERIFICAR!" }).click();

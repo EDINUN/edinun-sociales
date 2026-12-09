@@ -615,15 +615,28 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
   }
   verifyRef.current = verificar;
 
-  function colorPais(iso) {
+  // ⚠ LO PIDIO LA AUTORA el 2026-12-09, repasando el juego entero tras arreglar
+  //   el Libro 10 Tema 2: ANTES un territorio que iba salia VERDE lo pintara o no,
+  //   asi que lo que habia pintado bien y lo que se le habia OLVIDADO quedaban
+  //   identicos y no habia manera de saber cual le falto. Ahora el verde es solo
+  //   suyo, y lo que falto se ve rojo CON EL BORDE A RAYAS, para no confundirlo
+  //   con lo que pinto de mas (rojo de borde entero).
+  function estadoPais(iso) {
     const mio = pintados.indexOf(iso) >= 0;
     const esBueno = J11_L9_GRAN_COLOMBIA.indexOf(iso) >= 0;
-    if (verificado) {
-      if (esBueno) return "#2ecc8f";          // iba, lo pintara o no (regla 33)
-      if (mio) return "#ff6b6b";              // lo pintó de más
-      return "#d9d0b2";
-    }
-    return mio ? "#f2c260" : "#d9d0b2";
+    if (!verificado) return mio ? "mio" : "nada";
+    if (mio && esBueno) return "acierto";
+    if (mio && !esBueno) return "demas";
+    if (!mio && esBueno) return "falto";
+    return "nada";
+  }
+  function colorPais(iso) {
+    const e = estadoPais(iso);
+    if (e === "acierto") return "#2ecc8f";
+    if (e === "demas") return "#ff6b6b";
+    if (e === "falto") return "#ff6b6b";
+    if (e === "mio") return "#f2c260";
+    return "#d9d0b2";
   }
 
   return (
@@ -674,7 +687,9 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
               <path key={iso} data-qa={tocable ? "pais" : "fondo"} data-iso={iso}
                 onPointerDown={tocable ? () => tocar(iso) : undefined}
                 d={J11_L9_MAPA.paises[iso]} fill={tocable ? colorPais(iso) : "#b9b094"}
-                stroke="#6f6448" strokeWidth="0.5"
+                stroke={tocable && estadoPais(iso) === "falto" ? "#5a0f0f" : "#6f6448"}
+                strokeWidth={tocable && estadoPais(iso) === "falto" ? 1.6 : 0.5}
+                strokeDasharray={tocable && estadoPais(iso) === "falto" ? "3 2" : undefined}
                 style={{ cursor: tocable && !verificado ? "pointer" : "default", transition: "fill 0.15s" }} />
             );
           })}
@@ -687,8 +702,11 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
             const a = J11_L9_MAPA.anclas[iso];
             return (
               <text key={iso} data-qa="rotulo-pais" x={j11L9RotX(a[0], j11L9Nombre(iso))} y={a[1]} textAnchor="middle"
-                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && !esBueno ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
-                {verificado && mio && !esBueno ? "✗ " : ""}{j11L9Nombre(iso)}
+                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && (!esBueno || !mio) ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
+                {verificado && !esBueno && mio ? "✗ " : ""}
+                {verificado && esBueno && !mio ? "✗ " : ""}
+                {j11L9Nombre(iso)}
+                {verificado && esBueno && !mio ? " · te faltó" : ""}
               </text>
             );
           })}
