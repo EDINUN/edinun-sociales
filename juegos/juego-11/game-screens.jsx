@@ -2486,7 +2486,12 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
     const e = estadoPais(iso);
     if (e === "acierto") return "#2ecc8f";
     if (e === "demas") return "#ff6b6b";
-    if (e === "falto") return "#ff6b6b";
+    // ⚠ AMBAR, no rojo: olvidarse no es equivocarse, y asi lo distingue ya el
+    //   resto del catalogo (juegos 6, 10 y 12). Lo mando unificar la autora el
+    //   2026-12-09. Con el color distinto, las rayas del borde dejan de hacer
+    //   falta para separarlo de lo que pinto de mas, pero se quedan: ayudan a
+    //   verlo en un mapa donde el ambar tambien es el color de "lo tocaste".
+    if (e === "falto") return "#f2c260";
     if (e === "mio") return "#f2c260";
     return "#d9d0b2";
   }
@@ -2539,7 +2544,7 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
               <path key={iso} data-qa={tocable ? "pais" : "fondo"} data-iso={iso}
                 onPointerDown={tocable ? () => tocar(iso) : undefined}
                 d={J11_L9_MAPA.paises[iso]} fill={tocable ? colorPais(iso) : "#b9b094"}
-                stroke={tocable && estadoPais(iso) === "falto" ? "#5a0f0f" : "#6f6448"}
+                stroke={tocable && estadoPais(iso) === "falto" ? "#8a5c0a" : "#6f6448"}
                 strokeWidth={tocable && estadoPais(iso) === "falto" ? 1.6 : 0.5}
                 strokeDasharray={tocable && estadoPais(iso) === "falto" ? "3 2" : undefined}
                 style={{ cursor: tocable && !verificado ? "pointer" : "default", transition: "fill 0.15s" }} />
@@ -2554,7 +2559,7 @@ function L9T1R3Pinta({ onSolve, verifyRef, say, onClear, listo }) {
             const a = J11_L9_MAPA.anclas[iso];
             return (
               <text key={iso} data-qa="rotulo-pais" x={j11L9RotX(a[0], j11L9Nombre(iso))} y={a[1]} textAnchor="middle"
-                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && (!esBueno || !mio) ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
+                style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 7.5, fill: verificado && !esBueno && mio ? "#4a0f0f" : "#3a2608", pointerEvents: "none" }}>
                 {verificado && !esBueno && mio ? "✗ " : ""}
                 {verificado && esBueno && !mio ? "✗ " : ""}
                 {j11L9Nombre(iso)}
@@ -3237,7 +3242,10 @@ function L9T2R3Muro({ onSolve, verifyRef, say, onClear, listo }) {
           //     - lo que se quedo y DEBIA caer             -> rojo, ✗ y "Te falto"
           //     - lo que saco                             -> se juzga abajo, en el
           //       suelo, que es donde esta su ficha: aqui queda su hueco, neutro.
-          const borde = falto ? "#c4392f" : "rgba(255,255,255,0.20)";
+          // ⚠ AMBAR para lo que falto (asi estaba antes y asi lo mando unificar la
+          //   autora el 2026-12-09): olvidarse no es equivocarse. Lo que saco mal se
+          //   ve rojo abajo, en el suelo.
+          const borde = falto ? "#f1c40f" : "rgba(255,255,255,0.20)";
           return (
             <div key={b.id} data-qa={"bloque-" + b.id} ref={(el) => { refs.current[b.id] = el; }}
               onPointerDown={(e) => onDownBloque(b.id, e)}
@@ -4454,11 +4462,15 @@ function L10T2R1Piramide({ onSolve, verifyRef, say, onClear, listo }) {
                   //   nunca toco Mexico, se quedo ahi solo. Mismo criterio que la R2:
                   //   solo habla lo que necesita explicacion.
                   padding: "4px 8px", borderRadius: 7, boxSizing: "border-box",
-                  background: bienFuera ? "rgba(0,0,0,0.3)" : "linear-gradient(180deg,#ffb3b3,#ff6b6b)",
-                  border: "2px solid " + (bienFuera ? "rgba(255,255,255,0.18)" : "#c4392f"),
+                  // ⚠ AMBAR, no rojo: "te falto" no es lo mismo que "lo hiciste mal",
+                  //   y el resto del catalogo (juegos 6, 10 y 12) ya lo distinguia asi.
+                  //   La autora mando unificarlo el 2026-12-09: "unifica el te falto en
+                  //   ambar en todos". El rojo queda para lo que SI hizo y estaba mal.
+                  background: bienFuera ? "rgba(0,0,0,0.3)" : "linear-gradient(180deg,#ffe6a1,#f2c260)",
+                  border: "2px solid " + (bienFuera ? "rgba(255,255,255,0.18)" : "#c98a1e"),
                   fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 10.5, lineHeight: 1.15,
-                  color: bienFuera ? "rgba(255,255,255,0.55)" : "#4a0f0f",
-                }}>{(bienFuera ? "" : "✗ ") + b.n}</div>
+                  color: bienFuera ? "rgba(255,255,255,0.55)" : "#4a3608",
+                }}>{(bienFuera ? "" : "✗ ") + b.n + (bienFuera ? "" : " · te faltó")}</div>
               );
             })}
             {sobran.some(function (b) { return b.nivel === "fuera"; }) && (
@@ -4711,8 +4723,12 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
     //   como el resto de Mexico, que es justo lo que quiere decir: siguio siendo
     //   mexicano. Verde y rojo quedan para lo que ella movio o dejo de mover.
     if (!estaEntregado(n) && !esCedido(n)) return NEUTRO;
-    const ok = esCedido(n) === estaEntregado(n);
-    return ok ? { f: "#2ecc8f", s: "#d6fff0" } : { f: "#ff6b6b", s: "#ffe0e0" };
+    if (esCedido(n) === estaEntregado(n)) return { f: "#2ecc8f", s: "#d6fff0" };
+    // ⚠ AMBAR para lo que FALTO y rojo para lo que hizo mal: lo mando unificar la
+    //   autora el 2026-12-09 con el resto del catalogo. No es lo mismo olvidarse
+    //   que equivocarse.
+    if (esCedido(n)) return { f: "#f2c260", s: "#ffe6a1" };   // se lo dejo: te falto
+    return { f: "#ff6b6b", s: "#ffe0e0" };                     // lo entrego de mas
   }
 
   return (
@@ -4793,11 +4809,11 @@ function L10T2R2Territorios({ onSolve, verifyRef, say, onClear, listo }) {
                 onPointerUp={function (e) { e.stopPropagation(); soltar(e); }}
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, cursor: verificado ? "default" : "pointer", touchAction: "none", opacity: arrastre && arrastre.n === n ? 0.25 : 1 }}>
                 <J11L10Pieza nombre={n} alto={PANEL_FICHA} relleno={c.f} borde={c.s} />
-                <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.1, color: verificado ? (esCedido(n) === estaEntregado(n) ? "#8ef0c4" : "#ffb3b3") : "#fce9a8", textAlign: "center" }}>
+                <div style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 800, fontSize: 9, lineHeight: 1.1, color: verificado ? (esCedido(n) === estaEntregado(n) ? "#8ef0c4" : esCedido(n) ? "#ffd98a" : "#ffb3b3") : "#fce9a8", textAlign: "center" }}>
                   {(verificado ? (esCedido(n) === estaEntregado(n) ? "✓ " : "✗ ") : "") + j11L10Rot(n)}
                 </div>
                 {verificado && !!J11_L10_VEREDICTO(esCedido(n), estaEntregado(n)) && (
-                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: "#8ef0c4" }}>
+                  <div data-qa="destino" style={{ fontFamily: "var(--ed-font-ui)", fontWeight: 900, fontSize: 8, lineHeight: 1.1, textAlign: "center", color: esCedido(n) && !estaEntregado(n) ? "#ffd98a" : "#8ef0c4" }}>
                     {J11_L10_VEREDICTO(esCedido(n), estaEntregado(n))}
                   </div>
                 )}
