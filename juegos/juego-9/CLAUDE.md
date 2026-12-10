@@ -148,10 +148,19 @@ descarga, reducirlas a ~400 px de lado es puro ahorro, pero no es urgente.
 | # | Ronda | Mano | Banco → reparte | ⭐ |
 |---|---|---|---|---|
 | R1 | La torre del censo | estirar la barra | 8 censos → 4 | 4 |
-| R2 | El mapa de la población | tocar la provincia y darle su franja | 24 provincias → 6 | 6 |
-| R3 | Las diez del 2022 | ordenar arrastrando al puesto | 10 causas → 4 | 4 |
+| R2 | El mapa de la población | tocar la provincia y darle su franja | 24 provincias → 2 | 2 |
+| R3 | Las causas del 2022 | ordenar arrastrando al puesto | 9 causas → 4 | 4 |
 
-4 + 6 + 4 = 14 crudas; el motor escala y una partida perfecta da **10 ⭐**.
+4 + 2 + 4 = **10 crudas**: una partida perfecta da 10 ⭐ clavadas, sin escalar.
+
+⚠ **«Agresiones (homicidios)» salió del banco** el 2026-12-10, a pedido de la autora:
+quedan **nueve** causas. Es una omisión, no un dato cambiado.
+
+Las nueve llevan **ilustración** (`assets/causa-*.jpg`, 1:1, icono plano sobre blanco).
+Si falta un `.jpg`, esa ficha sale solo con su texto y no se rompe nada.
+Están a **256 × 256** (se redujeron el 2026-12-10 desde las 2048 que entregó la
+autora): ~81 KB las nueve juntas, y se ven a 40 px. Las originales NO están en el
+repo; si alguna vez se necesitan a tamaño grande, hay que pedírselas otra vez.
 
 ⚠ **Las 24 cifras del mapa están comprobadas contra el propio libro**: con ellas
 Guayas da 25,9 %, Pichincha 18,2 % y Manabí 9,4 %, los números que la p. 80

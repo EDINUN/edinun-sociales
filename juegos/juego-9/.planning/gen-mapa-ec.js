@@ -84,7 +84,7 @@ function trazo(f, pr) {
   return { d, cx: n ? +(cx / n).toFixed(1) : 0, cy: n ? +(cy / n).toFixed(1) : 0, area: Math.round(area) };
 }
 
-const W = 250, H = 300, WG = 86, HG = 54;
+const W = 316, H = 344, WG = 74, HG = 46;
 // Cuanto mas alto, mas ligero el archivo y mas basto el contorno. 1.0 es el
 // punto donde ninguna provincia se desvia mas de un 15% de su tamano real.
 const EPS = 1.0;
