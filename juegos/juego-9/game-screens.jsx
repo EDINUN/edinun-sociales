@@ -1235,7 +1235,7 @@ const L7T2_ROUNDS = [
   { C: L7T2R2Mapa, max: 2, verify: true, lento: true,
     bubble: ["Toca una provincia", "y luego su franja."].join(String.fromCharCode(10)) },
   { C: L7T2R3Puestos, max: 4, verify: true, lento: true,
-    bubble: ["Arrastra cada ficha a su puesto.", "También vale tocarla", "y tocar el puesto."].join(String.fromCharCode(10)) },
+    bubble: ["Arrastra cada ficha", "a su puesto."].join(String.fromCharCode(10)) },
 ];
 
 function J9Game({ app, setApp, go, rounds }) {
