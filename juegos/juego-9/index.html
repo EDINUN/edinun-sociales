@@ -396,7 +396,10 @@ const LIBROS = [
   { id: "libro-7", label: "Libro 7", temas: [
     { id: "l7-t2", label: "La población del Ecuador", titulo: "Crecimiento de la población del Ecuador", desc: "Cuánta gente vive en el Ecuador, dónde vive y cómo ha ido cambiando" },
   ] },
-  { id: "libro-8", label: "Libro 8", temas: [] },
+  { id: "libro-8", label: "Libro 8", temas: [
+    { id: "l8-t1", label: "Recursos naturales", titulo: "Ecuador: recursos naturales y economía", desc: "Dónde están nuestros recursos, de qué tipo son y de qué ha vivido el país" },
+    { id: "l8-t5", label: "Industria y economía", titulo: "Ecuador: industria y economía", desc: "Qué transforma la industria, qué hizo falta para fabricar aquí y cómo llegó a ser lo que es" },
+  ] },
   { id: "libro-9", label: "Libro 9", temas: [] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];
@@ -1840,6 +1843,1573 @@ const L7T2_ROUNDS = [
     bubble: ["Arrastra cada ficha", "a su puesto."].join(String.fromCharCode(10)) },
 ];
 
+// ─────────────────────────────────────────────────────────────────────────────
+// LIBRO 8 · TEMA 4 — "Ecuador: recursos naturales y economía" — 12 años
+// D.C.D. CS.4.2.9 · libro pp. 116-118 · cuaderno pp. 80-81
+//
+// ⚠ La clave es `l8-t1` (PRIMERO que se construye del Libro 8), no `l8-t4`.
+//   En el juego-11 ya existe una clave `l8-t4` con OTRO contenido ("Las
+//   Américas y su geografía", pp. 94-98): son juegos distintos y no chocan,
+//   pero conviene no repetir el nombre de la clave para no confundirlos.
+//
+// Las tres mecanicas las aprobo la autora una por una viendo bocetos ASCII
+// (2026-12-11). Tres manos distintas, ninguna repetida dentro del Libro 8:
+//   R1 TALADRAR (pulsacion sostenida) · R2 ENCUADRAR Y DISPARAR · R3 COLOCAR
+//   EN UNA LINEA DEL TIEMPO.
+//
+// ⚠ DE DONDE SALE CADA COSA
+//   R1 — el "donde" de cada yacimiento, p. 117 (petroleo en la Amazonia, gas
+//        en el Campo Amistad de Santa Elena) y p. 118 (carbon en el Azuay,
+//        proyectos mineros en Zamora, Azuay, Loja, Morona-Santiago, Cotopaxi,
+//        Bolivar e Imbabura). Las CIFRAS no se usan aqui: esta ronda ensena
+//        DONDE, y el cuanto es cosa de la R2.
+//   R2 — los cinco tipos de recursos con su definicion, pp. 117-118, y una
+//        cifra corta de cada uno, literal del libro.
+//   R3 — la historia economica: cacao (siglo XIX) y banano (siglo XX) de la
+//        p. 116, el primer pozo de Ancon en 1911 (p. 116), el petroleo como
+//        principal fuente de ingresos desde los setenta (p. 117) y el
+//        posextractivismo del recuadro "Mi experiencia" (p. 118).
+//
+// ⚠ EL EJE RENOVABLE / NO RENOVABLE NO ES NINGUNA MECANICA, a proposito. Es el
+//   corazon del tema, pero con dos opciones acertar a ciegas vale la mitad, y
+//   la autora tiene dicho que "divertido != clasificar". Aparece SOLO como
+//   consecuencia: al verificar la R2 cada polaroid dice si ese recurso se
+//   repone o no.
+//
+// ⚠ El "corte del subsuelo" de la R1 NO es un mapa: es un perfil esquematico
+//   Costa-Sierra-Oriente, como el "pueblo" del Libro 4. No situa nada en el
+//   territorio, asi que no le aplica la regla de Natural Earth.
+//
+// ⚠ FUERA A PROPOSITO: el mapa de bloques petroleros de la p. 118 (no tengo su
+//   geometria y dibujarlo a ojo esta prohibido), la foto del pozo de Ancon y
+//   la de las dos estudiantes (personas reales), el QR y los enlaces, y el
+//   ejercicio 4 del cuaderno (el petroleo desde la Quimica: es otra materia).
+// ─────────────────────────────────────────────────────────────────────────────
+
+// El cuadro celeste del enunciado, igual en las tres rondas.
+const J9_L8T1_ENUN = {
+  width: 452, minHeight: 42, boxSizing: "border-box", borderRadius: 12,
+  border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "6px 12px",
+  display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+  fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25,
+  color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)",
+};
+
+// El lienzo va con transform:scale(), asi que el fantasma del arrastre vive en
+// position:fixed sobre el body; si no, se despega del dedo.
+function J9L8Fantasma({ x, y, ancho, children }) {
+  return (
+    <PortalToBody>
+      <div style={{ position: "fixed", left: x, top: y, width: ancho, transform: "translate(-50%, -50%)", zIndex: 1200, pointerEvents: "none", opacity: 0.95, filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.55))" }}>
+        {children}
+      </div>
+    </PortalToBody>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R1 — PERFORA EL SUBSUELO · se MANTIENE PULSADA la zona hasta que baja el taladro
+// ═════════════════════════════════════════════════════════════════════════════
+// Las cinco franjas del corte van de la Costa al Oriente. Los yacimientos estan
+// DIBUJADOS en ellas: la ronda se resuelve mirando el corte, no recordando.
+const J9_L8T1_ZONAS = [
+  { id: "stelena",  nombre: "Santa Elena", region: "Costa" },
+  { id: "bolivar",  nombre: "Bolívar",     region: "Sierra" },
+  { id: "azuay",    nombre: "Azuay",       region: "Sierra" },
+  { id: "zamora",   nombre: "Zamora",      region: "Oriente" },
+  { id: "amazonia", nombre: "Amazonía",    region: "Oriente" },
+];
+
+// ⚠ "metales" tiene TRES zonas buenas, y las tres cuentan: el libro nombra
+//   siete provincias con proyectos mineros, no una. Dar por mala Bolivar
+//   porque yo esperaba Zamora seria castigar una respuesta que el libro avala.
+const J9_L8T1_YACIMIENTOS = [
+  { id: "petroleo", nombre: "Petróleo",          e: "🛢️", zonas: ["amazonia"] },
+  { id: "gas",      nombre: "Gas natural",       e: "🔥", zonas: ["stelena"] },
+  { id: "carbon",   nombre: "Carbón",            e: "⚫", zonas: ["azuay"] },
+  { id: "metales",  nombre: "Oro, plata y cobre", e: "⛏️", zonas: ["zamora", "azuay", "bolivar"] },
+];
+
+// Lo que se ve ENTERRADO en cada franja del corte, con su profundidad (0 = la
+// superficie, 1 = el fondo). ⚠ La autora rechazo el 2026-12-11 la primera
+// version, que ponia los iconos arriba del todo y dejaba la franja vacia por
+// debajo: "los espacios de las provincias estan muy desperdiciados". Ahora la
+// altura ES la profundidad, que es de lo que habla la ronda.
+const J9_L8T1_ICONOS = {
+  stelena: [{ e: "🔥", d: 0.30 }],
+  bolivar: [{ e: "⛏️", d: 0.52 }],
+  azuay: [{ e: "⚫", d: 0.34 }, { e: "⛏️", d: 0.72 }],
+  zamora: [{ e: "⛏️", d: 0.60 }],
+  amazonia: [{ e: "🛢️", d: 0.42 }, { e: "🛢️", d: 0.78 }],
+};
+// Las capas de roca del corte, de arriba abajo. Son decorativas: lo que importa
+// es que la franja se vea LLENA y que la profundidad se lea de un vistazo.
+const J9_L8T1_CAPAS = ["#6b4a30", "#5a3c27", "#4a3220", "#3d2a1c", "#302014"];
+
+const J9_L8T1_R1_KEY = "j9-l8t1-r1";
+const J9_L8T1_TALADRO_MS = 750;
+
+// ⚠ El banco tiene 4 y se juegan 3: lo que se sortea es CUAL SE QUEDA FUERA
+//   (1 de 4 → cap = banco-1 = 3), asi la recarga nunca sirve el mismo trio.
+function j9L8T1R1Build() {
+  const fuera = j9PickIdx(J9_L8T1_YACIMIENTOS, 1, J9_L8T1_R1_KEY);
+  j9Commit(J9_L8T1_R1_KEY, fuera, 3);
+  const pedidos = j9Shuffle(J9_L8T1_YACIMIENTOS.filter((_, i) => i !== fuera[0]));
+  return { pedidos: pedidos };
+}
+
+function L8T1R1Perfora({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L8T1R1Build);
+  const [pozos, setPozos] = useStateG({});        // yacimientoId -> zonaId
+  const [taladra, setTaladra] = useStateG(null);  // {zona, pct}
+  const [verificado, setVerificado] = useStateG(false);
+  const rafRef = useRefG(null);
+  const t0Ref = useRefG(0);
+  const activoRef = useRefG(null);
+
+  const ZONA_W = 86, ZONA_GAP = 5, CORTE_H = 280, CIELO_H = 46;
+  const activo = datos.pedidos.filter((p) => !pozos[p.id])[0] || null;
+  activoRef.current = activo;
+  const completo = datos.pedidos.every((p) => !!pozos[p.id]);
+
+  useEffectG(() => { listo(verificado || completo ? null : "faltan perforaciones"); }, [completo, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && Object.keys(pozos).length > 0, fn: () => setPozos({}) });
+  }, [pozos, verificado]);
+  useEffectG(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
+
+  function parar() {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    setTaladra(null);
+  }
+
+  function empezar(e, zonaId) {
+    if (verificado || !activoRef.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    t0Ref.current = Date.now();
+    setTaladra({ zona: zonaId, pct: 0 });
+    const tic = () => {
+      const pct = Math.min(1, (Date.now() - t0Ref.current) / J9_L8T1_TALADRO_MS);
+      if (pct >= 1) {
+        const pedido = activoRef.current;
+        rafRef.current = null;
+        setTaladra(null);
+        if (pedido) setPozos((p) => Object.assign({}, p, { [pedido.id]: zonaId }));
+        return;
+      }
+      setTaladra({ zona: zonaId, pct: pct });
+      rafRef.current = requestAnimationFrame(tic);
+    };
+    rafRef.current = requestAnimationFrame(tic);
+  }
+
+  function quitar(yacId) {
+    if (verificado) return;
+    setPozos((p) => { const q = Object.assign({}, p); delete q[yacId]; return q; });
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const aciertos = datos.pedidos.filter((p) => p.zonas.indexOf(pozos[p.id]) >= 0).length;
+    const nomZona = (zid) => { const z = J9_L8T1_ZONAS.filter((x) => x.id === zid)[0]; return z ? z.nombre : "—"; };
+    setTimeout(() => {
+      onSolve(aciertos === datos.pedidos.length, {
+        emoji: "🛠️", a: "¿Dónde hay que perforar para sacar cada recurso?",
+        userAnswer: datos.pedidos.map((p) => p.nombre + ": " + nomZona(pozos[p.id])).join(" · "),
+        correctAnswer: datos.pedidos.map((p) => p.nombre + ": " + nomZona(p.zonas[0])).join(" · "),
+      }, aciertos);
+    }, 1500);
+  }
+  verifyRef.current = verificar;
+
+  const nomZona = (zid) => { const z = J9_L8T1_ZONAS.filter((x) => x.id === zid)[0]; return z ? z.nombre : "—"; };
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      <div data-qa="enunciado" style={J9_L8T1_ENUN}>¿Dónde hay que perforar para sacar cada recurso?</div>
+
+      {/* Las ordenes de perforacion. La activa va encendida; tocar una hecha la borra. */}
+      <div data-qa="ordenes" style={{ width: 452, display: "flex", gap: 7 }}>
+        {datos.pedidos.map((p) => {
+          const z = pozos[p.id];
+          const bien = verificado && p.zonas.indexOf(z) >= 0;
+          const esActivo = !verificado && activo && activo.id === p.id;
+          return (
+            <div key={p.id} data-qa="orden" data-yac={p.id} data-zona={z || ""} data-activo={esActivo ? "1" : "0"}
+              onClick={() => { if (z) quitar(p.id); }}
+              style={{
+                flex: 1, minHeight: 72, boxSizing: "border-box", borderRadius: 11, padding: "5px 6px",
+                border: esActivo ? "2px solid #4fd8ff" : "1.5px solid rgba(255,255,255,0.22)",
+                background: esActivo ? "rgba(79,216,255,0.14)" : "rgba(0,0,0,0.38)",
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                cursor: z && !verificado ? "pointer" : "default",
+              }}>
+              <div style={{ fontSize: 16, lineHeight: 1 }}>{p.e}</div>
+              <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#fff", textAlign: "center", lineHeight: 1.1 }}>{p.nombre}</div>
+              {!verificado ? (
+                <div style={{ fontSize: 9.5, fontWeight: 700, color: z ? "#f2c260" : "rgba(255,255,255,0.4)" }}>
+                  {z ? nomZona(z) : "sin perforar"}
+                  {z ? <span data-qa="quita" style={{ marginLeft: 4, opacity: 0.8 }}>✕</span> : null}
+                </div>
+              ) : bien ? (
+                <div data-qa="bien" style={{ fontSize: 10, fontWeight: 800, color: "#7df0b4" }}>✓ {nomZona(z)}</div>
+              ) : z ? (
+                /* Perforo donde no era: rojo. */
+                <div data-qa="revelado" data-mal="1" style={{ padding: "2px 6px", borderRadius: 999, background: "#c0392b", border: "1.2px solid #ff9a9a", color: "#fff", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, textAlign: "center" }}>
+                  ✗ Va en {nomZona(p.zonas[0])}
+                </div>
+              ) : (
+                /* Ni perforo: ambar. Olvidarse no es equivocarse. */
+                <div data-qa="revelado" style={{ padding: "2px 6px", borderRadius: 999, background: "#d79a2b", border: "1.2px solid #f7d87a", color: "#3a2500", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, textAlign: "center" }}>
+                  Va en {nomZona(p.zonas[0])}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* El corte del subsuelo. NO es un mapa: es un perfil esquematico. */}
+      <div data-qa="corte" style={{ width: 452, height: CORTE_H, position: "relative", borderRadius: 12, overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.18)", background: "linear-gradient(180deg, #2b1b4d 0%, #3a2140 42%, #4a2c22 100%)" }}>
+        {/* cielo */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: CIELO_H, background: "linear-gradient(180deg, rgba(79,216,255,0.22), rgba(79,216,255,0.02))", display: "flex", alignItems: "center", justifyContent: "space-around", fontSize: 10, fontWeight: 800, fontFamily: "var(--ed-font-display)", color: "rgba(255,255,255,0.6)", letterSpacing: 1 }}>
+          <span>COSTA</span><span>SIERRA</span><span>ORIENTE</span>
+        </div>
+        {/* la silueta del relieve, decorativa */}
+        <svg width="452" height={CORTE_H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          <path d={"M0 " + (CIELO_H + 6) + " L120 " + (CIELO_H + 4) + " L175 " + (CIELO_H - 26) + " L210 " + (CIELO_H + 2) + " L250 " + (CIELO_H - 20) + " L300 " + (CIELO_H + 6) + " L452 " + (CIELO_H + 10) + " L452 " + CORTE_H + " L0 " + CORTE_H + " Z"}
+            fill="rgba(0,0,0,0.22)" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+        </svg>
+
+        {/* las cinco franjas */}
+        <div style={{ position: "absolute", top: CIELO_H + 14, bottom: 8, left: 0, right: 0, display: "flex", gap: ZONA_GAP, padding: "0 6px" }}>
+          {J9_L8T1_ZONAS.map((z) => {
+            const perforando = taladra && taladra.zona === z.id;
+            const mios = datos.pedidos.filter((p) => pozos[p.id] === z.id);
+            return (
+              <div key={z.id} data-qa="zona" data-zona={z.id} data-pozos={mios.length}
+                onPointerDown={(e) => empezar(e, z.id)}
+                onPointerUp={parar} onPointerCancel={parar} onPointerLeave={parar}
+                style={{
+                  flex: 1, position: "relative", borderRadius: 9, boxSizing: "border-box",
+                  border: perforando ? "2px solid #4fd8ff" : "1.5px solid rgba(255,255,255,0.16)",
+                  background: perforando ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.3)",
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start",
+                  padding: "6px 2px", gap: 4, touchAction: "none", cursor: verificado ? "default" : "pointer", userSelect: "none", WebkitUserSelect: "none",
+                }}>
+                <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5, color: "#fff", textAlign: "center", lineHeight: 1.05, flexShrink: 0 }}>{z.nombre}</div>
+
+                {/* EL SUBSUELO. La altura es la PROFUNDIDAD: las capas de roca lo
+                    llenan y cada yacimiento esta enterrado donde le toca. */}
+                <div style={{ position: "relative", alignSelf: "stretch", flex: 1, marginTop: 4, borderRadius: 6, overflow: "hidden", border: "1px solid rgba(0,0,0,0.45)" }}>
+                  {J9_L8T1_CAPAS.map((c, k) => (
+                    <div key={k} style={{ position: "absolute", left: 0, right: 0, top: (k * 100) / J9_L8T1_CAPAS.length + "%", height: 100 / J9_L8T1_CAPAS.length + "%", background: c }} />
+                  ))}
+                  {/* vetas y piedrecitas, para que la roca no sea un plano liso */}
+                  <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} preserveAspectRatio="none" viewBox="0 0 80 180">
+                    {[22, 58, 96, 134].map((y, k) => (
+                      <path key={k} d={"M0 " + y + " q 20 " + (k % 2 ? -6 : 6) + " 40 0 t 40 0"} fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="2" />
+                    ))}
+                    {[[14, 40], [60, 72], [26, 112], [56, 150], [34, 168]].map((pt, k) => (
+                      <circle key={"p" + k} cx={pt[0]} cy={pt[1]} r="2.6" fill="rgba(255,255,255,0.10)" />
+                    ))}
+                  </svg>
+                  {/* lo que hay enterrado */}
+                  {(J9_L8T1_ICONOS[z.id] || []).map((ic, k) => (
+                    <span key={k} style={{ position: "absolute", left: "50%", top: ic.d * 100 + "%", transform: "translate(-50%,-50%)", fontSize: 17, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.6))" }}>{ic.e}</span>
+                  ))}
+                  {/* el agujero que esta abriendo el taladro ahora mismo */}
+                  {perforando && (
+                    <div data-qa="avance" data-pct={Math.round(taladra.pct * 100)} style={{ position: "absolute", left: "50%", top: 0, width: 7, height: Math.round(taladra.pct * 100) + "%", transform: "translateX(-50%)", background: "#4fd8ff", borderRadius: "0 0 4px 4px", boxShadow: "0 0 10px rgba(79,216,255,0.8)" }}>
+                      <span style={{ position: "absolute", left: "50%", bottom: -9, transform: "translateX(-50%)", fontSize: 12 }}>🛠️</span>
+                    </div>
+                  )}
+                  {/* los pozos ya perforados: el tubo baja desde la superficie */}
+                  {mios.map((p, k) => (
+                    <div key={p.id} data-qa="pozo" data-yac={p.id}
+                      style={{ position: "absolute", left: "50%", top: 0, width: 6, height: "64%", transform: "translateX(calc(-50% + " + (k - (mios.length - 1) / 2) * 17 + "px))", background: "rgba(242,194,96,0.95)", borderRadius: "0 0 3px 3px" }}>
+                      <span style={{ position: "absolute", left: "50%", bottom: -8, transform: "translateX(-50%)", fontSize: 13, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.7))" }}>{p.e}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R2 — LA CAMARA DEL NATURALISTA · se ENCUADRA con el visor y se DISPARA
+// ═════════════════════════════════════════════════════════════════════════════
+// Los cinco tipos de recurso, pp. 117-118. La escena es SVG TOCABLE: una imagen
+// generada no se puede tocar por zonas con precision. Las ilustraciones entran
+// despues, en la polaroid que sale al disparar.
+// Las cajas de los cinco son DISJUNTAS a proposito: si se solapasen habria
+// disparos con dos respuestas buenas.
+// ⚠ La escena era un dibujo SVG mio y la autora lo rechazo el 2026-12-11:
+//   "¿no crees que seria bueno usar imagenes generadas, no asi como las pones?".
+//   Tenia razon. Ahora la escena es un MURAL con sus cinco ilustraciones: una
+//   grande a la izquierda y cuatro en un 2x2 a la derecha. Son casi cuadradas,
+//   asi que se recortan poquisimo. Eligio esta opcion sobre generar un paisaje
+//   ancho nuevo, para no tener que generar nada mas.
+// ⚠ Los HUECOS del mural viven aparte de los tipos (J9_L8T1_HUECOS) porque en
+//   cada partida se BARAJAN: la autora lo pidio el 2026-12-11 para que no se
+//   pueda memorizar "el rio siempre a la izquierda". Quien quiera saber donde
+//   esta un recurso mira `datos.mural`, NUNCA una posicion fija.
+// ⚠ Un hueco es el rectangulo TOCABLE y NO lleva separacion: los cinco se tocan
+//   entre si y cubren los 452 x 242 enteros, para que un disparo en la juntura
+//   no caiga en tierra de nadie. Los marcos que se ven llevan 4 px de aire por
+//   dentro, que es puro adorno.
+const J9_L8T1_HUECOS = [
+  { x: 0, y: 0, w: 224, h: 242 },
+  { x: 224, y: 0, w: 114, h: 121 },
+  { x: 338, y: 0, w: 114, h: 121 },
+  { x: 224, y: 121, w: 114, h: 121 },
+  { x: 338, y: 121, w: 114, h: 121 },
+];
+const J9_L8T1_TIPOS = [
+  { id: "hidricos", nombre: "Hídricos", e: "💧", img: "assets/rec-hidricos.jpg",
+    donde: "en la foto del río", dato: "28º del mundo en agua dulce", renov: true },
+  { id: "biologicos", nombre: "Biológicos", e: "🦜", img: "assets/rec-biologicos.jpg",
+    donde: "en la foto del bosque", dato: "16 000 especies de plantas", renov: true },
+  { id: "energeticos", nombre: "Energéticos", e: "🛢️", img: "assets/rec-energeticos.jpg",
+    donde: "en la foto del pozo", dato: "92 % de la luz es hidráulica", renov: false },
+  { id: "mineros", nombre: "Mineros", e: "⛏️", img: "assets/rec-mineros.jpg",
+    donde: "en la foto de la mina", dato: "Oro, plata, cobre, hierro y plomo", renov: false },
+  { id: "atmosfericos", nombre: "Atmosféricos", e: "🌦️", img: "assets/rec-atmosfericos.jpg",
+    donde: "en la foto del cielo", dato: "2 274 mm de lluvia al año", renov: true },
+];
+
+const J9_L8T1_R2_KEY = "j9-l8t1-r2";
+const J9_L8T1_ESC_W = 452, J9_L8T1_ESC_H = 242;
+
+// ⚠ Cap 1 y no 2: con banco 5 y reparto de 3, un cap de 2 deja EXACTAMENTE 3
+//   libres y el juego serviria siempre el mismo trio.
+function j9L8T1R2Build() {
+  const idx = j9PickIdx(J9_L8T1_TIPOS, 3, J9_L8T1_R2_KEY);
+  j9Commit(J9_L8T1_R2_KEY, idx, 1);
+  // El mural se baraja entero: cada tipo cae en un hueco distinto cada partida.
+  const huecos = j9Shuffle(J9_L8T1_HUECOS.slice());
+  const mural = J9_L8T1_TIPOS.map((t, i) => ({ tipo: t, caja: huecos[i] }));
+  return { pedidos: idx.map((i) => J9_L8T1_TIPOS[i]), mural: mural };
+}
+
+// ⚠ A nivel de modulo, NO dentro de L8T1R2Camara: un componente definido dentro
+//   de otro se remonta en cada render y pierde el estado de la imagen.
+function J9L8Polaroid({ tipo, disparo, verificado, ancho }) {
+  const [hayImg, setHayImg] = useStateG(!!tipo.img);
+  const bien = verificado && disparo === tipo.id;
+  return (
+    <div data-qa="polaroid" data-tipo={tipo.id} data-disparo={disparo || ""} style={{
+      width: ancho, height: 88, boxSizing: "border-box", borderRadius: 8, padding: 4,
+      background: verificado ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.42)",
+      border: disparo ? "1.8px solid #f2c260" : "1.5px solid rgba(255,255,255,0.22)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, overflow: "hidden",
+    }}>
+      {!verificado ? (
+        <>
+          <div style={{ fontSize: 17, lineHeight: 1 }}>{tipo.e}</div>
+          <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#fff", textAlign: "center", lineHeight: 1.1 }}>{tipo.nombre}</div>
+          <div style={{ fontSize: 9.5, fontWeight: 700, color: disparo ? "#f2c260" : "rgba(255,255,255,0.4)" }}>{disparo ? "📸 foto tomada ✕" : "sin foto"}</div>
+        </>
+      ) : (
+        <>
+          <div style={{ width: "100%", height: 40, borderRadius: 5, overflow: "hidden", background: "#123", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {hayImg ? (
+              <img src={tipo.img} alt="" onError={() => setHayImg(false)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (<span style={{ fontSize: 20 }}>{tipo.e}</span>)}
+          </div>
+          <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5, color: "#1a1030", textAlign: "center", lineHeight: 1.05 }}>{tipo.dato}</div>
+          {bien ? (
+            <div data-qa="bien" style={{ fontSize: 9, fontWeight: 800, color: "#157a46" }}>✓ {tipo.renov ? "renovable" : "no renovable"}</div>
+          ) : disparo ? (
+            /* Disparo a la foto equivocada: rojo, como en la R3. */
+            <div data-qa="revelado" data-mal="1" style={{ padding: "1px 6px", borderRadius: 999, background: "#c0392b", border: "1.2px solid #ff9a9a", color: "#fff", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 8.5, textAlign: "center" }}>
+              ✗ Estaba {tipo.donde}
+            </div>
+          ) : (
+            /* Ni lo intento: ambar. Olvidarse no es equivocarse. */
+            <div data-qa="revelado" style={{ padding: "1px 6px", borderRadius: 999, background: "#d79a2b", border: "1.2px solid #f7d87a", color: "#3a2500", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 8.5, textAlign: "center" }}>
+              Estaba {tipo.donde}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Un cuadro del mural. A nivel de modulo, NO dentro de L8T1R2Camara: un
+// componente definido dentro de otro se remonta en cada render y la imagen
+// parpadearia en cada movimiento del visor.
+function J9L8Panel({ tipo, caja }) {
+  const [hayImg, setHayImg] = useStateG(!!tipo.img);
+  const c = caja;
+  return (
+    <div data-qa="panel" data-tipo={tipo.id} style={{
+      position: "absolute", left: c.x + 2, top: c.y + 2, width: c.w - 4, height: c.h - 4,
+      borderRadius: 8, overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.3)",
+      background: "#14223d", pointerEvents: "none",
+      display: "flex", alignItems: "center", justifyContent: "center",
+    }}>
+      {hayImg ? (
+        <img src={tipo.img} alt="" draggable={false} onError={() => setHayImg(false)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
+      ) : (<span style={{ fontSize: 34 }}>{tipo.e}</span>)}
+    </div>
+  );
+}
+function L8T1R2Camara({ onSolve, verifyRef, onClear, listo, onAccion }) {
+  const [datos] = useStateG(j9L8T1R2Build);
+  const [fotos, setFotos] = useStateG({});       // tipoId pedido -> tipoId acertado por el disparo
+  const [visor, setVisor] = useStateG({ x: 226, y: 121 });
+  const [agarra, setAgarra] = useStateG(false);
+  const [verificado, setVerificado] = useStateG(false);
+  const escRef = useRefG(null);
+
+  const VIS_W = 96, VIS_H = 74;
+  const activo = datos.pedidos.filter((p) => !fotos[p.id])[0] || null;
+  const completo = datos.pedidos.every((p) => !!fotos[p.id]);
+
+  useEffectG(() => { listo(verificado || completo ? null : "faltan fotos"); }, [completo, verificado]);
+  // ⚠ Esta ronda NO pone BORRAR: en su sitio va DISPARAR, y para cambiar una foto
+  //   se vuelve a tocar la foto del carrete. Lo pidio asi la autora el 2026-12-11.
+  useEffectG(() => {
+    onAccion({ label: "📸 DISPARAR", puede: !verificado && !!activo, fn: disparar });
+  }, [fotos, verificado, visor]);
+
+  function aEscena(e) {
+    const el = escRef.current;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const sx = J9_L8T1_ESC_W / r.width, sy = J9_L8T1_ESC_H / r.height;
+    return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+  }
+  function clamp(p) {
+    return {
+      x: Math.max(VIS_W / 2, Math.min(J9_L8T1_ESC_W - VIS_W / 2, p.x)),
+      y: Math.max(VIS_H / 2, Math.min(J9_L8T1_ESC_H - VIS_H / 2, p.y)),
+    };
+  }
+  function bajar(e) {
+    if (verificado) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = aEscena(e); if (p) setVisor(clamp(p));
+    setAgarra(true);
+  }
+  function mover(e) { if (!agarra || verificado) return; const p = aEscena(e); if (p) setVisor(clamp(p)); }
+  function soltar() { setAgarra(false); }
+
+  function disparar() {
+    if (verificado || !activo) return;
+    const dentro = datos.mural.filter((m) => visor.x >= m.caja.x && visor.x < m.caja.x + m.caja.w && visor.y >= m.caja.y && visor.y < m.caja.y + m.caja.h)[0];
+    setFotos((f) => Object.assign({}, f, { [activo.id]: dentro ? dentro.tipo.id : "nada" }));
+  }
+  function quitarFoto(pedidoId) {
+    if (verificado) return;
+    setFotos((f) => { const g = Object.assign({}, f); delete g[pedidoId]; return g; });
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const aciertos = datos.pedidos.filter((p) => fotos[p.id] === p.id).length;
+    setTimeout(() => {
+      onSolve(aciertos === datos.pedidos.length, {
+        emoji: "📸", a: "¿En qué foto está cada tipo de recurso?",
+        userAnswer: datos.pedidos.map((p) => p.nombre + ": " + (fotos[p.id] === p.id ? "bien" : "mal")).join(" · "),
+        correctAnswer: datos.pedidos.map((p) => p.nombre + " " + p.donde).join(" · "),
+      }, aciertos);
+    }, 1500);
+  }
+  verifyRef.current = verificar;
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      <div data-qa="enunciado" style={J9_L8T1_ENUN}>¿En qué foto está cada tipo de recurso?</div>
+
+      <div ref={escRef} data-qa="escena" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}
+        style={{ width: J9_L8T1_ESC_W, height: J9_L8T1_ESC_H, position: "relative", borderRadius: 12, overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.18)", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: verificado ? "default" : "grab", background: "#101a33" }}>
+        {/* el mural: las cinco ilustraciones, una grande y cuatro en 2x2 */}
+        {datos.mural.map((m) => (
+          <J9L8Panel key={m.tipo.id} tipo={m.tipo} caja={m.caja} />
+        ))}
+
+        {/* el visor */}
+        <div data-qa="visor" data-x={Math.round(visor.x)} data-y={Math.round(visor.y)} style={{
+          position: "absolute", left: visor.x - VIS_W / 2, top: visor.y - VIS_H / 2, width: VIS_W, height: VIS_H,
+          border: "2.5px solid #4fd8ff", borderRadius: 7, boxShadow: "0 0 0 2000px rgba(0,0,0,0.42)", pointerEvents: "none",
+        }}>
+          <div style={{ position: "absolute", left: "50%", top: "50%", width: 12, height: 2, background: "#4fd8ff", transform: "translate(-50%,-50%)" }} />
+          <div style={{ position: "absolute", left: "50%", top: "50%", width: 2, height: 12, background: "#4fd8ff", transform: "translate(-50%,-50%)" }} />
+        </div>
+      </div>
+
+      {/* ⚠ El "Busca:" iba en letra pequeña al lado del boton y la autora no lo veia
+          (2026-12-11). Ahora es un cartel propio, centrado y del ancho del mural. */}
+      <div data-qa="busca" style={{
+        width: 452, height: 36, boxSizing: "border-box", borderRadius: 10,
+        border: "2px solid rgba(242,194,96,0.75)", background: "rgba(242,194,96,0.16)",
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 15,
+        color: "#fce9a8", letterSpacing: "0.04em",
+      }}>
+        {verificado ? "Mira lo que saliste a buscar" : activo ? (
+          <>
+            <span style={{ fontSize: 18 }}>{activo.e}</span>
+            <span>BUSCA: {activo.nombre.toUpperCase()}</span>
+          </>
+        ) : "Ya tienes las tres fotos"}
+      </div>
+      <div data-qa="carrete" style={{ width: 452, display: "flex", gap: 8 }}>
+        {datos.pedidos.map((p) => (
+          <div key={p.id} onClick={() => { if (fotos[p.id]) quitarFoto(p.id); }} style={{ flex: 1, cursor: fotos[p.id] && !verificado ? "pointer" : "default" }}>
+            <J9L8Polaroid tipo={p} disparo={fotos[p.id] || null} verificado={verificado} ancho="100%" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R3 — EL MUELLE DE GUAYAQUIL · se COLOCA cada hito en su tramo de la linea
+// ═════════════════════════════════════════════════════════════════════════════
+// ⚠ Los cinco hitos salen de las pp. 116-118 y NINGUNO lleva fecha inventada:
+//   el libro dice "siglo XIX" para el cacao, "siglo XX" para el banano, "1911"
+//   para el pozo de Ancon y "desde los anos setenta" para el petroleo como
+//   principal fuente de ingresos. El posextractivismo no lleva fecha en el
+//   libro: su tramo es "HOY", que es como lo escribe el recuadro.
+// ⚠ `img`: la autora encontro la ronda "aburrida" el 2026-12-11 (tres tarjetas de
+//   texto, la unica ronda del tema sin nada que mirar) y pidio ilustraciones.
+//   Si falta un .jpg, ese hito cae a su emoji y no se rompe nada.
+// ⚠ La de POSEX es la delicada: el posextractivismo es una idea, no una foto. Se
+//   dibujo con las palabras del libro ("no supone abandonar del todo las actividades
+//   extractivas sino abrir otras posibilidades"), por eso el pozo sigue ahi, pequeno.
+const J9_L8T1_HITOS = [
+  { id: "cacao",  e: "🍫", img: "assets/hito-cacao.jpg",  titulo: "El cacao",              tramo: "SIGLO XIX",    orden: 1, pie: "Se exporta como producto primario." },
+  { id: "ancon",  e: "⛽", img: "assets/hito-ancon.jpg",  titulo: "El primer pozo de Ancón", tramo: "1911",       orden: 2, pie: "El hallazgo de petróleo en Santa Elena." },
+  { id: "banano", e: "🍌", img: "assets/hito-banano.jpg", titulo: "El banano",             tramo: "SIGLO XX",     orden: 3, pie: "El otro gran producto de exportación." },
+  { id: "crudo",  e: "🛢️", img: "assets/hito-crudo.jpg",  titulo: "El petróleo manda",      tramo: "AÑOS SETENTA", orden: 4, pie: "Pasa a ser la principal fuente de ingresos." },
+  { id: "posex",  e: "🌱", img: "assets/hito-posex.jpg",  titulo: "El posextractivismo",   tramo: "HOY",          orden: 5, pie: "Abrir otras posibilidades sin dejarlo todo." },
+];
+
+// La estampa de un hito. A nivel de modulo, NO dentro de la ronda: un componente
+// definido dentro de otro se remonta en cada render y la imagen parpadearia en
+// cada movimiento del arrastre.
+function J9L8Estampa({ hito, ancho, alto }) {
+  const [hayImg, setHayImg] = useStateG(!!hito.img);
+  return (
+    <div style={{ width: ancho, height: alto, flexShrink: 0, borderRadius: 7, overflow: "hidden", background: "rgba(0,0,0,0.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {hayImg ? (
+        <img src={hito.img} alt="" draggable={false} onError={() => setHayImg(false)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
+      ) : (<span style={{ fontSize: Math.round(alto * 0.5) }}>{hito.e}</span>)}
+    </div>
+  );
+}
+
+const J9_L8T1_R3_KEY = "j9-l8t1-r3";
+
+// ⚠ Cap 1 y no 2: con banco 5 y reparto de 3, un cap de 2 deja EXACTAMENTE 3
+//   libres y la recarga serviria siempre el mismo trio.
+function j9L8T1R3Build() {
+  const idx = j9PickIdx(J9_L8T1_HITOS, 3, J9_L8T1_R3_KEY);
+  j9Commit(J9_L8T1_R3_KEY, idx, 1);
+  const elegidos = idx.map((i) => J9_L8T1_HITOS[i]).sort((a, b) => a.orden - b.orden);
+  return { tramos: elegidos, bandeja: j9Shuffle(elegidos.map((h) => h.id)) };
+}
+
+function L8T1R3Muelle({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L8T1R3Build);
+  const [puesto, setPuesto] = useStateG({});       // tramoId (= hitoId del tramo) -> hitoId
+  const [arrastra, setArrastra] = useStateG(null);
+  const [sobre, setSobre] = useStateG(null);
+  const [verificado, setVerificado] = useStateG(false);
+  const huecoRef = useRefG({});
+
+  const CHIP_W = 140, CHIP_H = 58;
+  const libres = datos.bandeja.filter((id) => Object.keys(puesto).every((t) => puesto[t] !== id));
+  const completo = Object.keys(puesto).length === datos.tramos.length;
+  const hito = (id) => J9_L8T1_HITOS.filter((h) => h.id === id)[0];
+
+  useEffectG(() => { listo(verificado || completo ? null : "faltan hitos"); }, [completo, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && Object.keys(puesto).length > 0, fn: () => setPuesto({}) });
+  }, [puesto, verificado]);
+
+  function hueco(cx, cy) {
+    let hit = null;
+    datos.tramos.forEach((t) => {
+      const el = huecoRef.current[t.id];
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) hit = t.id;
+    });
+    return hit;
+  }
+  // ⚠ `desde` = el tramo del que sale la ficha (null si viene de la bandeja). Sin
+  //   eso no se distingue un TOQUE para devolverla de un ARRASTRE a otro tramo,
+  //   que es lo que pidio la autora el 2026-12-09 para el Libro 4.
+  function bajar(e, id, desde) {
+    if (verificado) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setArrastra({ id: id, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, desde: desde || null });
+  }
+  function mover(e) {
+    if (!arrastra) return;
+    setArrastra(Object.assign({}, arrastra, { x: e.clientX, y: e.clientY }));
+    setSobre(hueco(e.clientX, e.clientY));
+  }
+  function quitar(tramoId) {
+    setPuesto((p) => { const q = Object.assign({}, p); delete q[tramoId]; return q; });
+  }
+  function soltar(e) {
+    if (!arrastra) return;
+    const destino = hueco(e.clientX, e.clientY);
+    const id = arrastra.id;
+    const movido = Math.abs(e.clientX - arrastra.x0) > 6 || Math.abs(e.clientY - arrastra.y0) > 6;
+    setArrastra(null); setSobre(null);
+    if (!movido && arrastra.desde) { quitar(arrastra.desde); return; }
+    if (!destino) { if (arrastra.desde) quitar(arrastra.desde); return; }
+    if (destino === arrastra.desde) return;
+    setPuesto((p) => {
+      const q = Object.assign({}, p);
+      const ocupante = q[destino];
+      Object.keys(q).forEach((k) => { if (q[k] === id) delete q[k]; });
+      q[destino] = id;
+      if (ocupante && ocupante !== id && arrastra.desde) q[arrastra.desde] = ocupante;
+      return q;
+    });
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const aciertos = datos.tramos.filter((t) => puesto[t.id] === t.id).length;
+    setTimeout(() => {
+      onSolve(aciertos === datos.tramos.length, {
+        emoji: "⚓", a: "¿Cuándo pasó cada cosa en nuestra economía?",
+        userAnswer: datos.tramos.map((t) => t.tramo + ": " + (puesto[t.id] ? hito(puesto[t.id]).titulo : "—")).join(" · "),
+        correctAnswer: datos.tramos.map((t) => t.tramo + ": " + t.titulo).join(" · "),
+      }, aciertos);
+    }, 1500);
+  }
+  verifyRef.current = verificar;
+
+  const enMano = arrastra ? hito(arrastra.id) : null;
+
+  return (
+    <div onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}
+      style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, touchAction: "none" }}>
+      <div data-qa="enunciado" style={J9_L8T1_ENUN}>¿Cuándo pasó cada cosa en nuestra economía?</div>
+
+      {/* la bodega */}
+      {/* ⚠ La bodega NO es un cuadro grande que se queda vacio: la autora rechazo el
+          2026-12-11 el rectangulo de 110 px con una sola frase dentro ("centrado no es
+          lleno"). Cuando se vacia, encoge a una barra con el aviso. */}
+      <div data-qa="bodega" style={{ width: 452, height: libres.length === 0 ? 26 : CHIP_H + 12, boxSizing: "border-box", borderRadius: 11, border: libres.length === 0 ? "1.5px solid rgba(242,194,96,0.45)" : "1.5px dashed rgba(255,255,255,0.28)", background: libres.length === 0 ? "rgba(242,194,96,0.14)" : "rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: libres.length === 0 ? 0 : 6, transition: "height 0.18s" }}>
+        {libres.length === 0 ? (
+          <div data-qa="aviso" style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11.5, color: "#f2c260", letterSpacing: "0.04em" }}>Ya puedes verificar</div>
+        ) : libres.map((id) => {
+          const h = hito(id);
+          return (
+            <div key={id} data-qa="hito" data-hito={id} onPointerDown={(e) => bajar(e, id, null)}
+              style={{ width: CHIP_W, height: CHIP_H, boxSizing: "border-box", borderRadius: 9, border: "1.5px solid rgba(242,194,96,0.5)", background: "rgba(242,194,96,0.12)", display: "flex", alignItems: "center", gap: 6, padding: "0 6px", cursor: "grab", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", opacity: arrastra && arrastra.id === id ? 0.35 : 1 }}>
+              <J9L8Estampa hito={h} ancho={42} alto={42} />
+              <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#fff", lineHeight: 1.05 }}>{h.titulo}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* la linea del tiempo */}
+      <div data-qa="linea" style={{ width: 452, height: libres.length === 0 ? 320 : 276, position: "relative", borderRadius: 12, border: "1.5px solid rgba(255,255,255,0.18)", background: "linear-gradient(180deg, rgba(79,216,255,0.08), rgba(0,0,0,0.34))", padding: "10px 8px", boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between", transition: "height 0.18s" }}>
+        {/* ⚠ El hilo que une los puntos. Sin el eran tres puntos sueltos y la "linea
+            del tiempo" no se leia como una linea. Va DETRAS de las filas. */}
+        <div style={{ position: "absolute", left: 130.5, top: 22, bottom: 22, width: 3, borderRadius: 999, background: "linear-gradient(180deg, rgba(79,216,255,0.15), #4fd8ff, rgba(79,216,255,0.15))", zIndex: 0 }} />
+        {datos.tramos.map((t) => {
+          const dentro = puesto[t.id];
+          const h = dentro ? hito(dentro) : null;
+          const bien = verificado && dentro === t.id;
+          const apuntado = !verificado && sobre === t.id;
+          return (
+            <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1 }}>
+              <div style={{ width: 108, textAlign: "right", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 12, color: "#4fd8ff", letterSpacing: 0.5 }}>{t.tramo}</div>
+              <div style={{ width: 11, height: 11, borderRadius: 999, background: "#4fd8ff", flexShrink: 0, boxShadow: "0 0 10px rgba(79,216,255,0.7)" }} />
+              <div ref={(el) => { huecoRef.current[t.id] = el; }} data-qa="tramo" data-tramo={t.id} data-hito={dentro || ""} data-apuntado={apuntado ? "1" : "0"}
+                onPointerDown={(e) => { if (dentro) bajar(e, dentro, t.id); }}
+                style={{
+                  flex: 1, height: 70, position: "relative", overflow: "hidden", boxSizing: "border-box", borderRadius: 9, padding: "4px 8px",
+                  border: apuntado ? "2px solid #4fd8ff" : h ? "1.8px solid rgba(242,194,96,0.6)" : "1.5px dashed rgba(255,255,255,0.26)",
+                  background: apuntado ? "rgba(79,216,255,0.16)" : h ? "rgba(242,194,96,0.12)" : "rgba(0,0,0,0.26)",
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1,
+                  cursor: h && !verificado ? "grab" : "default", touchAction: "none", userSelect: "none", WebkitUserSelect: "none",
+                  opacity: arrastra && arrastra.desde === t.id ? 0.35 : 1,
+                }}>
+                {h && (
+                  <>
+                    <div style={{ position: "absolute", inset: 0, opacity: 0.9, pointerEvents: "none" }}>
+                      <J9L8Estampa hito={h} ancho="100%" alto="100%" />
+                    </div>
+                    {/* ⚠ El velo no es adorno: sin el, el pie de la tarjeta no se lee
+                        sobre la ilustracion. */}
+                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(4,10,24,0.42), rgba(4,10,24,0.72))", pointerEvents: "none" }} />
+                  </>
+                )}
+                {h ? (
+                  <>
+                    <div style={{ position: "relative", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 12, color: "#fff", textShadow: "0 2px 6px rgba(0,0,0,0.9)" }}>{h.e} {h.titulo}</div>
+                    {!verificado ? (
+                      <div style={{ position: "relative", fontSize: 10, color: "#e9f2ff", textAlign: "center", lineHeight: 1.1, textShadow: "0 2px 6px rgba(0,0,0,0.95)" }}>{h.pie}</div>
+                    ) : bien ? (
+                      <div data-qa="bien" style={{ position: "relative", fontSize: 11, fontWeight: 800, color: "#7df0b4", textShadow: "0 2px 6px rgba(0,0,0,0.95)" }}>✓ bien</div>
+                    ) : (
+                      <div data-qa="revelado" data-mal="1" style={{ position: "relative", padding: "2px 8px", borderRadius: 999, background: "#c0392b", border: "1.2px solid #ff9a9a", color: "#fff", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5, textAlign: "center" }}>
+                        ✗ Aquí va: {t.titulo}
+                      </div>
+                    )}
+                  </>
+                ) : verificado ? (
+                  <div data-qa="revelado" style={{ position: "relative", padding: "2px 8px", borderRadius: 999, background: "#d79a2b", border: "1.2px solid #f7d87a", color: "#3a2500", fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5, textAlign: "center" }}>
+                    Aquí va: {t.titulo}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", fontWeight: 700 }}>suelta aquí un hito</div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {arrastra && enMano && (
+        <J9L8Fantasma x={arrastra.x} y={arrastra.y} ancho={CHIP_W}>
+          <div style={{ width: CHIP_W, height: CHIP_H, boxSizing: "border-box", borderRadius: 9, border: "1.8px solid rgba(242,194,96,0.8)", background: "rgba(42,26,0,0.95)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1 }}>
+            <div style={{ fontSize: 15, lineHeight: 1 }}>{enMano.e}</div>
+            <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#fff", textAlign: "center", lineHeight: 1.05 }}>{enMano.titulo}</div>
+          </div>
+        </J9L8Fantasma>
+      )}
+    </div>
+  );
+}
+
+// ── Las tres rondas del Libro 8 · Tema 4 ─────────────────────────────────────
+// 3 + 3 + 3 = 9 crudas; el motor las escala y una partida perfecta da 10 ⭐.
+// ⚠ Enunciado = QUE se consigue · Bocadillo = COMO se hace con la mano.
+const L8T1_ROUNDS = [
+  // ⚠ Bocadillos CORTOS: la autora rechazo el 2026-12-11 los de tres frases
+  //   ("el bocadillo es muy largo y ni me explica como jugar"). Cada linea cabe
+  //   entera en los 188 px del globo, y dice el GESTO, no la tarea. Lo de borrar
+  //   salio del texto y se resolvio con una ✕ en la propia ficha.
+  { C: L8T1R1Perfora, max: 3, verify: true, lento: true,
+    bubble: ["Pulsa una provincia", "y no sueltes hasta", "que baje el taladro."].join(String.fromCharCode(10)) },
+  { C: L8T1R2Camara, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra el visor", "y pulsa DISPARAR."].join(String.fromCharCode(10)) },
+  { C: L8T1R3Muelle, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra cada hito", "a su tramo de la línea."].join(String.fromCharCode(10)) },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LIBRO 8 · TEMA 5 — "Ecuador: industria y economia" — 12 anos
+// D.C.D. CS.4.2.11 · libro pp. 139-140 · cuaderno p. 94
+//
+// Las tres mecanicas las aprobo la autora una por una viendo bocetos ASCII
+// (2026-12-11). Tres manos distintas, y ninguna repetida con el Tema 1 del
+// MISMO libro (que se queda con taladrar, encuadrar-y-disparar y la linea del
+// tiempo):
+//   R1 TRAZAR EL CABLE · R2 SACAR DE LA MESA · R3 REORDENAR LA CADENA
+//
+// ⚠ POR ESO NO HAY CRONOLOGIA. El ejercicio 2 del cuaderno pide ordenar seis
+//   hechos por fecha y es lo mas evidente de estas paginas, pero la linea del
+//   tiempo ya es la R3 del Tema 1. El contenido historico entra igual, por la
+//   puerta de la causalidad (R3), no de las fechas.
+//
+// ⚠ DE DONDE SALE CADA COSA
+//   R1 — la caracteristica esencial del sector secundario, p. 139 ("la
+//        transformacion de materias primas en bienes de consumo"), con los
+//        productos coloniales de la p. 139 (azucar, cerveza, telas, tabaco) y
+//        los actuales de la p. 140 (muebles, papel y carton, cauchos,
+//        alimentos procesados, plasticos, joyas, productos metalicos, bebidas
+//        no alcoholicas).
+//   R2 — las condiciones de la ISI: las divisas del auge del banano (p. 139),
+//        los contactos de Galo Plaza con la CEPAL y la participacion activa
+//        del Estado (p. 140, y respuesta del ejercicio 3 del cuaderno).
+//   R3 — las seis relaciones causa-efecto que el texto afirma EXPRESAMENTE en
+//        pp. 139-140.
+//
+// ⚠ LOS PRODUCTOS SON DEL LIBRO; LAS MATERIAS PRIMAS LAS PONE EL JUEGO. Estas
+//   dos paginas nombran lo que se fabrica, pero casi nunca de que sale. "Cana
+//   → azucar", "madera → muebles", "algodon → telas" es conocimiento general.
+//   La autora lo autorizo expresamente el 2026-12-11. Si se discute un par, lo
+//   que hay que defender es la materia prima, no el producto.
+//
+// ⚠ FUERA A PROPOSITO: las dos fotos de personas reales (Galo Plaza Lasso y
+//   Guillermo Rodriguez Lara), el QR y los enlaces, los ejercicios 4 y 5 del
+//   cuaderno (son un quiz), y el grafico de barras de la p. 140 — sus catorce
+//   porcentajes se leen, pero las barras NO llevan rotulo, solo un icono, y
+//   sin saber que mide cada una no se puede usar ni una cifra. La R2 empezo
+//   siendo una balanza que pesaba dos productos y se cambio por esto.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const J9_L8T5_ENUN = {
+  width: 452, minHeight: 42, boxSizing: "border-box", borderRadius: 12,
+  border: "2.5px solid #4fd8ff", background: "rgba(0,0,0,0.45)", padding: "6px 12px",
+  display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+  fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 14.5, lineHeight: 1.25,
+  color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.7)",
+};
+const J9_L8T5_CAJA = {
+  position: "absolute", inset: 0, userSelect: "none", WebkitUserSelect: "none", display: "flex", flexDirection: "column",
+  // ⚠ El enunciado va CENTRADO entre el bloque RONDA y el tablero (regla 34):
+  //   mismo aire arriba (paddingTop) que abajo (gap). Estaba en 50/10, pegado
+  //   al juego, y la autora lo cazo el 2026-12-11. Las dos cifras suman lo
+  //   mismo que antes, asi que el tablero NO se mueve: solo baja el enunciado.
+  alignItems: "center", justifyContent: "flex-start", paddingTop: 30,
+  boxSizing: "border-box", gap: 30,
+};
+
+// Ambar = esto puse yo · celeste = aqui va a caer. Nada verde ni rojo antes de
+// ¡VERIFICAR!, y todo lo colocado se puede quitar.
+const J9_L8T5_AMBAR = "#f2c260";
+const J9_L8T5_CELESTE = "#4fd8ff";
+const J9_L8T5_VERDE = "#2ecc8f";
+const J9_L8T5_ROJO = "#ff6b6b";
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R1 — LA FABRICA · se TRAZA UNA TUBERIA de la materia prima a su maquina
+// ═════════════════════════════════════════════════════════════════════════════
+// `prima` la pone el juego (autorizado); `producto` y `pagina` son del libro.
+const J9_L8T5_PARES = [
+  { id: "cana",     prima: "Caña de azúcar",  producto: "Azúcar",                 pagina: 139 },
+  { id: "cebada",   prima: "Cebada",          producto: "Cerveza",                pagina: 139 },
+  { id: "algodon",  prima: "Algodón",         producto: "Telas",                  pagina: 139 },
+  { id: "tabaco",   prima: "Hojas de tabaco", producto: "Tabaco",                 pagina: 139 },
+  { id: "tablones", prima: "Tablones",        producto: "Muebles",                pagina: 140 },
+  { id: "troncos",  prima: "Troncos",         producto: "Papel y cartón",         pagina: 140 },
+  { id: "latex",    prima: "Látex",           producto: "Cauchos",                pagina: 140 },
+  { id: "pescado",  prima: "Pescado",         producto: "Alimentos procesados",   pagina: 140 },
+  { id: "petroleo", prima: "Petróleo",        producto: "Plásticos",              pagina: 140 },
+  { id: "oro",      prima: "Oro",             producto: "Joyas",                  pagina: 140 },
+  { id: "hierro",   prima: "Hierro",          producto: "Productos metálicos",    pagina: 140 },
+  { id: "frutas",   prima: "Frutas",          producto: "Bebidas no alcohólicas", pagina: 140 },
+];
+const J9_L8T5_R1_KEY = "j9-l8t5-r1";
+// Geometria del tablero de la R1, en pixeles logicos del lienzo 900x540.
+const J9_L8T5_W = 452, J9_L8T5_FILA_H = 78, J9_L8T5_FILA_GAP = 12;
+const J9_L8T5_COL_W = 150;
+const J9_L8T5_H1 = 4 * J9_L8T5_FILA_H + 3 * J9_L8T5_FILA_GAP; // 348
+const j9l8t5Y = (i) => i * (J9_L8T5_FILA_H + J9_L8T5_FILA_GAP) + J9_L8T5_FILA_H / 2;
+const J9_L8T5_X_IZQ = J9_L8T5_COL_W;
+const J9_L8T5_X_DER = J9_L8T5_W - J9_L8T5_COL_W;
+// ⚠ Cada tuberia dobla por SU columna. Con las cuatro doblando por el centro
+//   se montaban unas sobre otras y era imposible seguir cual iba a cual.
+const j9l8t5Canal = (i) => J9_L8T5_X_IZQ + 18 + i * 34;
+// ⚠ Cada cable lleva SU color y SU curvatura. Con los cuatro del mismo
+//   ambar y en angulo recto se montaban unos sobre otros y no se sabia cual
+//   iba a cual: lo cazo la autora jugando el 2026-12-11 ("se monta encima de
+//   la otra... mejor los cables"). Ninguno de estos cuatro colores es el verde,
+//   el rojo ni el celeste, que estan reservados al acierto, al fallo y al
+//   destino.
+const J9_L8T5_CABLES = ["#ffd166", "#b98bff", "#ff8fb0", "#d98b5f"];
+
+// Baraja las maquinas de modo que NINGUNA caiga en la fila de su materia prima.
+// ⚠ Barajando las dos columnas por separado salian filas alineadas y la tuberia
+//   quedaba RECTA: el ejercicio se resolvia mirando la fila, sin pensar. Lo cazo
+//   la autora jugando el 2026-12-11.
+function j9l8t5Desalinear(primas) {
+  for (let intento = 0; intento < 60; intento++) {
+    const m = j9Shuffle(primas);
+    if (m.every((x, i) => x.id !== primas[i].id)) return m;
+  }
+  // Red de seguridad: rotar una posicion tampoco deja ninguna en su fila.
+  return primas.slice(1).concat(primas.slice(0, 1));
+}
+
+// ⚠ FUERA del componente de la ronda: dentro se remonta en cada pointermove.
+function J9T5Prima({ par, enMano, apagada, unida, onTomar }) {
+  // Si falta el .jpg, la ficha se queda solo con su texto y no se rompe nada.
+  const [sinIcono, setSinIcono] = useStateG(false);
+  const fondo = enMano ? "rgba(242,194,96,0.28)" : (unida ? "rgba(140,96,240,0.42)" : "rgba(255,255,255,0.09)");
+  const linea = enMano ? `2px solid ${J9_L8T5_AMBAR}` : (unida ? "2px solid #cdb8ff" : "1.5px solid rgba(242,194,96,0.45)");
+  return (
+    <div data-qa={`prima-${par.id}`} onPointerDown={onTomar}
+      style={{ width: J9_L8T5_COL_W, height: J9_L8T5_FILA_H, boxSizing: "border-box", borderRadius: 10,
+        padding: "4px 7px", display: "flex", alignItems: "center", gap: 7,
+        cursor: apagada ? "default" : "grab", touchAction: "none",
+        background: fondo, border: linea, opacity: apagada ? 0.45 : 1 }}>
+      {!sinIcono && (
+        <img src={`assets/mp-${par.id}.jpg`} alt="" draggable={false} onError={() => setSinIcono(true)}
+          style={{ width: 54, height: 54, flex: "0 0 54px", borderRadius: 8, objectFit: "cover", background: "#fff", pointerEvents: "none" }} />
+      )}
+      <div style={{ flex: 1, minWidth: 0, fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 12.5, lineHeight: 1.15, color: "#fff" }}>{par.prima}</div>
+    </div>
+  );
+}
+
+function L8T5R1Fabrica({ onSolve, verifyRef, onClear, listo }) {
+  const [elegidos] = useStateG(() => {
+    // ⚠ Cap 7 y no 4: con banco de 12 y cuatro por ronda, un cap = K (=4)
+    //   parte el banco en grupos fijos que alternan igual en cada recarga.
+    const idx = j9PickIdx(J9_L8T5_PARES, 4, J9_L8T5_R1_KEY);
+    j9Commit(J9_L8T5_R1_KEY, idx, 7);
+    return idx.map((i) => J9_L8T5_PARES[i]);
+  });
+  // Las dos columnas van en ORDEN DISTINTO, y ademas desalineadas: ninguna
+  // maquina cae en la fila de su materia prima, asi que no hay tuberia recta.
+  const [primas] = useStateG(() => j9Shuffle(elegidos));
+  const [maquinas] = useStateG(() => j9l8t5Desalinear(primas));
+  // tuberias: { [idPrima]: idMaquina }
+  const [tubos, setTubos] = useStateG({});
+  const [mano, setMano] = useStateG(null);
+  const [verificado, setVerificado] = useStateG(false);
+  const [punta, setPunta] = useStateG(null);   // punta de la tuberia en vuelo
+  const [sobre, setSobre] = useStateG(null);   // maquina bajo el dedo
+  const arrastrando = useRefG(false);
+  const cajaRef = useRefG(null);
+  const maqRef = useRefG([]);
+
+  const hechas = Object.keys(tubos).length;
+  useEffectG(() => {
+    if (verificado) return;
+    listo(hechas < 4 ? "faltan" : null);
+    onClear(hechas > 0
+      ? { puede: true, fn: () => setTubos((t) => { const q = Object.assign({}, t); const k = Object.keys(q); delete q[k[k.length - 1]]; return q; }) }
+      : { puede: false, fn: () => {} });
+  }, [hechas, verificado]);
+
+  // client → coordenadas logicas de la caja (el lienzo va escalado).
+  function aLocal(e) {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    if (!r || !r.width) return null;
+    const k = r.width / J9_L8T5_W;
+    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+  }
+  function unir(idPrima, idMaq) {
+    setTubos((t) => {
+      const q = {};
+      // Una tuberia por materia prima Y una por maquina: lo anterior se suelta.
+      Object.keys(t).forEach((k) => { if (k !== idPrima && t[k] !== idMaq) q[k] = t[k]; });
+      q[idPrima] = idMaq;
+      return q;
+    });
+    setMano(null);
+  }
+  function tomar(e, id) {
+    if (verificado) return;
+    e.preventDefault();
+    // Tocar una materia prima ya unida le QUITA la tuberia (todo se puede quitar).
+    if (tubos[id]) { setTubos((t) => { const q = Object.assign({}, t); delete q[id]; return q; }); setMano(null); return; }
+    setMano(id); arrastrando.current = true;
+    const p = aLocal(e); if (p) setPunta(p);
+  }
+  useEffectG(() => {
+    function cual(e) {
+      return maqRef.current.findIndex((h) => {
+        if (!h) return false;
+        const r = h.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+    }
+    function mover(e) {
+      if (!arrastrando.current) return;
+      const p = aLocal(e); if (p) setPunta(p);
+      const i = cual(e);
+      setSobre(i >= 0 ? maquinas[i].id : null);
+    }
+    function soltar(e) {
+      if (!arrastrando.current) return;
+      arrastrando.current = false; setPunta(null); setSobre(null);
+      const i = cual(e);
+      // Si no cayo en una maquina, la materia prima se queda EN LA MANO: asi
+      // funciona igual arrastrando que a toques.
+      if (i >= 0 && mano) unir(mano, maquinas[i].id);
+    }
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+    return () => { window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar); };
+  }, [mano, verificado, maquinas]);
+
+  verifyRef.current = () => {
+    if (verificado) return;
+    setVerificado(true); listo(null); onClear(null);
+    const buenas = primas.filter((p) => tubos[p.id] === p.id).length;
+    onSolve(buenas === 4, {
+      a: "Cada materia prima con la máquina que la transforma", emoji: "🏭",
+      userAnswer: primas.map((p) => `${p.prima} → ${tubos[p.id] ? elegidos.find((x) => x.id === tubos[p.id]).producto : "sin tubería"}`).join(" · "),
+      correctAnswer: primas.map((p) => `${p.prima} → ${p.producto}`).join(" · "),
+    }, buenas);
+  };
+
+  const yPrima = {}, yMaq = {};
+  primas.forEach((p, i) => { yPrima[p.id] = j9l8t5Y(i); });
+  maquinas.forEach((m, i) => { yMaq[m.id] = j9l8t5Y(i); });
+  // ⚠ Cada cable sale y entra a SU ALTURA dentro de la ficha (desvio por
+  //   indice) y dobla por SU corredor. Sin el desvio, el tramo de ENTRADA de un
+  //   cable caia justo sobre el tramo de SALIDA del cable de esa misma fila, y
+  //   se veian montados aunque los corredores fuesen distintos.
+  const desvio = (i) => (i - (primas.length - 1) / 2) * 18;
+  const camino = (y1, y2, i) => {
+    const d = desvio(i), c = j9l8t5Canal(i);
+    return `M ${J9_L8T5_X_IZQ} ${y1 + d} L ${c} ${y1 + d} L ${c} ${y2 + d} L ${J9_L8T5_X_DER} ${y2 + d}`;
+  };
+
+  return (
+    <div style={J9_L8T5_CAJA}>
+      <div data-qa="enunciado" style={J9_L8T5_ENUN}>
+        Cada máquina de la fábrica transforma una materia prima.
+      </div>
+
+      <div ref={cajaRef} style={{ position: "relative", width: J9_L8T5_W, height: J9_L8T5_H1 }}>
+        {/* Las tuberias, por debajo de las fichas. */}
+        <svg width={J9_L8T5_W} height={J9_L8T5_H1} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+          {Object.keys(tubos).map((idP) => {
+            const idM = tubos[idP];
+            const i = primas.findIndex((x) => x.id === idP);
+            const ok = verificado && idP === idM;
+            const color = verificado ? (ok ? J9_L8T5_VERDE : J9_L8T5_ROJO) : J9_L8T5_CABLES[i % J9_L8T5_CABLES.length];
+            const d = camino(yPrima[idP], yMaq[idM], i);
+            return (
+              <g key={idP}>
+                {/* Funda oscura: donde dos cables se cruzan, el de arriba se lee. */}
+                <path d={d} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+                <path data-qa={`tubo-${idP}`} d={d} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx={J9_L8T5_X_IZQ} cy={yPrima[idP] + desvio(i)} r="5.5" fill={color} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
+                <circle cx={J9_L8T5_X_DER} cy={yMaq[idM] + desvio(i)} r="5.5" fill={color} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
+              </g>
+            );
+          })}
+          {punta && mano && (
+            <path data-qa="tubo-en-vuelo" d={`M ${J9_L8T5_X_IZQ} ${yPrima[mano] + desvio(primas.findIndex((x) => x.id === mano))} L ${Math.max(punta.x, J9_L8T5_X_IZQ)} ${yPrima[mano] + desvio(primas.findIndex((x) => x.id === mano))} L ${Math.max(punta.x, J9_L8T5_X_IZQ)} ${punta.y}`}
+              fill="none" stroke={J9_L8T5_CELESTE} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="7 5" />
+          )}
+        </svg>
+
+        {/* Columna izquierda: materias primas. */}
+        {primas.map((p, i) => (
+          <div key={p.id} style={{ position: "absolute", left: 0, top: i * (J9_L8T5_FILA_H + J9_L8T5_FILA_GAP) }}>
+            <J9T5Prima par={p} enMano={mano === p.id} apagada={verificado} unida={!!tubos[p.id]} onTomar={(e) => tomar(e, p.id)} />
+          </div>
+        ))}
+
+        {/* Columna derecha: las maquinas, con su producto. */}
+        {maquinas.map((m, i) => {
+          const idP = Object.keys(tubos).find((k) => tubos[k] === m.id);
+          const ok = verificado && idP === m.id;
+          const unida = !!idP;
+          const borde = verificado ? (ok ? J9_L8T5_VERDE : J9_L8T5_ROJO) : (sobre === m.id ? J9_L8T5_CELESTE : (unida ? "#cdb8ff" : "rgba(242,194,96,0.5)"));
+          const fondo = verificado ? (ok ? "rgba(46,204,143,0.16)" : "rgba(255,107,107,0.14)") : (sobre === m.id ? "rgba(79,216,255,0.16)" : (unida ? "rgba(140,96,240,0.42)" : "rgba(0,0,0,0.3)"));
+          return (
+            <div key={m.id} ref={(el) => { maqRef.current[i] = el; }} data-qa={`maquina-${m.id}`}
+              onPointerUp={() => { if (mano) unir(mano, m.id); }}
+              onClick={() => { if (mano) unir(mano, m.id); }}
+              style={{ position: "absolute", right: 0, top: i * (J9_L8T5_FILA_H + J9_L8T5_FILA_GAP),
+                width: J9_L8T5_COL_W, height: J9_L8T5_FILA_H, boxSizing: "border-box", borderRadius: 10,
+                border: `2px ${verificado || sobre === m.id || unida ? "solid" : "dashed"} ${borde}`, background: fondo,
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 6px", textAlign: "center" }}>
+              <span style={{ fontSize: 17, lineHeight: 1 }}>{verificado && ok ? "📦" : "⚙"}</span>
+              <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 12, lineHeight: 1.15, color: "#fff" }}>{m.producto}</span>
+              {verificado && !ok && (
+                <span data-qa={`buena-${m.id}`} style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 8.5, lineHeight: 1.1, color: "#eafff4", background: "#1f9d57", border: "1.5px solid #7df0b4", borderRadius: 6, padding: "1px 6px" }}>
+                  Va {m.prima}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R2 — APARTAR DE LA MESA · se EMPUJA FUERA lo que no puso en marcha la industria
+// ═════════════════════════════════════════════════════════════════════════════
+// ⚠ Esta ronda se REHIZO el 2026-12-11. Antes era "tocar una pieza y luego su
+//   hueco", que es la MISMA mano que la R3 de este tema y casi la misma que la
+//   R3 del Tema 4 del mismo Libro 8. La autora lo cazo jugando: "la ronda 2 y 3
+//   son de tocar... no se puede repetir las mecanicas entre los temas de un
+//   mismo libro". El verbo ahora es DESCARTAR: se saca de la mesa lo que no
+//   hizo falta, que obliga a pensar en las seis y no solo en tres.
+// Los rotulos van en palabras del chico: sin jerga.
+const J9_L8T5_PIEZAS = [
+  { id: "divisas", texto: "Las divisas del banano", glifo: "\uD83D\uDCB5", arranca: true, pagina: 139 },
+  { id: "estado",  texto: "El Estado dentro de la economía", glifo: "\uD83C\uDFDB\uFE0F", arranca: true, pagina: 140 },
+  { id: "cepal",   texto: "La CEPAL y su modelo industrial", glifo: "\uD83D\uDCD0", arranca: true, pagina: 140 },
+  { id: "guerras", texto: "Las guerras mundiales", glifo: "\u2694\uFE0F", arranca: false, pagina: 139 },
+  { id: "crisis",  texto: "La Gran Depresión de 1929", glifo: "\uD83D\uDCC9", arranca: false, pagina: 139 },
+  { id: "neolib",  texto: "Las políticas neoliberales", glifo: "\uD83D\uDCCA", arranca: false, pagina: 140 },
+];
+const J9_L8T5_SOBRAN = 3;   // cuantas hay que sacar de la mesa
+
+function J9T5Baldosa({ pieza, lado, apagada }) {
+  const [sinFoto, setSinFoto] = useStateG(false);
+  const comun = { width: lado, height: lado, flex: `0 0 ${lado}px`, borderRadius: 8,
+    opacity: apagada ? 0.5 : 1, pointerEvents: "none" };
+  if (sinFoto) {
+    return (
+      <span aria-hidden="true" style={Object.assign({}, comun, { background: "rgba(255,255,255,0.1)",
+        display: "flex", alignItems: "center", justifyContent: "center", fontSize: Math.round(lado * 0.52) })}>{pieza.glifo}</span>
+    );
+  }
+  return (
+    <img src={`assets/pz-${pieza.id}.jpg`} alt="" draggable={false} onError={() => setSinFoto(true)}
+      style={Object.assign({}, comun, { objectFit: "cover", background: "#fff" })} />
+  );
+}
+
+function L8T5R2Mesa({ onSolve, verifyRef, onClear, listo }) {
+  // El banco es fijo (tres que arrancan y tres que no, y no hay mas en el
+  // libro): la variedad la da el ORDEN, que se baraja en cada partida.
+  const [piezas] = useStateG(() => j9Shuffle(J9_L8T5_PIEZAS));
+  const [fuera, setFuera] = useStateG([]);        // ids sacados, en orden
+  const [verificado, setVerificado] = useStateG(false);
+  const [sobre, setSobre] = useStateG(false);     // el dedo esta sobre la bandeja
+  const mesaRef = useRefG(null);
+  const bandejaRef = useRefG(null);
+  const arrastre = useRefG(null);
+  const sobreRef = useRefG(false);
+
+  const n = fuera.length;
+  useEffectG(() => {
+    if (verificado) return;
+    listo(n < J9_L8T5_SOBRAN ? "faltan" : null);
+    onClear(n > 0
+      ? { puede: true, fn: () => setFuera((f) => f.slice(0, f.length - 1)) }
+      : { puede: false, fn: () => {} });
+  }, [n, verificado]);
+
+  // ⚠ El lienzo esta escalado con transform: los px del dedo hay que dividirlos
+  //   por la escala para que la ficha siga al dedo y no vaya al doble.
+  function escala() {
+    const r = mesaRef.current && mesaRef.current.getBoundingClientRect();
+    return r && r.width ? r.width / 452 : 1;
+  }
+  function enBandeja(e) {
+    const r = bandejaRef.current && bandejaRef.current.getBoundingClientRect();
+    return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
+  function bajar(e, id) {
+    if (verificado || n >= J9_L8T5_SOBRAN) return;
+    const el = e.currentTarget;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    arrastre.current = { id: id, el: el, x: e.clientX, y: e.clientY, movido: false };
+  }
+  function mover(e) {
+    const a = arrastre.current;
+    if (!a) return;
+    const k = escala();
+    const dx = (e.clientX - a.x) / k, dy = (e.clientY - a.y) / k;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) a.movido = true;
+    a.el.style.transform = "translate(" + dx + "px, " + dy + "px)";
+    a.el.style.zIndex = "5";
+    const dentro = enBandeja(e);
+    if (dentro !== sobreRef.current) { sobreRef.current = dentro; setSobre(dentro); }
+  }
+  function soltar(e) {
+    const a = arrastre.current;
+    if (!a) return;
+    arrastre.current = null;
+    sobreRef.current = false; setSobre(false);
+    const limpiar = () => { a.el.style.transform = ""; a.el.style.zIndex = ""; };
+    // Tocar sin mover tambien saca la ficha (respaldo tap). Arrastrar solo
+    // cuenta si se suelta DENTRO de la bandeja.
+    if (!(enBandeja(e) || !a.movido)) { limpiar(); return; }
+    // ⚠ La ficha tiene que ATERRIZAR: viaja hasta la bandeja con animate(),
+    //   porque una transicion CSS no arranca estando React a punto de re-render.
+    const sacar = () => { limpiar(); setFuera((f) => f.concat([a.id])); };
+    const rb = bandejaRef.current && bandejaRef.current.getBoundingClientRect();
+    const rf = a.el.getBoundingClientRect();
+    if (!rb || !rf.width) { sacar(); return; }
+    const k = escala();
+    const dx = ((rb.left + rb.width / 2) - (rf.left + rf.width / 2)) / k;
+    const dy = ((rb.top + rb.height / 2) - (rf.top + rf.height / 2)) / k;
+    try {
+      const an = a.el.animate(
+        [{ transform: a.el.style.transform || "translate(0px, 0px)", opacity: 1 },
+         { transform: "translate(" + dx + "px, " + dy + "px) scale(0.7)", opacity: 0.25 }],
+        { duration: 170, easing: "ease-out" });
+      an.onfinish = sacar;
+      an.oncancel = sacar;
+    } catch (err) { sacar(); }
+  }
+
+  // ⚠ Al verificar la bandeja desaparece y soltaba 96 px: la mesa se quedaba
+  //   arriba y debajo del ejercicio quedaba un hueco muerto. Lo cazo la autora
+  //   jugando el 2026-12-11. Ahora las fichas CRECEN lo mismo que suelta la
+  //   bandeja, asi que la ronda mide igual antes y despues de revisar.
+  const altoFicha = verificado ? 98 : 60;
+  const sacada = (id) => fuera.indexOf(id) >= 0;
+  const dePieza = (id) => J9_L8T5_PIEZAS.find((x) => x.id === id);
+  // Acierta por cada pieza SACADA que de verdad no hacia falta.
+  const aciertos = fuera.filter((id) => !dePieza(id).arranca).length;
+
+  verifyRef.current = () => {
+    if (verificado) return;
+    setVerificado(true); listo(null); onClear(null);
+    onSolve(aciertos === J9_L8T5_SOBRAN, {
+      a: "Lo que hizo falta para fabricar aquí lo que se importaba", emoji: "🏭",
+      userAnswer: "Sacó de la mesa: " + fuera.map((id) => dePieza(id).texto).join(" · "),
+      correctAnswer: "Sobraban: " + J9_L8T5_PIEZAS.filter((x) => !x.arranca).map((x) => x.texto).join(" · "),
+    }, aciertos);
+  };
+
+  return (
+    <div style={J9_L8T5_CAJA}>
+      <div data-qa="enunciado" style={J9_L8T5_ENUN}>
+        Tres de estas seis cosas pusieron en marcha la industria del Ecuador. Las otras tres, no.
+      </div>
+
+      {/* La mesa. ⚠ Los seis sitios se dibujan SIEMPRE: la ficha sacada deja su
+          hueco a la vista, para que la mesa no se descoloque ni se vacie. */}
+      <div ref={mesaRef} data-qa="mesa" style={{ position: "relative", width: 452, boxSizing: "border-box", borderRadius: 12,
+        border: "2px solid rgba(242,194,96,0.45)", background: "rgba(0,0,0,0.32)", padding: "7px 10px 9px" }}>
+        <div className="ed-label" style={{ fontSize: 9.5, color: "rgba(255,255,255,0.72)", marginBottom: 6 }}>La mesa</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {piezas.map((p) => {
+            const esta = !sacada(p.id);
+            // Al verificar solo HABLA lo que necesita explicacion:
+            //  · sacada y sobraba  → verde ✓ (eso es lo que habia que hacer)
+            //  · sacada y hacia falta → ambar (olvidarse no es equivocarse)
+            //  · se quedo y sobraba → rojo ✗
+            //  · se quedo y hacia falta → callado, sin premio
+            let borde = esta ? "1.5px solid rgba(242,194,96,0.5)" : "2px dashed rgba(255,255,255,0.22)";
+            let fondo = esta ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.22)";
+            let color = esta ? "#fff" : "rgba(255,255,255,0.45)";
+            let marca = null, qa = esta ? "mesa-" + p.id : "sacada-" + p.id;
+            if (verificado) {
+              if (!esta && !p.arranca) { borde = "2px solid " + J9_L8T5_VERDE; fondo = "rgba(46,204,143,0.16)"; color = "#eafff4"; marca = { t: "✓", c: J9_L8T5_VERDE }; qa = "bien-" + p.id; }
+              else if (!esta && p.arranca) { borde = "2px solid " + J9_L8T5_AMBAR; fondo = "rgba(242,194,96,0.16)"; color = "#fce9a8"; marca = { t: "hacía falta", c: J9_L8T5_AMBAR }; qa = "falto-" + p.id; }
+              else if (esta && !p.arranca) { borde = "2px solid " + J9_L8T5_ROJO; fondo = "rgba(255,107,107,0.14)"; color = "#ffe3e3"; marca = { t: "✗", c: J9_L8T5_ROJO }; qa = "mal-" + p.id; }
+              else { borde = "1.5px solid rgba(255,255,255,0.18)"; fondo = "rgba(0,0,0,0.22)"; color = "rgba(255,255,255,0.55)"; }
+            }
+            return (
+              <div key={p.id} data-qa={qa}
+                onPointerDown={esta && !verificado ? (e) => bajar(e, p.id) : undefined}
+                onPointerMove={esta && !verificado ? mover : undefined}
+                onPointerUp={esta && !verificado ? soltar : undefined}
+                onPointerCancel={esta && !verificado ? soltar : undefined}
+                style={{ position: "relative", width: 210, minHeight: altoFicha, boxSizing: "border-box", borderRadius: 9,
+                  padding: "4px 8px", border: borde, background: fondo, touchAction: "none",
+                  display: "flex", alignItems: "center", gap: 8,
+                  justifyContent: esta || verificado ? "flex-start" : "center",
+                  textAlign: "left",
+                  cursor: esta && !verificado && n < J9_L8T5_SOBRAN ? "grab" : "default",
+                  fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 11.5, lineHeight: 1.2, color: color }}>
+                {esta || verificado ? (
+                  <React.Fragment>
+                    <J9T5Baldosa pieza={p} lado={verificado ? 54 : 40} apagada={!esta} />
+                    <span style={{ flex: 1, minWidth: 0 }}>{p.texto}</span>
+                  </React.Fragment>
+                ) : (
+                  // Sitio vacio: solo la baldosa apagada. El texto ya esta
+                  // abajo, en la bandeja: repetirlo hacia un listado doble.
+                  <J9T5Baldosa pieza={p} lado={40} apagada={true} />
+                )}
+                {marca && (
+                  <span style={{ position: "absolute", right: 6, bottom: 3, fontSize: marca.t.length > 2 ? 8.5 : 13,
+                    fontWeight: 900, color: marca.c }}>{marca.t}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* La bandeja de fuera. ⚠ El destino se ENCIENDE en celeste mientras el
+          dedo esta encima: celeste nunca es acierto ni fallo. */}
+      <div ref={bandejaRef} data-qa="bandeja" style={{ width: 452, minHeight: verificado ? 0 : 76, boxSizing: "border-box",
+        borderRadius: 11, padding: verificado ? 0 : "5px 8px", overflow: "hidden",
+        border: verificado ? "0" : ("2px dashed " + (sobre ? J9_L8T5_CELESTE : "rgba(255,255,255,0.22)")),
+        background: sobre ? "rgba(79,216,255,0.14)" : "rgba(0,0,0,0.18)",
+        display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center", alignContent: "center" }}>
+        {!verificado && (
+          <div className="ed-label" style={{ flexBasis: "100%", textAlign: "center", fontSize: 9.5, color: "rgba(255,255,255,0.6)" }}>
+            Fuera de la mesa
+          </div>
+        )}
+        {!verificado && fuera.map((id) => (
+          <div key={id} data-qa={"fuera-" + id} onClick={() => setFuera((f) => f.filter((x) => x !== id))}
+            style={{ width: 142, minHeight: 44, boxSizing: "border-box", borderRadius: 9, padding: "3px 6px",
+              display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", cursor: "pointer",
+              background: "rgba(242,194,96,0.22)", border: "2px solid " + J9_L8T5_AMBAR,
+              gap: 5, fontFamily: "var(--ed-font-display)", fontWeight: 700, fontSize: 10.5, lineHeight: 1.15, color: "#fff" }}>
+            <J9T5Baldosa pieza={dePieza(id)} lado={30} apagada={false} />
+            <span style={{ flex: 1, minWidth: 0 }}>{dePieza(id).texto}</span>
+          </div>
+        ))}
+        {!verificado && n === J9_L8T5_SOBRAN && (
+          <div data-qa="aviso" style={{ flexBasis: "100%", textAlign: "center", fontFamily: "var(--ed-font-display)",
+            fontWeight: 700, fontSize: 11, color: J9_L8T5_AMBAR }}>Ya puedes verificar</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R3 — LA CADENA · se REORDENA intercambiando una ficha con otra
+// ═════════════════════════════════════════════════════════════════════════════
+// ⚠ Esta ronda se REHIZO el 2026-12-11. Antes era "tocar una mitad y su hueco",
+//   la MISMA mano que la R2 de este tema. La autora lo cazo jugando: "no se
+//   puede repetir las mecanicas entre los temas de un mismo libro". Eligio esta
+//   (la cadena) sobre los rodillos. La mano es INTERCAMBIAR: se arrastra una
+//   ficha sobre otra y se cambian de sitio.
+// ⚠ Se ordena por CAUSA, no por fecha, y el orden se puede razonar leyendo las
+//   fichas (regla 18): cada texto dice de donde sale lo siguiente. Que ademas
+//   coincida con el orden del libro es inevitable —los hechos pasaron en ese
+//   orden—, pero la mano no es la de la linea del tiempo del Tema 4.
+const J9_L8T5_CADENA = [
+  { id: "crisis",  texto: "Las guerras mundiales y la crisis de 1929 frenan la producción: hay que comprar fuera vehículos y radios", pagina: 139 },
+  { id: "divisas", texto: "El auge del banano deja divisas acumuladas", pagina: 139 },
+  { id: "isi",     texto: "Con esas divisas se empieza a fabricar aquí lo que antes se importaba", pagina: 139 },
+  { id: "cepal",   texto: "Galo Plaza busca a la CEPAL y el Estado entra dentro de la economía", pagina: 140 },
+  { id: "autos",   texto: "El país llega a ensamblar automóviles y a fabricar sus chasis", pagina: 140 },
+  { id: "neolib",  texto: "En los ochenta las políticas neoliberales desplazan a la industria", pagina: 140 },
+];
+const J9_L8T5_R3_KEY = "j9-l8t5-r3";
+const J9_L8T5_ESLABONES = 4;
+const J9_L8T5_ALTO_R3 = 68;   // alto de un eslabon
+const J9_L8T5_PASO_R3 = 92;   // de un eslabon al siguiente (68 + la flecha)
+
+function L8T5R3Cadena({ onSolve, verifyRef, onClear, listo }) {
+  // ⚠ Cap 5 y no 4: con banco de 6 y cuatro por ronda, un cap = K (=4) parte el
+  //   banco en grupos fijos que se alternan igual en cada recarga.
+  const [buena] = useStateG(() => {
+    const idx = j9PickIdx(J9_L8T5_CADENA, J9_L8T5_ESLABONES, J9_L8T5_R3_KEY);
+    j9Commit(J9_L8T5_R3_KEY, idx, 5);
+    // El orden bueno es el de la cadena, no el del sorteo.
+    return idx.slice().sort((a, b) => a - b).map((i) => J9_L8T5_CADENA[i]);
+  });
+  const [orden, setOrden] = useStateG(() => {
+    // Nunca empezar con la cadena ya resuelta, ni con una sola pareja girada.
+    const ids = buena.map((x) => x.id);
+    for (let i = 0; i < 60; i++) {
+      const m = j9Shuffle(ids);
+      const bien = m.filter((x, k) => x === ids[k]).length;
+      if (bien === 0) return m;
+    }
+    return ids.slice(1).concat(ids.slice(0, 1));
+  });
+  const [mano, setMano] = useStateG(null);
+  const [hueco, setHueco] = useStateG(null);      // sitio donde va a entrar
+  const [llevando, setLlevando] = useStateG(null);
+  const [tocado, setTocado] = useStateG(false);   // ya movio algo
+  const [verificado, setVerificado] = useStateG(false);
+  const [inicial] = useStateG(() => orden.slice());
+  const cajaRef = useRefG(null);
+  const arrastre = useRefG(null);
+  const sobreRef = useRefG(null);
+  const flip = useRefG(null);
+
+  React.useLayoutEffect(() => {
+    const f = flip.current;
+    if (!f) return;
+    flip.current = null;
+    const el = cajaRef.current && cajaRef.current.querySelector(`[data-qa="eslabon-${f.id}"]`);
+    if (!el) return;
+    const d = f.top - el.getBoundingClientRect().top;
+    if (Math.abs(d) < 1) return;
+    const k = escala() || 1;
+    try {
+      el.animate([{ transform: `translateY(${d / k}px)` }, { transform: "none" }],
+        { duration: 160, easing: "ease-out" });
+    } catch (err) {}
+  }, [orden]);
+
+  useEffectG(() => {
+    if (verificado) return;
+    // El aviso de "ya puedes verificar" no vale aqui: la cadena siempre esta
+    // completa. Se puede verificar desde el principio.
+    listo(null);
+    onClear(tocado
+      ? { puede: true, fn: () => { setOrden(inicial.slice()); setMano(null); setTocado(false); } }
+      : { puede: false, fn: () => {} });
+  }, [tocado, verificado]);
+
+  const dePieza = (id) => J9_L8T5_CADENA.find((x) => x.id === id);
+  const ideal = buena.map((x) => x.id);
+  // Una estrella por cada UNION bien hecha: cuatro fichas, tres uniones.
+  const uniones = [];
+  for (let i = 0; i < orden.length - 1; i++) {
+    uniones.push(ideal.indexOf(orden[i + 1]) === ideal.indexOf(orden[i]) + 1);
+  }
+  const aciertos = uniones.filter(Boolean).length;
+
+  // ⚠ NO se intercambian: la ficha se METE EN MEDIO y las demas se apartan
+  //   una arriba y otra abajo para hacerle sitio. Lo pidio la autora el
+  //   2026-12-11: "si quiero mover una opcion las otras dos deberian moverse
+  //   una hacia arriba y otra hacia abajo para que ahi entre".
+  function meterEn(id, destino) {
+    setOrden((o) => {
+      const sin = o.filter((x) => x !== id);
+      const i = Math.max(0, Math.min(sin.length, destino));
+      return sin.slice(0, i).concat([id], sin.slice(i));
+    });
+    setMano(null); setTocado(true);
+  }
+
+  function escala() {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    return r && r.width ? r.width / J9_L8T5_W : 1;
+  }
+  // En que sitio de la fila caeria la ficha si se soltase ahora.
+  function sitioBajoElDedo(e) {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    if (!r || !r.height) return 0;
+    const paso = r.height / orden.length;
+    const i = Math.floor((e.clientY - r.top) / paso);
+    return Math.max(0, Math.min(orden.length - 1, i));
+  }
+  function bajar(e, id) {
+    if (verificado) return;
+    const el = e.currentTarget;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    arrastre.current = { id: id, el: el, x: e.clientX, y: e.clientY, movido: false };
+  }
+  function mover(e) {
+    const a = arrastre.current;
+    if (!a) return;
+    const k = escala();
+    const dx = (e.clientX - a.x) / k, dy = (e.clientY - a.y) / k;
+    if (!a.movido && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) { a.movido = true; setLlevando(a.id); }
+    a.el.style.transform = "translate(0px, " + dy + "px)";
+    a.el.style.zIndex = "6";
+    if (!a.movido) return;
+    const d = sitioBajoElDedo(e);
+    if (d !== sobreRef.current) { sobreRef.current = d; setHueco(d); }
+  }
+  function soltar(e) {
+    const a = arrastre.current;
+    if (!a) return;
+    arrastre.current = null;
+    const destino = sobreRef.current;
+    sobreRef.current = null;
+    const limpiar = () => { a.el.style.transform = ""; a.el.style.zIndex = ""; setHueco(null); setLlevando(null); };
+    if (!a.movido) {
+      // Respaldo a toques: la primera queda en la mano y la segunda dice DONDE
+      // se mete. Tocar la que ya esta en la mano la suelta.
+      limpiar();
+      if (mano === a.id) setMano(null);
+      else if (mano) meterEn(mano, orden.indexOf(a.id));
+      else setMano(a.id);
+      return;
+    }
+    if (destino === null) { limpiar(); return; }
+    // ⚠ La ficha tiene que ATERRIZAR en el hueco que dejaron las otras.
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    const rf = a.el.getBoundingClientRect();
+    // ⚠ Soltar daba un SALTO (lo cazo la autora el 2026-12-11): se animaba la
+    //   ficha hasta el destino y LUEGO se reordenaba la fila, asi que entre las
+    //   dos cosas la ficha aparecia un instante donde ya no estaba.
+    //   Ahora va al reves (FLIP): se reordena YA —la fila queda definitiva— y
+    //   despues se la hace volar desde donde la solto el dedo hasta su sitio,
+    //   todo en el mismo repintado. Sin salto y sigue aterrizando.
+    flip.current = { id: a.id, top: rf.top };
+    limpiar();
+    meterEn(a.id, destino);
+  }
+
+  verifyRef.current = () => {
+    if (verificado) return;
+    setVerificado(true); listo(null); onClear(null);
+    onSolve(aciertos === orden.length - 1, {
+      a: "Cómo una cosa llevó a la otra en la industria del Ecuador", emoji: "⛓️",
+      userAnswer: orden.map((id, i) => `${i + 1}. ${dePieza(id).texto}`).join(" · "),
+      correctAnswer: ideal.map((id, i) => `${i + 1}. ${dePieza(id).texto}`).join(" · "),
+    }, aciertos);
+  };
+
+  return (
+    <div style={J9_L8T5_CAJA}>
+      <div data-qa="enunciado" style={J9_L8T5_ENUN}>
+        Cada una de estas cosas llevó a la siguiente, pero están desordenadas.
+      </div>
+
+      <div ref={cajaRef} style={{ width: J9_L8T5_W, display: "flex", flexDirection: "column", alignItems: "stretch" }}>
+        {orden.map((id, i) => {
+          const p = dePieza(id);
+          const enMano = mano === id;
+          // Mientras una ficha viaja, las demas se corren arriba o abajo para
+          // dejarle el sitio: asi se ve DONDE va a entrar antes de soltarla.
+          let corrimiento = 0;
+          if (llevando && llevando !== id && hueco !== null) {
+            const sin = orden.filter((x) => x !== llevando);
+            const k = sin.indexOf(id);
+            corrimiento = ((k < hueco ? k : k + 1) - i) * J9_L8T5_PASO_R3;
+          }
+          const sitio = ideal.indexOf(id);
+          const enSuSitio = verificado && sitio === i;
+          // ⚠ Fichas SOLIDAS: con el blanco al 9 % "casi no se notaban"
+          //   sobre el fondo del juego (la autora, 2026-12-11).
+          let borde = "2px solid rgba(196,210,255,0.6)", fondo = "rgba(96,116,178,0.72)";
+          if (!verificado && enMano) { borde = `2px solid ${J9_L8T5_AMBAR}`; fondo = "rgba(242,194,96,0.4)"; }
+          if (!verificado && llevando === id) { borde = `2px solid ${J9_L8T5_CELESTE}`; fondo = "rgba(79,216,255,0.3)"; }
+          if (verificado) {
+            borde = enSuSitio ? `2px solid ${J9_L8T5_VERDE}` : `2px solid ${J9_L8T5_ROJO}`;
+            fondo = enSuSitio ? "rgba(46,204,143,0.14)" : "rgba(255,107,107,0.12)";
+          }
+          return (
+            <React.Fragment key={id}>
+              <div data-qa={`eslabon-${id}`}
+                onPointerDown={verificado ? undefined : (e) => bajar(e, id)}
+                onPointerMove={verificado ? undefined : mover}
+                onPointerUp={verificado ? undefined : soltar}
+                onPointerCancel={verificado ? undefined : soltar}
+                style={{ position: "relative", height: J9_L8T5_ALTO_R3, boxSizing: "border-box", borderRadius: 10,
+                  padding: "4px 9px", border: borde, background: fondo, touchAction: "none",
+                  transform: corrimiento ? `translateY(${corrimiento}px)` : undefined,
+                  transition: llevando && llevando !== id ? "transform .14s ease-out" : undefined,
+                  boxShadow: llevando === id ? "0 6px 16px rgba(0,0,0,0.45)" : "none",
+                  display: "flex", alignItems: "center", gap: 9, cursor: verificado ? "default" : "grab" }}>
+                <span style={{ width: 26, height: 26, flex: "0 0 26px", borderRadius: 13,
+                  background: "rgba(0,0,0,0.35)", border: "1.5px solid rgba(255,255,255,0.3)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 12.5, color: "#fce9a8" }}>{i + 1}</span>
+                <span style={{ flex: 1, minWidth: 0, fontFamily: "var(--ed-font-display)", fontWeight: 700,
+                  fontSize: 11.5, lineHeight: 1.2, color: "#fff" }}>{p.texto}</span>
+                {/* Al revelar, la correcta GRITA: la ficha fuera de sitio dice
+                    en verde el numero que le tocaba. La que acerto no dice nada
+                    mas que su borde: no hay que explicar lo que ya esta bien. */}
+                {verificado && !enSuSitio && (
+                  <span data-qa={`sitio-${id}`} style={{ flex: "0 0 auto", padding: "2px 7px", borderRadius: 9,
+                    background: "#1f9d57", border: "1.5px solid #7df0b4", fontFamily: "var(--ed-font-display)",
+                    fontWeight: 800, fontSize: 10.5, color: "#eafff4" }}>va {sitio + 1}ª</span>
+                )}
+              </div>
+              {i < orden.length - 1 && (
+                <div data-qa={`union-${i}`} style={{ height: 24, display: "flex", alignItems: "center",
+                  justifyContent: "center", gap: 5,
+                  color: verificado ? (uniones[i] ? J9_L8T5_VERDE : J9_L8T5_ROJO) : "rgba(255,255,255,0.4)" }}>
+                  <span style={{ fontSize: 14, lineHeight: 1 }}>↓</span>
+                  {verificado && <span style={{ fontSize: 13, fontWeight: 900 }}>{uniones[i] ? "✓" : "✗"}</span>}
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const L8T5_ROUNDS = [
+  { C: L8T5R1Fabrica, max: 4, verify: true, lento: true,
+    bubble: ["Traza la tubería desde", "la materia prima", "hasta su máquina."].join(String.fromCharCode(10)) },
+  { C: L8T5R2Mesa, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra fuera de la mesa", "lo que no hizo falta."].join(String.fromCharCode(10)) },
+  { C: L8T5R3Cadena, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra una ficha", "sobre otra para", "cambiarlas de sitio."].join(String.fromCharCode(10)) },
+];
+
 function J9Game({ app, setApp, go, rounds }) {
   const char = CHARACTERS.find((c) => c.id === app.character) || CHARACTERS[0];
   const catLabel = app.currentCatLabel || CAT_LABEL;
@@ -1867,6 +3437,10 @@ function J9Game({ app, setApp, go, rounds }) {
   const [dice, setDice] = useStateG(null);
   // La ronda que tenga algo que borrar pasa aquí su función; si no, no hay botón.
   const [limpiar, setLimpiar] = useStateG(null);
+  // Una ronda puede pedir SU PROPIO boton de accion, que sale en el sitio de
+  // BORRAR: {label, puede, fn}. Lo estreno el Libro 8 · Tema 4, porque la autora
+  // quiso DISPARAR con los demas botones y no suelto bajo la mecanica (2026-12-11).
+  const [accion, setAccion] = useStateG(null);
   // Si la ronda pide esperar, ¡VERIFICAR! se apaga y el texto dice qué falta.
   const [falta, setFalta] = useStateG(null);
   const started = useRefG(Date.now());
@@ -1901,7 +3475,7 @@ function J9Game({ app, setApp, go, rounds }) {
       setFeedback(null); setFeedbackMsg("");
       // ⚠ Aquí, NO en un efecto con [round]: un efecto del padre corre después del efecto
       // del hijo y le borraba a la ronda recién montada su bocadillo y su botón BORRAR.
-      setDice(null); setLimpiar(null); setFalta(null);
+      setDice(null); setLimpiar(null); setFalta(null); setAccion(null);
       if (round + 1 < TOTAL) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
@@ -1915,7 +3489,7 @@ function J9Game({ app, setApp, go, rounds }) {
   function confirmRestart() {
     setConfirmingRestart(false); advancing.current = false; setBusy(false);
     setRound(0); setStars(0); setLog([]); setFeedback(null); setFeedbackMsg(""); setRk((k) => k + 1);
-    setDice(null); setLimpiar(null); setFalta(null);
+    setDice(null); setLimpiar(null); setFalta(null); setAccion(null);
     started.current = Date.now();
   }
 
@@ -1953,7 +3527,7 @@ function J9Game({ app, setApp, go, rounds }) {
       </div>
 
       <div style={{ position: "absolute", top: 60, bottom: 18, left: 215, right: 215 }}>
-        <Comp key={`r${round}-${rk}`} onSolve={onSolve} verifyRef={verifyRef} say={setDice} onClear={setLimpiar} listo={setFalta} />
+        <Comp key={`r${round}-${rk}`} onSolve={onSolve} verifyRef={verifyRef} say={setDice} onClear={setLimpiar} listo={setFalta} onAccion={setAccion} />
       </div>
 
       <div style={{ position: "absolute", right: 18, top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: 12, width: 150 }}>
@@ -1965,7 +3539,11 @@ function J9Game({ app, setApp, go, rounds }) {
         <button className="ed-btn ed-btn-ghost" onClick={() => setConfirmingExit(true)} style={{ fontSize: 15, padding: "0 10px", height: 56, fontWeight: 800, letterSpacing: "0.04em" }}>SALIR</button>
         {/* ⚠ BORRAR va AQUÍ, con los demás botones, no suelto bajo la mecánica: lo pidió
             la autora. Solo aparece cuando la ronda tiene algo que borrar. */}
-        {limpiar && !busy && (
+        {accion && !busy && (
+          <button className="ed-btn" data-qa="accion" onClick={() => accion.puede && accion.fn()} disabled={!accion.puede}
+            style={{ fontSize: 15, padding: "0 10px", height: 56, fontWeight: 800, letterSpacing: "0.04em", background: "linear-gradient(180deg, #f7d87a, #d79a2b)", color: "#3a2500", border: "none", opacity: accion.puede ? 1 : 0.4, cursor: accion.puede ? "pointer" : "default" }}>{accion.label}</button>
+        )}
+        {limpiar && !accion && !busy && (
           <button className="ed-btn" onClick={() => limpiar.puede && limpiar.fn()} disabled={!limpiar.puede}
             style={{ fontSize: 13, padding: "0 10px", height: 40, fontWeight: 800, letterSpacing: "0.06em", background: "rgba(0,0,0,0.35)", color: "#fce9a8", border: "1.5px solid rgba(242,194,96,0.55)", opacity: limpiar.puede ? 1 : 0.35, cursor: limpiar.puede ? "pointer" : "default" }}>BORRAR</button>
         )}
@@ -2021,7 +3599,7 @@ function J9Game({ app, setApp, go, rounds }) {
 // los demas libros salen apagados en el Home ("Próximamente", estandar §8). Al
 // estrenar un tema se añade aqui su arreglo y se enciende su libro en screens.jsx.
 // Una categoria desconocida cae en el primer tema, en vez de romperse.
-const J9_ROUNDS_POR_TEMA = { "l4-t3": L4T3_ROUNDS, "l7-t2": L7T2_ROUNDS };
+const J9_ROUNDS_POR_TEMA = { "l4-t3": L4T3_ROUNDS, "l7-t2": L7T2_ROUNDS, "l8-t1": L8T1_ROUNDS, "l8-t5": L8T5_ROUNDS };
 function GameScreen({ app, setApp, go }) {
   const cat = app.currentCategory || "l4-t3";
   const rounds = J9_ROUNDS_POR_TEMA[cat] || L4T3_ROUNDS;

@@ -155,7 +155,10 @@ const LIBROS = [
   { id: "libro-7", label: "Libro 7", temas: [
     { id: "l7-t2", label: "La población del Ecuador", titulo: "Crecimiento de la población del Ecuador", desc: "Cuánta gente vive en el Ecuador, dónde vive y cómo ha ido cambiando" },
   ] },
-  { id: "libro-8", label: "Libro 8", temas: [] },
+  { id: "libro-8", label: "Libro 8", temas: [
+    { id: "l8-t1", label: "Recursos naturales", titulo: "Ecuador: recursos naturales y economía", desc: "Dónde están nuestros recursos, de qué tipo son y de qué ha vivido el país" },
+    { id: "l8-t5", label: "Industria y economía", titulo: "Ecuador: industria y economía", desc: "Qué transforma la industria, qué hizo falta para fabricar aquí y cómo llegó a ser lo que es" },
+  ] },
   { id: "libro-9", label: "Libro 9", temas: [] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];

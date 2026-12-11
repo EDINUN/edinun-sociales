@@ -25,6 +25,10 @@ function J9Game({ app, setApp, go, rounds }) {
   const [dice, setDice] = useStateG(null);
   // La ronda que tenga algo que borrar pasa aquí su función; si no, no hay botón.
   const [limpiar, setLimpiar] = useStateG(null);
+  // Una ronda puede pedir SU PROPIO boton de accion, que sale en el sitio de
+  // BORRAR: {label, puede, fn}. Lo estreno el Libro 8 · Tema 4, porque la autora
+  // quiso DISPARAR con los demas botones y no suelto bajo la mecanica (2026-12-11).
+  const [accion, setAccion] = useStateG(null);
   // Si la ronda pide esperar, ¡VERIFICAR! se apaga y el texto dice qué falta.
   const [falta, setFalta] = useStateG(null);
   const started = useRefG(Date.now());
@@ -59,7 +63,7 @@ function J9Game({ app, setApp, go, rounds }) {
       setFeedback(null); setFeedbackMsg("");
       // ⚠ Aquí, NO en un efecto con [round]: un efecto del padre corre después del efecto
       // del hijo y le borraba a la ronda recién montada su bocadillo y su botón BORRAR.
-      setDice(null); setLimpiar(null); setFalta(null);
+      setDice(null); setLimpiar(null); setFalta(null); setAccion(null);
       if (round + 1 < TOTAL) { setRound((r) => r + 1); advancing.current = false; setBusy(false); }
       else {
         const solved = newLog.filter((e) => e.isCorrect).length;
@@ -73,7 +77,7 @@ function J9Game({ app, setApp, go, rounds }) {
   function confirmRestart() {
     setConfirmingRestart(false); advancing.current = false; setBusy(false);
     setRound(0); setStars(0); setLog([]); setFeedback(null); setFeedbackMsg(""); setRk((k) => k + 1);
-    setDice(null); setLimpiar(null); setFalta(null);
+    setDice(null); setLimpiar(null); setFalta(null); setAccion(null);
     started.current = Date.now();
   }
 
@@ -111,7 +115,7 @@ function J9Game({ app, setApp, go, rounds }) {
       </div>
 
       <div style={{ position: "absolute", top: 60, bottom: 18, left: 215, right: 215 }}>
-        <Comp key={`r${round}-${rk}`} onSolve={onSolve} verifyRef={verifyRef} say={setDice} onClear={setLimpiar} listo={setFalta} />
+        <Comp key={`r${round}-${rk}`} onSolve={onSolve} verifyRef={verifyRef} say={setDice} onClear={setLimpiar} listo={setFalta} onAccion={setAccion} />
       </div>
 
       <div style={{ position: "absolute", right: 18, top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: 12, width: 150 }}>
@@ -123,7 +127,11 @@ function J9Game({ app, setApp, go, rounds }) {
         <button className="ed-btn ed-btn-ghost" onClick={() => setConfirmingExit(true)} style={{ fontSize: 15, padding: "0 10px", height: 56, fontWeight: 800, letterSpacing: "0.04em" }}>SALIR</button>
         {/* ⚠ BORRAR va AQUÍ, con los demás botones, no suelto bajo la mecánica: lo pidió
             la autora. Solo aparece cuando la ronda tiene algo que borrar. */}
-        {limpiar && !busy && (
+        {accion && !busy && (
+          <button className="ed-btn" data-qa="accion" onClick={() => accion.puede && accion.fn()} disabled={!accion.puede}
+            style={{ fontSize: 15, padding: "0 10px", height: 56, fontWeight: 800, letterSpacing: "0.04em", background: "linear-gradient(180deg, #f7d87a, #d79a2b)", color: "#3a2500", border: "none", opacity: accion.puede ? 1 : 0.4, cursor: accion.puede ? "pointer" : "default" }}>{accion.label}</button>
+        )}
+        {limpiar && !accion && !busy && (
           <button className="ed-btn" onClick={() => limpiar.puede && limpiar.fn()} disabled={!limpiar.puede}
             style={{ fontSize: 13, padding: "0 10px", height: 40, fontWeight: 800, letterSpacing: "0.06em", background: "rgba(0,0,0,0.35)", color: "#fce9a8", border: "1.5px solid rgba(242,194,96,0.55)", opacity: limpiar.puede ? 1 : 0.35, cursor: limpiar.puede ? "pointer" : "default" }}>BORRAR</button>
         )}
