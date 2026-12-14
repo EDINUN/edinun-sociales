@@ -1,0 +1,47 @@
+// variedad-l9t1.js — Libro 9 · Tema 1: recargar NUNCA puede repetir el
+// ejercicio anterior. Llama a los tres `build` en la propia pagina, que es lo
+// que hace un recargado de verdad (leen y escriben el localStorage).
+//   node .planning/variedad-l9t1.js
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const RAIZ = path.join(__dirname, ".."), PORT = 8986;
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const srv = http.createServer((q, r) => {
+  const f = path.join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/^\//, "") || "index.html");
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(d); });
+});
+
+const TIRADAS = 14;
+
+(async () => {
+  await new Promise((ok) => srv.listen(PORT, ok));
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  await p.goto("http://localhost:" + PORT + "/index.html");
+  await p.waitForFunction(() => typeof window.j9L9T1R1Build === "function", null, { timeout: 20000 });
+
+  const r = await p.evaluate((n) => {
+    const firmas = { R1: [], R2: [], R3: [] };
+    for (let i = 0; i < n; i++) {
+      firmas.R1.push(j9L9T1R1Build().productos.map((x) => x.id).sort().join("+"));
+      firmas.R2.push(j9L9T1R2Build().sectores.filter((s) => !s.prio).map((s) => s.id).sort().join("+"));
+      firmas.R3.push(j9L9T1R3Build().cosas.map((c) => c.id).sort().join("+"));
+    }
+    return firmas;
+  }, TIRADAS);
+
+  let mal = 0;
+  ["R1", "R2", "R3"].forEach((k) => {
+    const f = r[k];
+    let repes = 0;
+    for (let i = 1; i < f.length; i++) if (f[i] === f[i - 1]) repes++;
+    const distintos = new Set(f).size;
+    console.log("  " + k + ": " + distintos + " repartos distintos en " + f.length +
+      " tiradas · repeticiones seguidas: " + repes + (repes === 0 && distintos >= 2 ? " ✓" : " ✗"));
+    if (repes > 0) { console.log("    ✗ " + k + " repitio el ejercicio anterior: " + f.join(" → ")); mal++; }
+    if (distintos < 2) { console.log("    ✗ " + k + " siempre sirve lo mismo"); mal++; }
+  });
+
+  console.log(mal ? "FALLA  " + mal + " problema(s)" : "OK  recargar no repite el ejercicio anterior");
+  await b.close(); srv.close(); process.exit(mal ? 1 : 0);
+})();

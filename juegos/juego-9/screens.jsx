@@ -159,7 +159,13 @@ const LIBROS = [
     { id: "l8-t1", label: "Recursos naturales", titulo: "Ecuador: recursos naturales y economía", desc: "Dónde están nuestros recursos, de qué tipo son y de qué ha vivido el país" },
     { id: "l8-t5", label: "Industria y economía", titulo: "Ecuador: industria y economía", desc: "Qué transforma la industria, qué hizo falta para fabricar aquí y cómo llegó a ser lo que es" },
   ] },
-  { id: "libro-9", label: "Libro 9", temas: [] },
+  // ⚠ En el libro impreso este tema se rotula "TEMA 6". La autora fijo el
+  //   2026-12-11 que aqui es el PRIMER tema del Libro 9 y que el numero del
+  //   libro se ignora. No "corregirlo" mirando el texto fisico.
+  { id: "libro-9", label: "Libro 9", temas: [
+    { id: "l9-t1", label: "El Estado en la economía", titulo: "La participación del Estado en la economía y la sociedad", desc: "Qué le añade valor a lo que producimos, en qué gasta primero el Estado y quién sostiene la economía" },
+    { id: "l9-t2", label: "Problemas económicos", titulo: "Ecuador: problemas económicos y alternativas de solución", desc: "Cuánta pobreza hay y dónde, lo que hizo Corea del Sur y qué se dice mal sobre la economía del país" },
+  ] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];
 

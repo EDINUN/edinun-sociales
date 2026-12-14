@@ -8,6 +8,7 @@ cat $P/cabecera.jsx <(echo) $P/helpers.jsx <(echo) \
     $P/rondas-l4t3.jsx <(echo) \
     $P/mapa-ec.jsx <(echo) $P/rondas-l7t2.jsx <(echo) \
     $P/rondas-l8t1.jsx <(echo) $P/rondas-l8t5.jsx <(echo) \
+    $P/rondas-l9t1.jsx <(echo) $P/rondas-l9t2.jsx <(echo) \
     $P/orquestador.jsx <(echo) $P/despacho.jsx <(echo) \
     $P/resultados.jsx > game-screens.jsx
 node .planning/bundle.js

@@ -18,7 +18,7 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **Libro 4** | 1 | 1º naranja | ✅ hecho · 10 ⭐ |
 | **Libro 7** | 1 | 2º amarillo | ✅ hecho · 10 ⭐ |
 | **Libro 8** | 2 | 3º azul | ✅ hecho · 10 ⭐ cada uno |
-| **Libro 9** | 3 | 4º violeta | ⏳ faltan las páginas |
+| **Libro 9** | 3 | 4º violeta | 🟡 2 de 3 · falta la página del tercero |
 | **Libro 10** | 2 | 5º **verde** | ⏳ faltan las páginas |
 
 > ⚠ **El 5º gradiente (verde) es nuevo.** El estándar solo definía cuatro posiciones
@@ -31,6 +31,8 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **7 · 2. Crecimiento de la población del Ecuador** (D.C.D. CS.3.2.16) | `l7-t2` | **11** | ✅ 3 rondas · 10 ⭐ |
 | **8 · 4. Ecuador: recursos naturales y economía** (D.C.D. CS.4.2.9) | `l8-t1` | **12** | ✅ 3 rondas · 10 ⭐ |
 | **8 · 5. Ecuador: industria y economía** (D.C.D. CS.4.2.11) | `l8-t5` | **12** | ✅ 3 rondas · 10 ⭐ |
+| **9 · 1. La participación del Estado en la economía** (D.C.D. CS.4.2.15) | `l9-t1` | **13** | ✅ 3 rondas · 10 ⭐ |
+| **9 · 2. Ecuador: problemas económicos y alternativas** (D.C.D. CS.4.2.16) | `l9-t2` | **13** | 🟡 3 rondas · 10 ⭐ · la R1 sin variedad hasta tener las cifras |
 
 ### ⚠ ESTOS LIBROS YA ESTÁN JUGADOS EN OTROS JUEGOS
 
@@ -62,7 +64,7 @@ El orden de las piezas (lo fija `armar.sh`):
 
 ```
 cabecera · helpers · rondas-l4t3 · mapa-ec · rondas-l7t2 · rondas-l8t1 ·
-rondas-l8t5 · orquestador · despacho · resultados
+rondas-l8t5 · rondas-l9t1 · rondas-l9t2 · orquestador · despacho · resultados
 ```
 
 Invariantes del bundle: ningún `.jsx` con `</scr`+`ipt>` literal **ni en un comentario**;
@@ -545,9 +547,509 @@ renombrarla. Las doce se comprobaron por **sha1** (las doce distintas) **y se mi
 una por una**, que es la lección que dejó el duplicado de analfabetismo del Libro 4.
 
 
+## Libro 9 · Tema 1 — "La participación del Estado en la economía y la sociedad"
+
+**13 años · `id: l9-t1` · D.C.D. CS.4.2.15 · libro pp. 22-23 · cuaderno p. 14.**
+Primero de los tres del Libro 9. Las mecánicas las eligió la autora sobre bocetos ASCII
+(2026-12-11): la R1 entre tres opciones y la R3 entre dos.
+
+> ⚠ **EN EL LIBRO IMPRESO ESTE TEMA SE ROTULA «TEMA 6». NO SE TOCA.** Lo fijó la autora:
+> *"este va a ser el primer tema del libro 9; en el texto físico se ve que es otro tema,
+> eso debes ignorarlo"*. Va en el **primer botón** del Libro 9, su clave es `l9-t1` y el
+> número del libro **no aparece en ninguna parte de la pantalla**. Quien abra el libro y
+> lo "corrija" está deshaciendo una decisión suya, no un error.
+
+No choca con el juego-11, que del Libro 9 tiene las revoluciones independentistas y la
+Gran Colombia.
+
+| # | Ronda | Mano | Banco → reparte | ⭐ |
+|---|---|---|---|---|
+| R1 | El obrador del valor agregado | **pulsar en orden**: qué se hace primero y qué después | 4 productos → 1 | 2 |
+| R2 | El presupuesto del Estado | **repartir** con + y − una bolsa que no da para todo | 7 sectores no prioritarios → 3 | 3 |
+| R3 | La balanza del artículo 283 | **colgar** y la balanza se inclina | 4 por brazo → 1 de cada | 3 |
+
+2 + 3 + 3 = **8 crudas**; el motor escala y una partida perfecta da **10 ⭐**.
+
+### Decisiones que no hay que volver a abrir
+
+- **Los nueve objetivos del art. 284 NO son una ronda de elegir.** Es lo más llamativo de
+  la p. 23, pero elegir 3 de 9 es el quiz disfrazado que la autora tiene prohibido. El
+  art. 284 entra por el valor agregado (R1), que es uno de sus objetivos.
+- **El cuaderno (p. 14) no da ninguna ronda.** Sus cuatro ejercicios son todos de
+  respuesta abierta: no hay respuesta que corregir, así que no se juega.
+- **Los 10 fondos de la R2 son regla de juego, no presupuesto.** El libro no da ni una
+  cifra y aquí no se inventa ninguna: las fichas no llevan ni cantidad ni moneda. Lo que
+  sí es del libro es **quiénes** son los prioritarios (art. 286: Salud, Educación y
+  Justicia), y la regla va escrita en la banda ámbar, no hay que adivinarla.
+- **Los sectores no prioritarios no son "malos"**: simplemente el art. 286 no los nombra.
+  Al verificar dicen "no prioritario", en gris, sin ✗.
+- **En la R3 se juegan TRES cosas, una de cada sitio, y es a propósito.** Así la balanza
+  queda recta en cuanto los tres sitios tienen algo, **se haya acertado o no**. Si solo
+  se nivelase con la respuesta buena sería un veredicto antes de ¡VERIFICAR!, que está
+  prohibido. La inclinación dice "te falta repartir", nunca "has acertado".
+- **TRES opciones por brazo en la R3, no dos.** Con dos y cap 1 el turno queda forzado y
+  salían **siempre los mismos dos tableros** alternándose; la sonda de variedad lo cantó
+  (2 repartos distintos en 14 tiradas). Con tres son 12.
+- **Los productos de la R1 son ejemplos corrientes, no datos del libro.** Por eso la
+  ronda **no afirma ni un precio ni una cifra** de ninguno: lo que enseña es el glosario
+  de la p. 23 (valor agregado = lo que se le suma a un producto al modificarlo).
+
+### ⚠ Parecido con el Libro 8 · Tema 5
+
+Aquel también habla de materias primas y máquinas. **Se avisó a la autora antes de
+construir.** Lo que los separa es la mano: allí se **traza un cable** de una cosa a otra;
+aquí se le **hacen cosas a un mismo producto** y se ve cambiar. Si aun así se le hace
+repetido, lo que se cambia es esta R1, no el tema del Libro 8.
+
+### Por qué la foto cambia mientras juegas
+
+**Dos** pasos de cada producto lo **transforman** y tres solo lo **mueven o lo guardan**. La
+foto avanza con los que transforman; con los otros el producto se queda igual, y ahí está
+la lección: se descubre con la mano, no se lee en un cartel.
+
+⚠ Eso **no** es juzgar antes de ¡VERIFICAR!: la foto cambia porque el producto cambia,
+que es un **estado**, no un veredicto. Nada se pinta de verde ni de rojo hasta verificar,
+y toda máquina pulsada se puede despulsar (desde la máquina o desde su ficha, con la ✕).
+
+⚠ **Dos pasos de valor y TRES fotos por producto: van atados.** Empezó con tres pasos de
+valor y solo tres fotos, así que el último estado repetía la foto del anterior con otro
+rótulo — la foto decía una cosa y el texto otra. Si alguna vez se le añade un tercer paso
+de valor a un producto, hay que añadirle **también su cuarta foto**.
+
+### Tres defectos que solo salieron MIRANDO (2026-12-14)
+
+La autora pidió llenar el carril (*"encima del enunciado hay mucho espacio… así puedes
+hacer más grandes las respuestas"*). Las tres rondas usaban **334 · 311 · 336** de 462.
+Ahora **442 · 423 · 420**: la foto del producto pasó de 190×152 a 282×224, las máquinas
+de 62 a 88 px de alto, las tarjetas del presupuesto de 104 a 160, y los platos de la
+balanza de 128×62 a 150×82.
+
+⚠ Se agrandaron **las tres**, no solo la que ella enseñó: si crece una sola, el tablero
+salta de tamaño al cambiar de ronda.
+
+Y al revisar las capturas una a una aparecieron tres cosas que el e2e daba por buenas:
+
+- **El revelado de la R1 era inalcanzable a medias.** El botón de pasar de producto se
+  apagaba al verificar, así que veías el resultado de un producto y el del otro **no
+  existía para ti**. Ahora el botón sigue vivo, y además la ronda **se abre por el
+  producto que está mal**, que es el que necesita explicación.
+- **La balanza no parecía una balanza**: los platos no colgaban de nada, eran tres cajas
+  sueltas. Ahora cuelgan de **cuerdas** que nacen del punto del brazo que tienen encima
+  (x = 75 y x = 377 de los 452). El brazo gira sobre su centro (x = 226), así que a
+  151 px del eje baja **2,65 px por grado**; el plato usa ese mismo 2,65 y por eso la
+  cuerda mide siempre lo mismo. Si se mueven los platos, hay que rehacer esa cuenta.
+- **Al verificar la R3 quedaba una barra vacía y muda** donde estaba la bandeja. La
+  bandeja ahora desaparece — no tiene nada que decir — y **la balanza usa su sitio**: la
+  columna se alarga y el plato del ESTADO baja. ⚠ El primer intento fue solo hacer más
+  alta la caja de la balanza: eso **engaña al medidor** y deja el hueco igual de vacío.
+
+`e2e-l9t1.js` vigila desde ahora que **ninguna ronda encoja más de 40 px al revelar**.
+Probado en rojo contra el código anterior: cantaba **78 px** en la R3.
+
+### Lo que la autora corrigió JUGANDO (2026-12-14)
+
+Las sondas estaban todas en verde. Las tres cosas que vio eran reales.
+
+- **«No todo son máquinas, así que ese bocadillo estaría mal.»** Tenía razón, y no era
+  un detalle de redacción: ENSACAR, APILAR y LLEVAR **no son máquinas**, y son justo la
+  mitad del ejercicio. El bocadillo nombraba media ronda. Ahora dice *"Pulsa lo que
+  CAMBIA el producto. Mira cómo se transforma."*
+- **«No entiendo por qué hay el botón que dice LECHE; si hacemos solo el cacao, entonces
+  la ronda es solo del cacao.»** La R1 repartía **dos** productos y obligaba a ir y
+  volver. Ahora es **UNO** (banco 4 → 1, cap 3) y **vuelve BORRAR** a la columna, porque
+  la ronda ya no necesita botón propio. Sigue valiendo **2 ⭐**: una por cada paso que de
+  verdad transforma. ⚠ Pulsar alguno de los que solo mueven o guardan deja la ronda en
+  **0**: pulsarlo todo no puede valer lo mismo que distinguir.
+- **«Si me dice que es prioritario, ¿cuántos puntos debería haber?»** La regla tenía
+  respuesta, pero el tablero **no la enseñaba en ninguna parte**. Ahora, mientras juegas,
+  bajo la banda se lee contra qué número compites (*"ahora el más alto de los demás es
+  Turismo, con 2"*), y al verificar cada prioritario dice el porqué **con números**:
+  *"✗ tiene 1 y Turismo tiene 2"*, o *"✗ se quedó en cero"*. La banda pasó a decirlo en
+  afirmativo: *"tienen que quedar con más que cualquier otro"*.
+- **«En la ronda 3 no entiendo de qué se trata, no está clara.»** Esa no estaba poco
+  clara: **estaba rota**. El tablero ponía SOCIEDAD · ESTADO · MERCADO y **ninguna
+  definición**, así que colocar las fichas exigía saberse el tema de antes (regla 18).
+  Cada plato lleva ahora su `que`, en palabras del chico: *las personas y sus familias* ·
+  *lo que es de todos* · *donde se compra y se vende*. ⚠ Eso no es adorno: si alguien lo
+  quita, la ronda vuelve a no tener solución visible.
+
+
+Y jugándolo otra vez, tres más el mismo día:
+
+- **«Aquí no me muestra cuál es la respuesta correcta.»** Cierto: la R1 marcaba en rojo
+  lo que pulsó de más, pero **la respuesta no estaba escrita en ninguna parte**. Ahora la
+  dice **el propio obrador**: los dos pasos que añaden valor se encienden en **verde** y
+  lo dicen (*"añade valor"*), el que pulsó y no transformaba sale en **rojo** (*"no lo
+  cambia"*), y lo que ni pulsó ni transformaba **se queda callado**, que no necesita
+  explicación.
+- **El marcador en vivo de la R2 duró una partida.** Lo aprobó sobre el boceto y lo
+  rechazó en cuanto lo vio en pantalla: *"¿por qué sale ese mensaje que dice ahora el más
+  alto de los demás es Deporte, con 1? Eso no debería ir"*. **Fuera.** La pregunta que lo
+  motivó la contesta el revelado, que sí nombra el número y el rival. ⚠ No volver a
+  ponerlo: un contador que va cambiando mientras juegas parece un veredicto.
+- **El enunciado de la R3 no se entendía**: *"¿quién es cada uno en la economía? khe? No
+  entiendo nada"*. Era una pregunta de libro, no de juego. Ahora dice **«¿A cuál de los
+  tres pertenece cada cosa?»**, que es exactamente el gesto que se pide y se apoya en los
+  tres platos, que ya están rotulados.
+
+
+### La R1 es un PROCESO EN ORDEN (2026-12-14, rehecha)
+
+La autora la jugó y dijo *"estoy un poco perdida en esa ronda"*. Se le ofreció cambiarla
+de mecánica y respondió que **el tablero le gusta**; lo que no funcionaba era qué se pide:
+*"debería ser algo así como que cuál es el primer paso o qué se hace luego… y solo me debe
+dejar elegir la cantidad necesaria"*.
+
+Así que **ya no es marcar lo que transforma: es decir en qué ORDEN se hace**.
+
+- **Dos huecos** (`J9_L9T1_HUECOS_R1`), **1.º** y **2.º**, y **ni uno más**. Con los dos
+  llenos, los otros botones **se apagan**. Antes se podían pulsar los cinco, que es lo que
+  ella cortó.
+- El orden bueno es el de los pasos de valor **tal como están escritos en el banco**, que
+  es el mismo de las tres fotos. ⚠ Se guarda en `orden` **antes** de barajar los botones:
+  si se baraja primero, el orden bueno se pierde.
+- Una ⭐ por hueco con el paso que le toca **en su sitio**: siguen siendo 2.
+- Al revelar, cada hueco escribe la respuesta: *"✗ aquí va ASERRAR"*. Un hueco vacío la
+  escribe en **ámbar**, sin ✗.
+- Enunciado: **«¿Cuál es el primer paso y cuál viene después?»**. Bocadillo: *"Pulsa el
+  paso que va primero y luego el siguiente."*
+
+⚠ `e2e-l9t1.js` comprueba que **no deje elegir más de dos**. Probado en rojo subiendo
+`J9_L9T1_HUECOS_R1` a 3: canta.
+
+
+### Tres más, jugando (2026-12-14)
+
+- **La R2 no enseñaba la respuesta.** Decía *"✗ se quedó en cero"* —el porqué— pero nunca
+  **qué había que hacer**. Como no hay una sola respuesta buena (hay muchas que cumplen la
+  regla), al verificar **la banda ámbar escribe un reparto que sí vale**: *"Así sí: 3 a
+  Salud, 3 a Educación, 3 a Justicia y 1 para otro"*. ⚠ Ese reparto **se calcula** de
+  `J9_L9T1_FONDOS` y del número de prioritarios: si cambia la bolsa, el ejemplo cambia
+  solo. No teclearlo a mano.
+- **La R3 repetía las mismas opciones al recargar.** Con **tres** por brazo y cap 1
+  quedaban dos candidatos, y las mismas fichas volvían enseguida. Ahora son **cuatro** por
+  brazo (`Las comunidades`, `Los parques públicos`, `Los bancos`) con **cap 2**: una ficha
+  no puede volver hasta tres partidas después. La sonda de variedad pasó de **11 a 13**
+  repartos distintos en 14 tiradas.
+- **La bandeja vacía era una barra fea.** Seguía midiendo 452 px con su borde de rayas
+  para decir cuatro palabras. Ahora, al vaciarse, se queda en una **pastilla ámbar
+  pequeña**, sin caja. ⚠ Lo que no se hizo es callarla: el aviso de que ya se puede
+  verificar sigue ahí (regla "el hueco que se vacía no se queda mudo").
+
+### 🐛 La R2 corregía con OTRA regla que la que enseña (2026-12-14)
+
+Lo cazó la autora jugando: puso **2 a cada prioritario y 2 a Carreteras** y las tres
+tarjetas dijeron **«✓ prioritario»**. *"Aquí se debe mostrar cuáles de las opciones que
+coloqué son correctas, cuáles incorrectas, además cuáles faltaban, porque eso como me
+muestra está mal."*
+
+Y estaba mal de verdad, no era cosa del revelado: la banda dice **«más que cualquier
+otro»** y el código comprobaba **`>= maxOtros`**. Empatar no es más. La regla escrita en
+pantalla y la que corrige el juego tienen que ser **la misma** — si no, el chico cumple lo
+que lee y el juego le dice que no, o al revés.
+
+- `bienDe` es ahora **estricto** (`> maxOtros`).
+- El prioritario que empata lo dice con sus palabras: **«✗ empata con Carreteras, con 2»**,
+  además de los dos casos que ya había («se quedó en cero» / «tiene 1 y Turismo tiene 2»).
+- **El no prioritario que se pasó también habla**, que es la otra mitad de lo que ella
+  pedía: **«✗ se llevó 2, igual que Educación»** (o *más que*), y lleva marco rojo. El que
+  se quedó por debajo sigue diciendo solo «no prioritario», en gris y sin ✗: llevarse
+  fondos no es el error, llevarse tanto como un prioritario sí.
+
+⚠ El reparto de ejemplo de la banda (3·3·3 + 1) **cumple la regla estricta**, así que no
+hubo que tocarlo. Si alguna vez cambia `J9_L9T1_FONDOS`, comprobar que el ejemplo siga
+cumpliéndola: ahora el juego no perdona los empates.
+
+### La foto de la R1 no se adelanta al orden (2026-12-14)
+
+*"Si no coloco en el orden correcto, las imágenes tampoco deberían pasar, ¿no crees?"*.
+Tenía razón: `nValor` contaba **cuántos pasos de valor** había puestos, sin mirar el
+orden, así que ARMAR antes que ASERRAR daba la **silla terminada**. Ahora se cuenta el
+**tramo inicial que coincide** con `prod.orden`: con el primer paso mal, la madera se
+queda cruda.
+
+⚠ Eso **no** es juzgar antes de ¡VERIFICAR!: no hay verde ni rojo, es el producto, que no
+ha cambiado — no se puede armar lo que aún no se ha aserrado.
+
+⚠ Lo vigila `e2e-l9t1.js` (bloque «LA FOTO DE LA R1»): mide `data-estado`, no un color.
+Probado **en rojo** con el conteo anterior: cantaba *"la foto avanza con el orden malo
+(1, 2)"*.
+
+### El revelado de la R2 gritaba (2026-12-14)
+
+El arreglo anterior dejó **seis tarjetas en rojo** con un mensaje largo cada una:
+*"esto se me hace tan confuso, todo en rojo y tantos mensajes, está horrible"*. Y era
+verdad: seis carteles decían **el mismo fallo** seis veces.
+
+Un fallo, una voz:
+
+- **Solo los tres prioritarios** llevan marco rojo, y hablan **corto**: *"✗ se quedó en
+  cero"* o *"✗ necesitaba más"*. El reparto que sí vale lo dice **la banda**, arriba, una
+  sola vez — por eso la tarjeta no repite números ni nombra rivales.
+- **El que se llevó de más** lo dice en **ámbar**, sin ✗, sin pastilla y sin marco:
+  *"se llevó tanto como Justicia"*. Es contexto, no otro error.
+- El que se quedó por debajo sigue en gris: *"no prioritario"*.
+
+⚠ La corrección **sigue siendo estricta** (`> maxOtros`): lo que se bajó es el volumen,
+no la regla.
+
+### La variedad, medida y ampliada (2026-12-14)
+
+La autora pidió **garantías**, no promesas. Medido en **40 recargas seguidas**, el tema
+daba **4 · 4 · 24** ejercicios distintos: la R3 iba sobrada y las otras dos no — al quinto
+repaso el chico ya las había visto todas.
+
+Dos cosas salieron de esa medición:
+
+- 🐛 **La R1 salía SIEMPRE en el mismo orden**: leche → madera → algodón → cacao, en
+  rueda. El cap era 3 sobre un banco de 4, así que quedaba **un solo candidato** y el
+  turno era adivinable. Con **cap 2** quedan dos y deja de serlo. ⚠ La regla de
+  `memory/` («1 ítem de un banco de N → cap = N−1») garantiza que no se repita el
+  anterior, pero con bancos **pequeños** convierte el sorteo en una rueda fija: con
+  N = 4, cap 2 cumple las dos cosas.
+- **La R2 pasó de 4 a 23 repartos distintos en 40 tiradas.** El banco de no prioritarios
+  creció de 4 a **7** con **Ambiente 🌳, Vivienda 🏠 y Transporte 🚌**, y el cap pasó de
+  1 a **3** (deja 4 candidatos; nunca exactamente los 3 que se reparten, que volvería el
+  trío fijo). ⚠ Son invención del juego, como Deporte o Turismo: el libro no los nombra.
+  **La autora los aprobó antes de escribirlos**, porque son texto visible nuevo.
+
+⚠ **La R1 sigue topada en 4**, y es material, no código: cada producto nuevo son **tres
+ilustraciones** (crudo, a medias, terminado). Quedan propuestos caña → azúcar,
+trigo → pan y cuero → zapatos. No decir que la R1 tiene variedad mientras sean cuatro.
+
+### Las ilustraciones (12)
+
+`assets/va-<producto>-<1|2|3>.jpg`, cuadradas (1:1), generadas por la autora el
+2026-12-11: cacao, madera, leche y algodón, en tres estados cada uno. Si falta un
+`.jpg`, ese producto sale con su **emoji** y no se rompe nada; el e2e las avisa aparte
+de las 404 de verdad.
+
+Llegaron a **1024×1024** (14,4 MB las doce) y se redujeron a **512×512** con
+[`.planning/reducir-va.ps1`](.planning/reducir-va.ps1): **705 KB las doce juntas**. Los
+originales **no están en el repo**: si alguna vez se necesitan grandes, hay que pedirlos
+otra vez.
+
+Las doce se comprobaron por **sha1** (las doce distintas) **y se miraron una por una**,
+que es la lección que dejó el duplicado de analfabetismo del Libro 4. Las tres de cada
+producto están además **en orden**: cruda, a medio transformar y terminada — si se
+cruzan dos, el juego no falla pero enseña una secuencia falsa.
+
+## Libro 9 · Tema 2 — "Ecuador: problemas económicos y alternativas de solución"
+
+**13 años · `id: l9-t2` · D.C.D. CS.4.2.16 · libro pp. 41-42 · cuaderno p. 23.**
+Segundo de los tres del Libro 9. Las tres mecánicas las eligió la autora una a una
+viendo bocetos ASCII (2026-12-11). Detalle completo en
+[`.planning/l9t2-design.md`](.planning/l9t2-design.md).
+
+> ⚠ **EN EL LIBRO IMPRESO ESTE TEMA SE ROTULA «TEMA 4». NO SE TOCA.** Lo fijó la autora:
+> *"este va a ser el segundo tema del libro 9; en el texto físico se ve que es otro tema,
+> eso debes ignorar"*. Va en el **segundo botón** del Libro 9 y su clave es `l9-t2`. Es la
+> misma situación del Tema 1, que impreso dice «TEMA 6».
+
+| # | Ronda | Mano | Banco → reparte | ⭐ |
+|---|---|---|---|---|
+| R1 | El barrio que se apaga | **tocar** casas hasta dejar apagadas las que tocan | 1 año (deberían ser 15) | 3 |
+| R2 | La cadena de Corea del Sur | **reordenar** metiendo la ficha en medio | 5 eslabones → 4 | 3 |
+| R3 | El cartel | **mantener aplastada** la frase para tacharla | 9 frases → 2 falsas + 2 ciertas | 4 |
+
+3 + 3 + 4 = **10 crudas**: una partida perfecta da 10 ⭐ clavadas, sin escalar.
+
+⚠ **Ninguna mano se repite con el Tema 1 del mismo libro**, que se queda con *pulsar las
+máquinas*, *repartir con + y −* y *colgar en la balanza*. La autora precisó la regla el
+2026-12-11: *"no importa si en el libro 9 se repiten mecánicas de libros anteriores con
+que en el mismo libro no se repitan"*. Por eso *reordenar*, que ya está en el Libro 8 ·
+Tema 5, aquí es legal — y se le avisó antes de que lo eligiera, aviso que ella descartó.
+
+### La R1 se rehizo: de las agujas al barrio (2026-12-14)
+
+La primera R1 eran **tres agujas** que se deslizaban sobre un eje de 0 a 100. La autora la
+jugó y la corto en seco: *"este juego está bien aburrido, además sobra mucho espacio en la
+parte de abajo"*. Las dos cosas eran la misma: un gesto seco que ademas solo usaba
+**366 de 462** del carril.
+
+Se le enseñaron tres bocetos y eligio **el barrio que se apaga**. Tres barrios —NACIONAL,
+URBANO, RURAL— de **diez casas** cada uno; se tocan las casas para apagarles la luz hasta
+dejar apagadas las que dice la frase. Ahora usa **397 de 462**, y el contraste entre la
+ciudad (2 de 10) y el campo (7 de 10) **se ve de un golpe**, que es justo lo que enseña la
+pagina.
+
+⚠ **Una casa = 10 %, redondeando a la casa mas cercana**: 37,3 % → 4, 23,0 % → 2,
+67,9 % → 7. Redondear no es inventar un dato — el porcentaje de verdad esta en la banda
+ambar y vuelve a salir en el revelado—, pero la regla **tiene que estar escrita en la
+pantalla**, y lo esta: *"Cada barrio tiene 10 casas: una casa es el 10 %"*.
+
+⚠ **Al fallar no basta con decir el numero.** El primer intento solo ponia *"✗ eran 4 de
+10"* y las casas no decian nada: el numero no es una respuesta en el idioma de la
+mecanica. Ahora una **barra verde** abarca por debajo las casas que tenian que estar
+apagadas, y encima se sigue viendo lo que hizo el chico. El barrio acertado **no lleva
+barra**: solo habla lo que necesita explicacion.
+
+⚠ **El marcador y el revelado comparten sitio** (arriba a la derecha de cada barrio), asi
+el barrio mide lo mismo antes y despues de ¡VERIFICAR!.
+
+⚠ **Tocar ya es la mano de la R1 del Tema 1** de este mismo libro (pulsar las maquinas).
+Se le dijo a la autora al proponerselo y eligio esta igual. Lo que las separa es que alli
+se le hacen cosas a UN producto y aqui se **cuenta gente**. Si alguna vez le suena
+repetido, lo que se cambia es esta.
+
+### Tres cosas que la autora cazó MIRANDO la R1 (2026-12-14)
+
+Las sondas estaban todas en verde. Las tres eran reales.
+
+- **«¿Dónde quedan los signos de pregunta de ese enunciado?»** El enunciado era una
+  pregunta escrita sin signos (*"Cuántas de cada diez familias eran pobres en 2023"*).
+  Ya le había pasado antes en otro juego: una pregunta sin signos **le suena a frase a
+  medias**. Ahora lleva sus dos, en pantalla y en el reporte.
+- **«El texto que está en amarillo casi no se logra leer.»** La banda iba en
+  `#f7d87a` sobre `rgba(215,154,43,0.18)` — es decir, **ámbar translúcido sobre el verde
+  del juego**: el fondo se colaba por detrás de las letras. Ahora el relleno es **sólido**
+  (`#2a1d06`) con el borde ámbar de siempre y la letra en `#ffe9ae`. ⚠ Misma lección que
+  el revelado: **ámbar translúcido sobre este fondo no se lee**. El tamaño **no** se tocó,
+  para no mover la altura de la ronda.
+- **«No tengo claro para nada cómo es eso de jugar: pongo de varias maneras y siempre me
+  sale mal.»** Y la ronda estaba **rota de verdad** (regla 18), no poco clara: la banda
+  habla en **porcentajes** (37,3 %) y el tablero contaba en **casas**, y en ninguna parte
+  de la pantalla se veía a cuánto equivalía lo que llevaba apagado. Había que hacer la
+  regla de tres de cabeza. Ahora el marcador de cada barrio dice **las dos unidades**:
+  *"3 de 10 apagadas · 30 %"*, así se compara directamente con la frase.
+  ⚠ Eso **no** es juzgar antes de ¡VERIFICAR!: es su propio estado, siempre en ámbar,
+  y no cambia de color al coincidir — un marcador que se pone verde sí cantaría la
+  respuesta.
+  El bocadillo dice el gesto entero y **no promete exactitud**, porque nunca la hay:
+  *"Apaga casas hasta que tu porcentaje sea el más parecido."*
+
+⚠ Y en la R2 se cayó *"las demás se apartan"* del bocadillo, a pedido suyo: era la
+**consecuencia** del gesto, no el gesto. Queda *"Arrastra una ficha al sitio donde va."*
+
+### ⛔ LA R1 ESTÁ A MEDIAS: FALTAN LAS CIFRAS DEL GRÁFICO
+
+El gráfico del cuaderno p. 23 trae **quince años** (dic-09 … dic-23) con sus tres series,
+y el banco de la R1 deberían ser esos quince: cada partida sortearía uno. **Hay uno solo**
+(2023), porque es el único cuyas cifras constan escritas con letra en el propio cuaderno:
+**37,3 %** nacional, **23,0 %** urbana, **67,9 %** rural. Las otras catorce están en el
+gráfico, pero en la captura que mandó la autora no se leen con seguridad, y **no se
+inventa ni una cifra** en material escolar (regla 10).
+
+**Mientras haya un solo año, la R1 no tiene variedad**: sale siempre el mismo ejercicio.
+Esto **no lo arregla ninguna mecánica** — se le dijo a la autora al cambiar las agujas por
+el barrio.
+En cuanto lleguen las cifras se añaden filas a `J9_L9T2_ANOS` y el sorteo —que ya está
+escrito— se enciende solo; además hay que meter la R1 en `variedad-l9t2.js`, que hoy mide
+solo la R2 y la R3.
+
+### Decisiones que no hay que volver a abrir
+
+- **Los 12 indicadores NO son una ronda de clasificar.** Repartirlos en sus cuatro
+  dimensiones es el "pon cada cosa en su grupo" que la autora rechaza en bloque. El tema
+  entra por la R1, que es donde el gráfico los mide.
+- **La R1 se resuelve leyendo la pantalla**: la frase del cuaderno, con sus tres cifras,
+  está en la banda ámbar, y la regla de las diez casas también. El trabajo es pasar cada
+  cifra a casas, no recordar nada (regla 18).
+- **Las frases falsas de la R3 no inventan datos**: son la misma frase del libro con lo
+  que dice puesto del revés, que es exactamente lo que hace el ejercicio 2 del cuaderno
+  con sus dos primeras afirmaciones.
+- **La R3 no es un verdadero/falso con botones.** No hay que tocar las buenas: dejar una
+  frase intacta cuenta como respuesta, y si estaba bien **se acierta sin hacer nada** y
+  sin premio visible (ni ✓ ni color), porque solo habla lo que necesita explicación.
+  Un toque seco solo sirve para DESTACHAR; para tachar hay que arrastrar el dedo a lo
+  ancho de la frase, así un roce no tacha nada sin querer.
+- **Fuera a propósito:** las fotos de personas de las páginas, y los ejercicios 1 y 4 del
+  cuaderno, que son de respuesta abierta y no tienen respuesta que corregir.
+
+### El cartel llena el carril
+
+La R3 salió midiendo **268 de 462** y dejaba 168 px de vacío debajo: un tablero medio
+vacío la autora ya lo ha rechazado otras veces. Las frases tienen ahora altura mínima
+(**70 jugando, 54 al revisar**), de modo que al revelar las dos que ganan explicación
+crecen y las otras ceden lo suyo: la ronda mide casi lo mismo antes y después. Las tres
+quedaron en **366 · 390 · 394**.
+
+### Tres cosas que solo salieron JUGANDO (2026-12-14)
+
+- **La ficha de la R2 no se movia.** *"como es que arrastro y la ficha no se arrastra
+  no entiendo"*. Y era verdad: se apartaban las demas y la que llevaba el dedo se
+  quedaba clavada en su sitio, con un borde celeste y nada mas. Ahora la ficha **sigue
+  al dedo** (`dedo`, en px logicos: hay que dividir por la escala del lienzo) y **sin
+  transicion**, que es lo que la pega a la mano; las que se apartan si la llevan.
+- **El navegador SELECCIONABA EL TEXTO** en las tres rondas, y arrastraba su fantasma
+  por encima de las demas frases (se veian dos textos encimados). Arreglado con
+  `preventDefault()` al bajar el dedo y `userSelect: "none"` en el carril de cada ronda.
+  ⚠ Si se añade una ronda a este tema, las dos cosas van con ella.
+- **La bandera 🇪🇨 salia como el texto "EC"**: Windows no dibuja las banderas de dos
+  letras. *"que es eso que dice EC NACIONAL se escucha super feo"*. Es un mapa 🗺️.
+  ⚠ **Nada de banderas de dos letras en un rotulo**, en ningun juego.
+
+⚠ El e2e no veia ninguna de las dos primeras: comprobaba **el resultado** del arrastre,
+no el arrastre. Lo vigila desde ahora [`.planning/gestos-l9t2.js`](.planning/gestos-l9t2.js),
+probado en rojo contra el codigo anterior (cantaba **0 px recorridos**).
+
+### La R3 se tacha APLASTANDO, no arrastrando (2026-12-14)
+
+*"aqui como que no me agrada eso de arrastra el dedo, porque mejor no solo mantenemos
+aplastada la opcion para que se tache?"*. Se mantiene aplastada la frase **520 ms**
+(`J9_L9T2_APLASTE`) y mientras tanto una **raya ambar crece** de izquierda a derecha por
+dentro: se ve cuanto falta, y soltar antes **no tacha nada**, asi un roce no tacha sin
+querer. El **toque seco** sigue siendo el deshacer: DESTACHA.
+
+⚠ El ambar no es decoracion: celeste significa *"aqui va a caer"* y aqui no cae nada.
+
+⚠ Al cambiar el gesto se quedo un `onPointerMove={mover}` llamando a una funcion ya
+borrada: la R3 **reventaba entera** al entrar. Lo canto el e2e. Si se cambia una mano,
+mirar los tres manejadores del contenedor, no solo el de la pieza.
+
+### 🐛 El cartel se salia segun QUE FRASES tocaran (2026-12-14)
+
+Al meter las ilustraciones, el e2e canto una vez *"R3 SE SALE con el revelado puesto"*
+y a la siguiente paso. **No era azar del navegador: era el banco.** La altura del cartel
+depende de cuales cuatro frases toquen y de cuantas ganan explicacion, y una sola partida
+no dice nada: la sonda nueva [`.planning/cartel-l9t2.js`](.planning/cartel-l9t2.js) repite
+el peor caso (las dos falsas INTACTAS en ambar y las dos ciertas TACHADAS en rojo, o sea
+las cuatro hablando) y encontro **9 de 14 repartos fuera del carril**, hasta 15 px.
+
+El arreglo no toca ni una frase: **gap 10 → 7** entre frases, **acolchado del cartel
+10 → 8** y la pastilla de explicacion a **fontSize 9** con `marginTop: 3`. El reparto mas
+alto paso de **451** a **430** de 462.
+
+⚠ **La holgura que queda es de 6 px.** Si se alarga un `correcta:` del banco o se añade
+una frase, hay que **volver a correr `cartel-l9t2.js`**, no fiarse del e2e: el e2e juega
+un solo reparto y este fallo se le escapo trece veces de catorce.
+
+⚠ Las piezas del e2e (entrar, jugarR1..R3, encuadre) viven desde ahora en
+[`.planning/e2e-l9t2-partes.js`](.planning/e2e-l9t2-partes.js), que usan las dos sondas:
+dos copias se desincronizan, y una copia desincronizada ya hizo fallar el e2e del Libro 8.
+
+### Las ilustraciones de la R2 (5)
+
+`assets/kr-<id>.jpg`, cuadradas (1:1), a 46 px en la ficha: `kr-guerra`, `kr-educar`,
+`kr-formar`, `kr-fabrica`, `kr-potencia`. Las genero la autora el 2026-12-14 con los
+prompts de [`.planning/l9t2-prompts-imagenes.md`](.planning/l9t2-prompts-imagenes.md).
+Si falta un `.jpg`, esa ficha sale con su **emoji** y no se rompe nada; el e2e las
+avisa aparte de las 404 de verdad.
+
+⚠ **Ninguna lleva caras de personas reales** (regla del repo): son escenas de lejos, de
+espaldas o con la cabeza agachada, nunca retratos. Las cinco se comprobaron por **sha1**
+(las cinco distintas) **y se miraron una por una**, que es la leccion que dejo el
+duplicado de analfabetismo del Libro 4.
+
+Llegaron a **1024 y 2048** (12 MB las cinco) y se redujeron a **256 x 256** con
+[`.planning/reducir-kr.ps1`](.planning/reducir-kr.ps1): **100 KB las cinco juntas**. Los
+originales **no estan en el repo**: si alguna vez se necesitan grandes, hay que pedirlos
+otra vez.
+
+⚠ `kr-guerra` es una calle europea en ruinas, no coreana, y `kr-potencia` una ciudad
+asiatica generica: ninguna de las dos situa el pais. A 46 px no se nota y lo que cuenta
+es el ESTADO (destruido / prospero), pero si alguna vez se regeneran, conviene pedir el
+detalle local.
+
 ## QA
 
 ```bash
+node .planning/e2e-l9t2.js          # Libro 9 T2: 10/10, fallada, revelado visible, no encoge
+node .planning/variedad-l9t2.js     # Libro 9 T2: R2 y R3 no repiten el ejercicio anterior
+node .planning/cartel-l9t2.js       # Libro 9 T2 R3: el revelado cabe con CUALQUIER reparto
+node .planning/gestos-l9t2.js       # Libro 9 T2: la ficha sigue al dedo y aplastar tacha
+node .planning/e2e-l9t1.js          # Libro 9 T1: 10/10, fallada, nada verde antes de verificar
+node .planning/variedad-l9t1.js     # Libro 9 T1: recargar no repite el ejercicio anterior
 node .planning/e2e-l8t5.js          # Libro 8 T5: 10/10, fallada, nada verde antes de verificar
 node .planning/variedad-l8t5.js     # Libro 8 T5: recargar no repite el ejercicio anterior
 node .planning/e2e-l8t1.js          # Libro 8: 10/10, fallada, encuadre y consola
@@ -560,8 +1062,13 @@ node ../_PLANTILLA/.planning/format-lint.js juego-9
 node ../_PLANTILLA/.planning/qa-visual.js juego-9
 ```
 
-⚠ **`page.screenshot` falla siempre en la máquina de la autora**, así que ninguna
-sonda captura: todas miden sobre el DOM real, en píxeles lógicos del lienzo 900×540.
+⚠ **Las sondas miden sobre el DOM real**, en píxeles lógicos del lienzo 900×540, no
+sobre capturas.
+
+⚠ **`page.screenshot` SÍ funciona en esta máquina** (comprobado el 2026-12-14 con las
+nueve capturas del Libro 9 · Tema 1). La nota antigua decía lo contrario. Las sondas no
+capturan porque no lo necesitan, pero **mirar las capturas encuentra cosas que ninguna
+medida encuentra**: los tres defectos del Tema 1 salieron así, con el e2e en verde.
 
 ⚠ El e2e **vigila las 404**: si falta una ilustración, sale en rojo. Es a propósito.
 
