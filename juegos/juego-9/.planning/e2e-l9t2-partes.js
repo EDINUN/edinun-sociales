@@ -142,17 +142,11 @@ async function jugarR3(p, bien) {
   for (let i = 0; i < n; i++) {
     const id = await frases.nth(i).getAttribute("data-id");
     const esFalsa = await p.evaluate((fid) => !J9_L9T2_FRASES.filter((f) => f.id === fid)[0].ok, id);
-    // Perfecta: se tachan las falsas. Fallada: se tachan justo las ciertas.
+    // Se ARREGLA la frase tocando su palabra marcada: dar la vuelta a la de una
+    // falsa la deja cierta. Perfecta: se tocan las falsas. Fallada: las ciertas.
     if (bien !== esFalsa) continue;
-    const r = await frases.nth(i).boundingBox();
-    if (!r) continue;
-    // Se tacha MANTENIENDO APLASTADA la frase (520 ms), no arrastrando.
-    const y = r.y + r.height / 2;
-    await p.mouse.move(r.x + r.width / 2, y);
-    await p.mouse.down();
-    await p.waitForTimeout(700);
-    await p.mouse.up();
-    await p.waitForTimeout(120);
+    await p.locator("[data-qa=palabra][data-id=" + id + "]").click();
+    await p.waitForTimeout(100);
   }
 }
 async function verificar(p) {

@@ -58,42 +58,41 @@ const e = require("./e2e-l9t2-partes.js");
   if (Number(puestoFinal) > 0) console.log("  ✓ al soltarla se queda en otro puesto (ahora el " + (Number(puestoFinal) + 1) + "º)");
   else { console.log("  ✗ la ficha volvio a su puesto: el arrastre no hizo nada"); malas++; }
 
-  // ── R3: se tacha MANTENIENDO APLASTADO ───────────────────────────────────
+  // ── R3: la palabra se TOCA y se da la vuelta ─────────────────────
   await e.verificar(p);
   await p.waitForSelector("[data-qa=frase]", { timeout: 20000 });
   await p.waitForTimeout(400);
   const f0 = p.locator("[data-qa=frase]").first();
-  const c = await f0.boundingBox();
+  const id0 = await f0.getAttribute("data-id");
+  const w0 = p.locator("[data-qa=palabra][data-id=" + id0 + "]");
 
-  // 1. Un aplaston CORTO no tacha nada: asi un roce no tacha sin querer.
-  await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
-  await p.mouse.down();
-  await p.waitForTimeout(180);
-  await p.mouse.up();
+  // 1. TODAS las frases llevan palabra marcada, tambien las ciertas: si solo la
+  //    llevaran las falsas, la marca cantaria la respuesta.
+  const nFrases = await p.locator("[data-qa=frase]").count();
+  const nPalabras = await p.locator("[data-qa=palabra]").count();
+  if (nFrases === nPalabras) console.log("  \u2713 las " + nFrases + " frases llevan palabra marcada (la marca no canta cual miente)");
+  else { console.log("  \u2717 solo " + nPalabras + " de " + nFrases + " frases tienen palabra: la marca CANTA la respuesta"); malas++; }
+
+  // 2. Tocar la palabra la da la vuelta: el texto CAMBIA.
+  const antes = (await w0.textContent()).trim();
+  await w0.click();
   await p.waitForTimeout(200);
-  if (await f0.getAttribute("data-tachada") === "0") console.log("  ✓ soltar antes de tiempo NO tacha");
-  else { console.log("  ✗ un toque corto ya tacha: un roce tacharia sin querer"); malas++; }
+  const despues = (await w0.textContent()).trim();
+  if (despues !== antes) console.log("  \u2713 tocar la palabra la da la vuelta (\u00ab" + antes + "\u00bb \u2192 \u00ab" + despues + "\u00bb)");
+  else { console.log("  \u2717 la palabra NO cambia al tocarla"); malas++; }
 
-  // 2. Mientras se aplasta, la raya CRECE (se ve cuanto falta).
-  await p.mouse.down();
-  await p.waitForTimeout(260);
-  const ancho = await p.evaluate(() => {
-    const b = document.querySelector("[data-qa=aplastando]");
-    return b ? b.getBoundingClientRect().width : -1;
-  });
-  if (ancho > 0) console.log("  ✓ la raya crece mientras se aplasta (" + Math.round(ancho) + " px a medio camino)");
-  else { console.log("  ✗ aplastando no se ve NADA: no hay forma de saber cuanto falta"); malas++; }
-  await p.waitForTimeout(500);
-  await p.mouse.up();
-  await p.waitForTimeout(250);
-  if (await f0.getAttribute("data-tachada") === "1") console.log("  ✓ mantener aplastada la frase la tacha");
-  else { console.log("  ✗ mantener aplastada NO la tacho"); malas++; }
+  // 3. Se vuelve a tocar y queda como estaba: todo lo puesto se puede quitar.
+  await w0.click();
+  await p.waitForTimeout(200);
+  if ((await w0.textContent()).trim() === antes) console.log("  \u2713 tocarla otra vez la devuelve (todo lo puesto se puede quitar)");
+  else { console.log("  \u2717 no hay forma de deshacer el cambio de palabra"); malas++; }
 
-  // 3. El toque seco es el deshacer: DESTACHA.
-  await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up();
-  await p.waitForTimeout(250);
-  if (await f0.getAttribute("data-tachada") === "0") console.log("  ✓ un toque seco la destacha (todo lo puesto se puede quitar)");
-  else { console.log("  ✗ no hay forma de destachar con un toque"); malas++; }
+  // 4. Tocar el RESTO de la frase no cambia nada: solo la palabra es el interruptor.
+  const c = await f0.boundingBox();
+  await p.mouse.click(c.x + 14, c.y + c.height - 8);
+  await p.waitForTimeout(200);
+  if (await f0.getAttribute("data-vuelta") === "0") console.log("  \u2713 tocar fuera de la palabra no cambia nada");
+  else { console.log("  \u2717 tocar cualquier sitio de la frase la cambia: un roce la rompe"); malas++; }
 
   await b.close();
   console.log(malas ? "FALLA  " + malas + " problema(s) con los gestos" : "OK  los gestos de la cadena y del cartel se ven y funcionan");

@@ -850,7 +850,7 @@ viendo bocetos ASCII (2026-12-11). Detalle completo en
 |---|---|---|---|---|
 | R1 | El barrio que se apaga | **tocar** casas hasta dejar apagadas las que tocan | 1 año (deberían ser 15) | 3 |
 | R2 | La cadena de Corea del Sur | **reordenar** metiendo la ficha en medio | 5 eslabones → 4 | 3 |
-| R3 | El cartel | **mantener aplastada** la frase para tacharla | 9 frases → 2 falsas + 2 ciertas | 4 |
+| R3 | El interruptor de la mentira | **tocar la palabra** marcada y se da la vuelta | 9 frases → 2 falsas + 2 ciertas | 4 |
 
 3 + 3 + 4 = **10 crudas**: una partida perfecta da 10 ⭐ clavadas, sin escalar.
 
@@ -948,11 +948,9 @@ solo la R2 y la R3.
 - **Las frases falsas de la R3 no inventan datos**: son la misma frase del libro con lo
   que dice puesto del revés, que es exactamente lo que hace el ejercicio 2 del cuaderno
   con sus dos primeras afirmaciones.
-- **La R3 no es un verdadero/falso con botones.** No hay que tocar las buenas: dejar una
-  frase intacta cuenta como respuesta, y si estaba bien **se acierta sin hacer nada** y
-  sin premio visible (ni ✓ ni color), porque solo habla lo que necesita explicación.
-  Un toque seco solo sirve para DESTACHAR; para tachar hay que arrastrar el dedo a lo
-  ancho de la frase, así un roce no tacha nada sin querer.
+- **La R3 no es un verdadero/falso.** No hay que tocar las buenas: dejar una frase
+  intacta cuenta como respuesta, y si estaba bien **se acierta sin hacer nada** y sin
+  premio visible (ni ✓ ni color), porque solo habla lo que necesita explicación.
 - **Fuera a propósito:** las fotos de personas de las páginas, y los ejercicios 1 y 4 del
   cuaderno, que son de respuesta abierta y no tienen respuesta que corregir.
 
@@ -983,7 +981,11 @@ quedaron en **366 · 390 · 394**.
 no el arrastre. Lo vigila desde ahora [`.planning/gestos-l9t2.js`](.planning/gestos-l9t2.js),
 probado en rojo contra el codigo anterior (cantaba **0 px recorridos**).
 
-### La R3 se tacha APLASTANDO, no arrastrando (2026-12-14)
+### ⚰ HISTORIA — la R3 se tachaba APLASTANDO (2026-12-14, SUSTITUIDA)
+
+> Esto describe la version **anterior** de la R3, que ya no existe: hoy se toca la
+> palabra marcada (ver «El interruptor de la mentira»). Se deja escrito por la leccion
+> del final, que sigue valiendo para cualquier cambio de mano.
 
 *"aqui como que no me agrada eso de arrastra el dedo, porque mejor no solo mantenemos
 aplastada la opcion para que se tache?"*. Se mantiene aplastada la frase **520 ms**
@@ -1017,6 +1019,56 @@ un solo reparto y este fallo se le escapo trece veces de catorce.
 ⚠ Las piezas del e2e (entrar, jugarR1..R3, encuadre) viven desde ahora en
 [`.planning/e2e-l9t2-partes.js`](.planning/e2e-l9t2-partes.js), que usan las dos sondas:
 dos copias se desincronizan, y una copia desincronizada ya hizo fallar el e2e del Libro 8.
+
+### La R3 se rehizo: el INTERRUPTOR DE LA MENTIRA (2026-12-14)
+
+La version anterior se **tachaba** (primero arrastrando, luego aplastando), y la autora la
+corto: *"aqui se me hace muy aburrido"*. Tenia razon de fondo, y no era el gesto: tachar
+es decir *"esta si, esta no"* — **un verdadero/falso con otro disfraz**, que es justo lo
+que esta prohibido. Lo pobre era la pregunta, no la mano.
+
+Se le enseñaron dos opciones de **tipo distinto** y eligio esta: cada frase lleva **una
+palabra marcada que se toca y se da la vuelta**. Ya no se juzga la frase, **se arregla**:
+hay que encontrar **donde** esta la mentira, no solo olerla, y al terminar las cuatro
+frases se leen **ciertas**.
+
+El banco no cambio de contenido: las falsas ya eran *"la misma frase con una palabra
+puesta del reves"*, asi que lo unico que se hizo fue **sacar esa palabra a la luz**. Cada
+frase se parte en `antes` · `ini` · `despues`, con su `alt`; la palabra buena es `ini` en
+las ciertas y `alt` en las falsas.
+
+⚠ **LAS FRASES CIERTAS TAMBIEN LLEVAN PALABRA MARCADA.** Si solo la llevaran las falsas,
+la marca cantaria la respuesta. Tocar la de una cierta la **rompe**, y se vuelve a tocar
+para dejarla como estaba.
+
+⚠ **La frase callada se queda GRIS, no verde.** Al revelar, la cierta que se dejo intacta
+no se pinta: acertar sin hacer nada no se premia. El primer intento la pintaba de verde
+— se vio **mirando la captura**, no midiendo.
+
+⚠ **La palabra que iba se enseña EN LA FRASE**, en una pastilla verde al lado de la que
+puso (*"unos pocos → toda la poblacion"*), no en el cartelito de abajo. Es la misma
+leccion que la barra verde de la R1: el dato suelto en una pastilla no es una respuesta
+en el idioma de la mecanica. Por eso la pastilla ya **no repite la palabra**: solo lleva
+el porque.
+
+Los cuatro casos del revelado:
+
+| Lo que hizo | Color | Lo que sale |
+|---|---|---|
+| Arreglo una falsa | verde ✓ | el dato del libro |
+| Dejo una falsa sin arreglar | **ambar** ! | *te falto esta* + el dato (olvidarse no es equivocarse) |
+| Rompio una cierta | **rojo** ✗ | *esta frase ya estaba bien* |
+| Dejo una cierta intacta | — | **callada** |
+
+⚠ Al cambiar la mano cambio el peor caso de altura: antes solo hablaban los fallos y
+ahora pueden hablar **las cuatro frases**, asi que el cartel se salia 16 px. Se ajusto el
+acolchado y el `gap` **solo al verificar** (padding `7px 10px`, minHeight 50, gap 5), para
+no mover nada mientras se juega. **Hay que volver a correr `cartel-l9t2.js`** ante
+cualquier cambio del banco.
+
+⚠ `gestos-l9t2.js` cubre los cuatro gestos nuevos, y uno de ellos es una trampa real:
+**tocar fuera de la palabra no cambia nada** (si la frase entera fuese el interruptor, un
+roce la romperia).
 
 ### Las ilustraciones de la R2 (5)
 

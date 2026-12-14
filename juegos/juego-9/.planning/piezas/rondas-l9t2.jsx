@@ -500,35 +500,73 @@ function L9T2R2Cadena({ onSolve, verifyRef, onClear, listo }) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// R3 — EL CARTEL · se TACHA lo que esta mal dicho
+// R3 — EL INTERRUPTOR DE LA MENTIRA · se ARREGLA la frase, no se tacha
 // ═════════════════════════════════════════════════════════════════════════════
-// ⚠ NO ES UN VERDADERO/FALSO CON BOTONES. No hay que tocar las frases buenas:
-//   dejar una intacta CUENTA como respuesta, y si estaba bien se acierta sin
-//   hacer nada (regla 21 de la skill). Por eso acertar sin tocar no se premia
-//   con ✓ ni con color: solo habla lo que necesita explicacion.
+// ⚠ LA VERSION ANTERIOR SE TACHABA, y la autora la corto el 2026-12-14:
+//   *"aqui se me hace muy aburrido"*. Y tenia razon de fondo: tachar es decir
+//   "esta si, esta no" — un verdadero/falso con otro disfraz, que es justo lo
+//   que esta prohibido. No lo arreglaba el gesto, lo rompia la pregunta.
 //
-// ⚠ LAS FALSAS NO INVENTAN DATOS. Son la misma frase del libro con lo que dice
-//   puesto del reves, que es exactamente lo que hace el ejercicio 2 del
-//   cuaderno con sus dos primeras afirmaciones.
+// Ahora cada frase lleva UNA palabra marcada que se toca y SE DA LA VUELTA. Ya
+// no se juzga la frase: se ARREGLA. Hay que encontrar DONDE esta la mentira, no
+// solo olerla, y al terminar las cuatro frases se leen ciertas.
+//
+// ⚠ LAS FRASES CIERTAS TAMBIEN LLEVAN PALABRA MARCADA. Si solo la llevaran las
+//   falsas, la marca cantaria la respuesta. Tocar la de una cierta la rompe, y
+//   se vuelve a tocar para dejarla como estaba (todo lo puesto se puede quitar).
+//
+// ⚠ Dejar una frase intacta CUENTA como respuesta: si estaba bien se acierta
+//   sin hacer nada (regla 21), y eso no se premia con ✓ ni con color — solo
+//   habla lo que necesita explicacion.
+//
+// ⚠ LAS FALSAS NO INVENTAN DATOS. Son la misma frase del libro con una palabra
+//   puesta del reves, que es exactamente lo que hace el ejercicio 2 del cuaderno
+//   con sus dos primeras afirmaciones.
+//
+// Cada frase: `ok` dice si ARRANCA siendo cierta, asi que la palabra buena es
+// `ini` en las ciertas y `alt` en las falsas. `correcta` solo la llevan las
+// falsas: es lo que hay que explicar.
 const J9_L9T2_FRASES = [
-  { id: "objetivo", ok: false, texto: "La economía nacional no tiene un objetivo principal establecido en la Constitución.",
-    correcta: "El artículo 275 sí le fija un objetivo: garantizar el buen vivir de toda la población." },
-  { id: "grandes", ok: false, texto: "Las grandes empresas generan la mayoría de las fuentes de empleo del país.",
-    correcta: "Las grandes empresas son el 0,2 % de las unidades de producción y generan el 16 % de los empleos." },
-  { id: "favorece", ok: false, texto: "La política económica del país tiende a favorecer a las micro y pequeñas empresas.",
-    correcta: "La política económica tiende a favorecer a las grandes empresas." },
-  { id: "unadimension", ok: false, texto: "La pobreza multidimensional se mide con una sola dimensión.",
+  { id: "objetivo", ok: false,
+    antes: "La econom\u00eda nacional ", ini: "no tiene", alt: "tiene",
+    despues: " un objetivo principal establecido en la Constituci\u00f3n.",
+    correcta: "El art\u00edculo 275 s\u00ed le fija un objetivo: garantizar el buen vivir de toda la poblaci\u00f3n." },
+  { id: "grandes", ok: false,
+    antes: "Las grandes empresas generan la ", ini: "mayor\u00eda", alt: "minor\u00eda",
+    despues: " de las fuentes de empleo del pa\u00eds.",
+    correcta: "Son el 0,2 % de las unidades de producci\u00f3n y generan el 16 % de los empleos." },
+  { id: "favorece", ok: false,
+    antes: "La pol\u00edtica econ\u00f3mica del pa\u00eds tiende a favorecer a las ", ini: "micro y peque\u00f1as", alt: "grandes",
+    despues: " empresas.",
+    correcta: "La pol\u00edtica econ\u00f3mica tiende a favorecer a las grandes empresas." },
+  { id: "unadimension", ok: false,
+    antes: "La pobreza multidimensional se mide con ", ini: "una sola dimensi\u00f3n", alt: "cuatro dimensiones",
+    despues: ".",
     correcta: "Se mide con cuatro dimensiones y doce indicadores." },
-  { id: "remesas", ok: true, texto: "Las remesas, el gasto y la inversión públicas son relevantes en la economía nacional." },
-  { id: "fortalecer", ok: true, texto: "Fortalecer las medianas, micro y pequeñas empresas es una alternativa económica." },
-  { id: "proposito", ok: true, texto: "Una economía de propósito valora al productor y a su producción por sobre el capital." },
-  { id: "buenvivir", ok: true, texto: "El objetivo de la economía nacional es garantizar el buen vivir de toda la población." },
-  { id: "micro", ok: true, texto: "Las micro y pequeñas empresas son más del 99 % de las unidades de producción." },
+  { id: "remesas", ok: true,
+    antes: "Las remesas, el gasto y la inversi\u00f3n p\u00fablicas ", ini: "son", alt: "no son",
+    despues: " relevantes en la econom\u00eda nacional." },
+  { id: "fortalecer", ok: true,
+    antes: "Fortalecer las medianas, micro y peque\u00f1as empresas ", ini: "es", alt: "no es",
+    despues: " una alternativa econ\u00f3mica." },
+  { id: "proposito", ok: true,
+    antes: "Una econom\u00eda de prop\u00f3sito valora al productor y a su producci\u00f3n ", ini: "por sobre", alt: "por debajo de",
+    despues: " el capital." },
+  { id: "buenvivir", ok: true,
+    antes: "El objetivo de la econom\u00eda nacional es garantizar el buen vivir de ", ini: "toda la poblaci\u00f3n", alt: "unos pocos",
+    despues: "." },
+  { id: "micro", ok: true,
+    antes: "Las micro y peque\u00f1as empresas son ", ini: "m\u00e1s del 99 %", alt: "menos del 1 %",
+    despues: " de las unidades de producci\u00f3n." },
 ];
+// \u26a0 ALTO FIJO del cartel: sin el, al revelar sobraban ~60 px muertos abajo y la
+//   autora lo canto (*"ese espacio esta feo"*). Las cuatro frases se reparten lo que
+//   sobre, asi que el cartel llena el carril JUGANDO y REVELANDO. Si se cambia,
+//   volver a correr `cartel-l9t2.js`: el peor reparto tiene que seguir cabiendo.
+const J9_L9T2_ALTO_CARTEL = 366;
 const J9_L9T2_R3_KEY = "j9-l9t2-r3";
 const J9_L9T2_FALSAS = 2;
 const J9_L9T2_CIERTAS = 2;
-const J9_L9T2_APLASTE = 520;   // ms aplastada que hay que aguantar para tachar
 
 function j9L9T2R3Build() {
   const malas = J9_L9T2_FRASES.filter((f) => !f.ok);
@@ -544,166 +582,136 @@ function j9L9T2R3Build() {
 
 function L9T2R3Cartel({ onSolve, verifyRef, onClear, listo }) {
   const [datos] = useStateG(j9L9T2R3Build);
-  const [tachadas, setTachadas] = useStateG({});   // id -> true
-  const [rayando, setRayando] = useStateG(null);   // id que esta bajo el dedo
+  const [vueltas, setVueltas] = useStateG({});     // id -> true si la palabra esta dada la vuelta
   const [verificado, setVerificado] = useStateG(false);
-  const [avance, setAvance] = useStateG(0);        // 0..1 de lo aplastada que va
-  const gestoRef = useRefG(null);
-  useEffectG(() => () => { if (gestoRef.current && gestoRef.current.reloj) clearInterval(gestoRef.current.reloj); }, []);
 
-  const nTachadas = Object.keys(tachadas).filter((k) => tachadas[k]).length;
-  const bien = (f) => (tachadas[f.id] ? !f.ok : f.ok);
+  const nVueltas = Object.keys(vueltas).filter((k) => vueltas[k]).length;
+  // Dar la vuelta a la palabra de una frase falsa la arregla; hacerlo en una
+  // cierta la rompe. Misma cuenta en los dos sentidos.
+  const bien = (f) => (vueltas[f.id] ? !f.ok : f.ok);
+  const palabra = (f) => (vueltas[f.id] ? f.alt : f.ini);
+  const buena = (f) => (f.ok ? f.ini : f.alt);
 
-  useEffectG(() => { listo(verificado || nTachadas > 0 ? null : "aún no has tachado nada"); }, [tachadas, verificado]);
-  useEffectG(() => { onClear({ puede: !verificado && nTachadas > 0, fn: () => setTachadas({}) }); }, [tachadas, verificado]);
+  useEffectG(() => { listo(verificado || nVueltas > 0 ? null : "a\u00fan no has cambiado ninguna palabra"); }, [vueltas, verificado]);
+  useEffectG(() => { onClear({ puede: !verificado && nVueltas > 0, fn: () => setVueltas({}) }); }, [vueltas, verificado]);
 
-  function alterna(id) { setTachadas((t) => Object.assign({}, t, { [id]: !t[id] })); }
-
-  // ⚠ SE TACHA MANTENIENDO APLASTADO, no arrastrando el dedo. Lo pidio la autora
-  //   el 2026-12-14 jugando: *"aqui como que no me agrada eso de arrastra el
-  //   dedo, porque mejor no solo mantenemos aplastada la opcion para que se
-  //   tache?"*. Mientras se aplasta, la raya CRECE sobre la frase: se ve lo que
-  //   falta y soltar antes de tiempo no tacha nada, asi un roce no tacha sin
-  //   querer. El toque seco sigue siendo el deshacer: DESTACHA.
-  function bajar(e, id) {
+  function alterna(id) {
     if (verificado) return;
-    // Sin esto el navegador SELECCIONA EL TEXTO de la frase.
-    if (e.preventDefault) e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const t0 = Date.now();
-    gestoRef.current = { id: id, t0: t0, hecha: false };
-    setRayando(id);
-    setAvance(0);
-    const reloj = setInterval(() => {
-      const g = gestoRef.current;
-      if (!g || g.id !== id) return;
-      const v = Math.min(1, (Date.now() - g.t0) / J9_L9T2_APLASTE);
-      setAvance(v);
-      if (v >= 1 && !g.hecha) {
-        g.hecha = true;
-        clearInterval(reloj);
-        alterna(id);
-        setRayando(null);
-        setAvance(0);
-      }
-    }, 30);
-    gestoRef.current.reloj = reloj;
-  }
-  function soltar() {
-    const g = gestoRef.current;
-    gestoRef.current = null; setRayando(null); setAvance(0);
-    if (!g) return;
-    if (g.reloj) clearInterval(g.reloj);
-    if (verificado || g.hecha) return;
-    // Solto antes de que la raya llegara al final: si la frase estaba tachada,
-    // el toque la DESTACHA; si no, no pasa nada.
-    if (tachadas[g.id]) alterna(g.id);
+    setVueltas((t) => Object.assign({}, t, { [id]: !t[id] }));
   }
 
   function verificar() {
     if (verificado) return;
     setVerificado(true);
     const aciertos = datos.frases.filter(bien).length;
-    const mias = datos.frases.filter((f) => tachadas[f.id]).map((f) => f.texto);
     setTimeout(() => {
       onSolve(aciertos === datos.frases.length, {
-        emoji: "✍️", a: "Lo que el cartel dice mal",
-        userAnswer: mias.length ? mias.join(" · ") : "no tachó ninguna",
-        correctAnswer: datos.frases.filter((f) => !f.ok).map((f) => f.texto).join(" · "),
+        emoji: "\ud83d\udd01", a: "La palabra que estaba del rev\u00e9s",
+        userAnswer: datos.frases.map((f) => palabra(f)).join(" · "),
+        correctAnswer: datos.frases.map((f) => buena(f)).join(" · "),
       }, aciertos);
     }, 1500);
   }
   verifyRef.current = verificar;
 
   return (
-    <div onPointerUp={soltar} onPointerCancel={soltar}
-      style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "flex-start", paddingTop: 26, gap: 26,
-        boxSizing: "border-box", touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "flex-start", paddingTop: 26, gap: 26,
+      boxSizing: "border-box", touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}>
 
       <div data-qa="enunciado" style={J9_L9T2_ENUN}>
-        Dos de estas cuatro frases dicen algo que no es cierto
+        Dos de estas cuatro frases tienen una palabra equivocada
       </div>
 
       <div data-qa="cartel" style={{
-        width: 452, boxSizing: "border-box", borderRadius: 14, padding: 8,
+        width: 452, height: J9_L9T2_ALTO_CARTEL, boxSizing: "border-box", borderRadius: 14, padding: 8,
         border: "2px solid rgba(196,210,255,0.45)", background: "rgba(13,28,54,0.72)",
-        // ⚠ gap 7, no 10: con cuatro explicaciones de dos renglones el cartel se
-        // salia del carril (medido: 451 de 462). Ver `cartel-l9t2.js`.
-        display: "flex", flexDirection: "column", gap: 7,
+        // ⚠ gap 7, no 10: con las explicaciones de dos renglones el cartel se
+        // salia del carril. Ver `cartel-l9t2.js`.
+        display: "flex", flexDirection: "column", gap: verificado ? 5 : 7,
       }}>
         {datos.frases.map((f) => {
-          const tach = !!tachadas[f.id];
+          const vuelta = !!vueltas[f.id];
           const acierta = verificado && bien(f);
           const falla = verificado && !bien(f);
           // Acertar SIN hacer nada no se premia: la frase cierta que se dejo
           // intacta se queda callada, sin ✓ y sin color.
-          const callada = verificado && f.ok && !tach;
+          const callada = verificado && f.ok && !vuelta;
           return (
-            <div key={f.id} data-qa="frase" data-id={f.id} data-tachada={tach ? "1" : "0"}
-              onPointerDown={(e) => bajar(e, f.id)}
+            <div key={f.id} data-qa="frase" data-id={f.id} data-vuelta={vuelta ? "1" : "0"}
               style={{
-                // El cartel llena el carril: un tablero medio vacio ya se ha rechazado
-                // otras veces. Al revelar, las frases que ganan explicacion crecen y
-                // las demas ceden altura, asi la ronda mide casi lo mismo.
+                // El cartel llena el carril: un tablero medio vacio ya se ha
+                // rechazado otras veces.
                 position: "relative", boxSizing: "border-box", borderRadius: 11,
-                padding: "10px 12px", minHeight: verificado ? 54 : 70,
+                padding: verificado ? "7px 10px" : "10px 12px",
+                // \u26a0 flexShrink 0: si una frase no cabe, el cartel SE SALE y la sonda
+                //   lo canta. Encogiendo, recortaria el texto en silencio.
+                flex: "1 1 auto", flexShrink: 0, minHeight: 0,
                 display: "flex", flexDirection: "column", justifyContent: "center",
-                // ⚠ Ambar, no celeste: celeste es "aqui va a caer" y aqui no cae nada.
-                border: rayando === f.id ? "2.5px solid #f2c260"
-                  : callada ? "1.5px solid rgba(255,255,255,0.2)"
-                    : verificado ? (acierta ? "2px solid #2ecc8f" : tach ? "2px solid #ff6b6b" : "2px solid #f2c260")
-                      : tach ? "2px solid #f2c260" : "1.5px solid rgba(255,255,255,0.22)",
-                background: rayando === f.id ? "rgba(242,194,96,0.10)"
-                  : verificado && !callada ? (acierta ? "rgba(46,204,143,0.18)" : tach ? "rgba(255,107,107,0.18)" : "rgba(215,154,43,0.18)")
-                    : tach ? "rgba(242,194,96,0.16)" : "rgba(255,255,255,0.05)",
-                overflow: "hidden",
-                cursor: verificado ? "default" : "pointer",
+                border: callada ? "1.5px solid rgba(255,255,255,0.2)"
+                  : verificado ? (acierta ? "2px solid #2ecc8f" : vuelta ? "2px solid #ff6b6b" : "2px solid #f2c260")
+                    : vuelta ? "2px solid #f2c260" : "1.5px solid rgba(255,255,255,0.22)",
+                background: verificado && !callada ? (acierta ? "rgba(46,204,143,0.18)" : vuelta ? "rgba(255,107,107,0.18)" : "rgba(215,154,43,0.18)")
+                  : vuelta ? "rgba(242,194,96,0.16)" : "rgba(255,255,255,0.05)",
               }}>
-              {/* La raya CRECE mientras se aplasta: se ve cuanto falta, y si se
-                  suelta antes se va sin tachar nada. Ambar = "esto pongo yo". */}
-              {rayando === f.id && !tach ? (
-                <div data-qa="aplastando" style={{
-                  position: "absolute", left: 0, top: 0, bottom: 0,
-                  width: Math.round(avance * 100) + "%",
-                  background: "rgba(242,194,96,0.22)", pointerEvents: "none",
-                }} />
-              ) : null}
-              <div style={{
-                position: "relative", fontSize: 12, fontWeight: 700, lineHeight: 1.3,
-                color: tach ? "rgba(255,255,255,0.72)" : "#fff",
-                textDecoration: tach ? "line-through" : "none",
-                textDecorationColor: verificado ? (acierta ? "#2ecc8f" : "#ff6b6b") : "#f2c260",
-                textDecorationThickness: "2.5px",
-              }}>
+              <div style={{ position: "relative", fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: "#fff" }}>
                 {verificado && !callada ? (
-                  <span style={{ fontWeight: 900, marginRight: 4, color: acierta ? "#7df0b4" : tach ? "#ff9a9a" : "#f7d87a" }}>
-                    {acierta ? "✓" : tach ? "✗" : "!"}
+                  <span style={{ fontWeight: 900, marginRight: 4, color: acierta ? "#7df0b4" : vuelta ? "#ff9a9a" : "#f7d87a" }}>
+                    {acierta ? "\u2713" : vuelta ? "\u2717" : "!"}
                   </span>
                 ) : null}
-                {f.texto}
+                {f.antes}
+                {/* ⚠ La palabra TIENE QUE PARECER TOCABLE (regla 32): pastilla con
+                    borde de rayas. Vuelta = ambar solido ("esto puse yo"). */}
+                <span data-qa="palabra" data-id={f.id} data-vuelta={vuelta ? "1" : "0"}
+                  onPointerDown={(e) => { if (e.preventDefault) e.preventDefault(); alterna(f.id); }}
+                  style={{
+                    display: "inline-block", padding: "0 6px", borderRadius: 7, whiteSpace: "nowrap",
+                    fontWeight: 900,
+                    // \u26a0 La frase CALLADA (cierta que se dejo intacta) se queda
+                    //   gris: pintarla de verde seria premiar no hacer nada.
+                    border: callada ? "1.5px solid rgba(255,255,255,0.3)"
+                      : verificado ? (acierta ? "1.5px solid #2ecc8f" : "1.5px solid #ff9a9a")
+                        : vuelta ? "1.5px solid #f2c260" : "1.5px dashed rgba(247,216,122,0.85)",
+                    background: callada ? "rgba(255,255,255,0.08)"
+                      : verificado ? (acierta ? "rgba(46,204,143,0.3)" : "rgba(255,107,107,0.28)")
+                        : vuelta ? "rgba(242,194,96,0.3)" : "rgba(247,216,122,0.12)",
+                    color: verificado && !callada ? "#fff" : callada ? "rgba(255,255,255,0.85)" : "#ffe9ae",
+                    cursor: verificado ? "default" : "pointer",
+                  }}>{palabra(f)}</span>
+                {verificado && palabra(f) !== buena(f) ? (
+                  <span data-qa="iba" data-id={f.id} style={{
+                    display: "inline-block", marginLeft: 4, padding: "0 6px", borderRadius: 7,
+                    whiteSpace: "nowrap", fontWeight: 900,
+                    border: "1.5px solid #2ecc8f", background: "rgba(46,204,143,0.3)", color: "#fff",
+                  }}>{"\u2192 " + buena(f)}</span>
+                ) : null}
+                {f.despues}
               </div>
-              {/* Lo que estaba mal dicho se explica SIEMPRE que haya algo que
-                  explicar: tanto si lo cazo (verde) como si se le paso (ambar). */}
+
+              {/* Solo habla lo que necesita explicacion:
+                  • falsa que NO se arreglo → ambar, dice la palabra que iba (te faltó)
+                  • falsa arreglada       → verde, dice el dato del libro
+                  • cierta que se rompio  → rojo, dice la palabra que iba
+                  • cierta intacta        → callada */}
               {verificado && !f.ok ? (
                 <div data-qa="revelado" data-id={f.id} style={{
                   position: "relative", marginTop: 3, padding: "3px 8px", borderRadius: 9,
-                  background: tach ? "#1e8c62" : "#d79a2b",
-                  border: tach ? "1.2px solid #7df0b4" : "1.2px solid #f7d87a",
-                  color: tach ? "#fff" : "#3a2500",
+                  background: vuelta ? "#1e8c62" : "#d79a2b",
+                  border: vuelta ? "1.2px solid #7df0b4" : "1.2px solid #f7d87a",
+                  color: vuelta ? "#fff" : "#3a2500",
                   fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, lineHeight: 1.2,
                 }}>
-                  {tach ? "" : "te faltó esta — "}{f.correcta}
+                  {vuelta ? "" : "te falt\u00f3 esta — "}{f.correcta}
                 </div>
               ) : null}
-              {/* Una frase cierta que SI se tacho es un fallo, y hay que decir por que. */}
-              {verificado && f.ok && tach ? (
+              {verificado && f.ok && vuelta ? (
                 <div data-qa="revelado" data-id={f.id} style={{
                   position: "relative", marginTop: 3, padding: "3px 8px", borderRadius: 9,
                   background: "#c0392b", border: "1.2px solid #ff9a9a", color: "#fff",
                   fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, lineHeight: 1.2,
                 }}>
-                  Esta sí es cierta: no había que tacharla.
+                  Esta frase ya estaba bien: no había nada que cambiar.
                 </div>
               ) : null}
             </div>
@@ -724,5 +732,5 @@ const L9T2_ROUNDS = [
   { C: L9T2R2Cadena, max: 3, verify: true, lento: true,
     bubble: ["Arrastra una ficha", "al sitio", "donde va."].join(String.fromCharCode(10)) },
   { C: L9T2R3Cartel, max: 4, verify: true, lento: true,
-    bubble: ["Mantén aplastada", "la frase", "para tacharla."].join(String.fromCharCode(10)) },
+    bubble: ["Toca la palabra", "marcada", "y se cambia."].join(String.fromCharCode(10)) },
 ];

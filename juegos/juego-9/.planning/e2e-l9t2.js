@@ -21,7 +21,7 @@ const { U, entrar, encuadre, juicioPrematuro, revelosVisibles, jugarR1, jugarR2,
 //   este en el DOM con opacity 1. Lo aprendio el Libro 8 a golpes.
 // ── R1 · deslizar cada aguja hasta su cifra ───────────────────────────────
 // ── R2 · reordenar la cadena metiendo la ficha en medio ───────────────────
-// ── R3 · tachar lo que esta mal dicho ─────────────────────────────────────
+// ── R3 · arreglar la palabra que esta del reves ─────────────────────────────────────
 async function partida(p, bien) {
   await entrar(p);
   const jugadas = [jugarR1, jugarR2, jugarR3];
