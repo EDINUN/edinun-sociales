@@ -915,8 +915,12 @@ Las sondas estaban todas en verde. Las tres eran reales.
   ⚠ Eso **no** es juzgar antes de ¡VERIFICAR!: es su propio estado, siempre en ámbar,
   y no cambia de color al coincidir — un marcador que se pone verde sí cantaría la
   respuesta.
-  El bocadillo dice el gesto entero y **no promete exactitud**, porque nunca la hay:
-  *"Apaga casas hasta que tu porcentaje sea el más parecido."*
+  El bocadillo dice el gesto entero, **nombra el redondeo** y **no promete exactitud**,
+  porque nunca la hay: *"Redondea: apaga las casas hasta el % más parecido."*
+  ⚠ Lo de **redondea** lo pidió ella expresamente (*"en algún lado … debe mencionar
+  esto de redondear"*) después de rechazar tres formas de quitar el redondeo: lo que
+  molestaba no era redondear, era **que nadie lo dijera**. Va en el bocadillo porque es
+  un CÓMO, no un QUÉ.
 
 ⚠ Y en la R2 se cayó *"las demás se apartan"* del bocadillo, a pedido suyo: era la
 **consecuencia** del gesto, no el gesto. Queda *"Arrastra una ficha al sitio donde va."*

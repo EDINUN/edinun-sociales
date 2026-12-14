@@ -728,7 +728,7 @@ function L9T2R3Cartel({ onSolve, verifyRef, onClear, listo }) {
 // ⚠ Bocadillos CORTOS, de gesto: cada linea cabe entera en los 188 px del globo.
 const L9T2_ROUNDS = [
   { C: L9T2R1Barrio, max: 3, verify: true, lento: true,
-    bubble: ["Apaga casas hasta", "que tu porcentaje", "sea el más parecido."].join(String.fromCharCode(10)) },
+    bubble: ["Redondea: apaga las", "casas hasta el %", "más parecido."].join(String.fromCharCode(10)) },
   { C: L9T2R2Cadena, max: 3, verify: true, lento: true,
     bubble: ["Arrastra una ficha", "al sitio", "donde va."].join(String.fromCharCode(10)) },
   { C: L9T2R3Cartel, max: 4, verify: true, lento: true,
