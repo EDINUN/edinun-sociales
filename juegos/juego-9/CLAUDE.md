@@ -18,7 +18,7 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **Libro 4** | 1 | 1º naranja | ✅ hecho · 10 ⭐ |
 | **Libro 7** | 1 | 2º amarillo | ✅ hecho · 10 ⭐ |
 | **Libro 8** | 2 | 3º azul | ✅ hecho · 10 ⭐ cada uno |
-| **Libro 9** | 3 | 4º violeta | 🟡 2 de 3 · falta la página del tercero |
+| **Libro 9** | 3 | 4º violeta | ✅ 3 de 3 · 10 ⭐ cada uno |
 | **Libro 10** | 2 | 5º **verde** | ⏳ faltan las páginas |
 
 > ⚠ **El 5º gradiente (verde) es nuevo.** El estándar solo definía cuatro posiciones
@@ -33,6 +33,7 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **8 · 5. Ecuador: industria y economía** (D.C.D. CS.4.2.11) | `l8-t5` | **12** | ✅ 3 rondas · 10 ⭐ |
 | **9 · 1. La participación del Estado en la economía** (D.C.D. CS.4.2.15) | `l9-t1` | **13** | ✅ 3 rondas · 10 ⭐ |
 | **9 · 2. Ecuador: problemas económicos y alternativas** (D.C.D. CS.4.2.16) | `l9-t2` | **13** | 🟡 3 rondas · 10 ⭐ · la R1 sin variedad hasta tener las cifras |
+| **9 · 3. La salud en Ecuador: realidad y necesidades** (D.C.D. CS.4.2.19) | `l9-t3` | **13** | ✅ 3 rondas · 10 ⭐ |
 
 ### ⚠ ESTOS LIBROS YA ESTÁN JUGADOS EN OTROS JUEGOS
 
@@ -64,7 +65,7 @@ El orden de las piezas (lo fija `armar.sh`):
 
 ```
 cabecera · helpers · rondas-l4t3 · mapa-ec · rondas-l7t2 · rondas-l8t1 ·
-rondas-l8t5 · rondas-l9t1 · rondas-l9t2 · orquestador · despacho · resultados
+rondas-l8t5 · rondas-l9t1 · rondas-l9t2 · rondas-l9t3 · orquestador · despacho · resultados
 ```
 
 Invariantes del bundle: ningún `.jsx` con `</scr`+`ipt>` literal **ni en un comentario**;
@@ -1097,9 +1098,217 @@ asiatica generica: ninguna de las dos situa el pais. A 46 px no se nota y lo que
 es el ESTADO (destruido / prospero), pero si alguna vez se regeneran, conviene pedir el
 detalle local.
 
+## Libro 9 · Tema 3 — "La salud en Ecuador: realidad y necesidades"
+
+**13 años · `id: l9-t3` · D.C.D. CS.4.2.19 · libro pp. 63-64 · cuaderno p. 43.**
+Tercero y último del Libro 9. Las tres mecánicas las eligió la autora una a una viendo
+bocetos ASCII (2026-12-14): la R1 entre tres opciones, la mano de la R2 entre dos y la
+R3 entre tres.
+
+| # | Ronda | Mano | Banco → reparte | ⭐ |
+|---|---|---|---|---|
+| R1 | Los hilos del artículo 32 | **arrastrar el hilo** desde el carrete SALUD hasta la tarjeta | 7 atados + 6 señuelos → 4 + 3 | 4 |
+| R2 | El pasillo | **tocar el pasillo** para parar al paciente en su puerta | 3 casos por puerta → 1 de cada | 3 |
+| R3 | La lupa del inspector | **arrastrar la lupa** hasta el sitio donde se ve la falta | 9 sitios → 6 en el mural, 3 preguntan | 3 |
+
+4 + 3 + 3 = **10 crudas**: una partida perfecta da 10 ⭐ clavadas, sin escalar.
+
+⚠ **Ninguna mano se repite con los otros dos temas del Libro 9**: el T1 se queda con
+*pulsar en orden*, *repartir con + y −* y *colgar en la balanza*; el T2 con *tocar casas*,
+*reordenar metiendo en medio* y *tocar la palabra marcada*. Aquí son *tirar un hilo*,
+*parar a alguien que pasa* y *recorrer con la lupa*.
+
+### Lo que pone el libro y lo que pone el juego
+
+- **Del libro**: los siete ámbitos que el **art. 32** ata a la salud, las tres clases de
+  establecimiento del sistema y las necesidades que la página enumera.
+- **Lo pone el juego**: los **señuelos** de la R1 (el cine, los conciertos, los
+  videojuegos…), los **casos concretos** de pacientes de la R2 y las **pistas** con que la
+  rueda pregunta. Son ejemplos corrientes, no datos: **no afirman ninguna cifra**. Se le
+  avisó a la autora antes de construir.
+
+### Decisiones que no hay que volver a abrir
+
+- **La R2 se resuelve leyendo la pantalla**: cada sitio lleva escrito lo que atiende
+  (*vacunas, controles y recetas* · *operaciones sencillas y camas* · *máquinas y médicos
+  expertos*) y el caso del paciente **viaja con él por el pasillo**. Sin eso la ronda
+  exige saberse los niveles de antes (regla 18).
+- **SE COLOCA TOCANDO EL SITIO DE ARRIBA, y solo ahí. El pasillo es por donde pasa, no
+  donde se elige** (la autora, 2026-12-15). Lo vigila el e2e, probado en rojo.
+- **El pasillo es una sola caja LISA**, sin tramos ni marcas. Las dos formas se probaron
+  con ella el mismo día: de una pieza no se veía qué tramo era de qué sitio, así que se
+  partió en tres cajas alineadas con los sitios — y partido dejaba de parecer un pasillo.
+  Se le ofrecieron tres maneras de marcar los tramos sin partirlo (el suelo en tres
+  trozos, muescas en el borde, o ninguna) y **eligió ninguna**.
+- **Lo que enseña dónde se toca es LA MANITO** 👆, en los tres sitios a la vez. ⚠ En uno
+  solo se leería *"mételo aquí"*, y encima sería falso. **Se va con el primer paciente
+  colocado**, que ya enseñó el gesto. ⚠ Estuvo primero en los tramos del pasillo y
+  **estaba mal**: el rótulo del paciente le pasaba por encima al cruzar, el mismo fallo
+  que ya tuvieron los emojis de los tramos. Si se quita la manito, la ronda se queda sin
+  ninguna pista de dónde tocar.
+- **Ni banda de instrucciones ni hueco dibujado en el sitio.** La banda ámbar del caso y
+  el arco de la puerta los quitó la autora el 2026-12-15: el arco era un rectángulo con
+  dos esquinas redondas y dos rectas, y las fichas con foto se le salían por dentro.
+- **Al verificar desaparece el pasillo y los sitios CRECEN lo que suelta**, así la ronda
+  mide lo mismo antes y después. Lo mismo **cuando ya no camina nadie**: vacío se quedaba
+  un marco de rayas con nada dentro.
+- **La ✕ de quitar NO se pega al texto**: va en un botón redondo en la esquina de la
+  ficha. Pegada detrás del caso se leía como parte de la frase (*"necesita una receta ✕"*).
+- **Lo que está bien lleva su ✓, en las tres rondas**, y sin sermón: el texto largo se lo
+  quedan el fallo y el «te faltó». ⚠ No contradice *"acertar sin hacer nada no se premia"*:
+  el ✓ es de lo que el chico **colocó** y estaba bien.
+- **El enunciado manda y el bocadillo explica el gesto: nada de banda de instrucciones.**
+  La R1 llevaba una banda que decía *"Tira 4 hilos desde la salud"* y la autora la quitó
+  el 2026-12-15: *"el enunciado dice qué hacer y el bocadillo cómo, es suficiente"*.
+  Cuántos hilos quedan lo dice el propio carrete (*1 de 4 hilos*). ⚠ Las bandas que
+  **quedan** en el juego llevan **datos** (el caso del paciente, las cifras, la regla del
+  reparto), nunca instrucciones.
+- **El LABORATORIO de la R3 está bien, a propósito.** Si los seis cuadros estuvieran
+  rotos, mirar no serviría: bastaría con descartar. Cada partida lleva siempre un sitio sano.
+- **Lo que se LEE en cada cuadro es la escena, no el nombre de la falla.** Si el cuadro
+  dijera "faltan medicinas", la ronda sería cazar la palabra repetida (la lección del acta
+  del Libro 4).
+- **La lupa descansa en el CRUCE de los pasillos entre cuadros.** Soltándola donde cayó
+  tapaba el rótulo del sitio recién elegido; en el cruce solo pisa esquinas vacías.
+- **Un cuadro puede ser las dos cosas**: el sitio bueno de un cartel y el equivocado de
+  otro. Manda ser bueno, y el fallo lo cuenta el cartel, que sabe de qué pregunta habla.
+  ⚠ Con un `indexOf` por cuadro, el fallo salía pintado de **verde**.
+
+### 🐛 El aviso heredaba la última zancada (2026-12-15)
+
+*"Mira el ya puedes verificar, debería estar en el centro; así como sale está súper
+feo."* Y no estaba centrado: salía **35 px a la izquierda**, exactamente en los dos
+intentos (en flujo y con `absolute` a los cuatro lados), que es lo que delató la causa.
+
+**React REAPROVECHABA el nodo del que caminaba.** El andarín y el aviso eran dos `<div>`
+hermanos en la misma posición del árbol, así que React no creaba uno nuevo: reusaba el
+mismo elemento — **con el `transform` que el rAF le había puesto a mano**. El aviso
+heredaba la última zancada del paciente.
+
+Se arregla con **`key` distinta** en cada uno (`key="andarin"` / `key="aviso"`): nodo
+nuevo y limpio. ⚠ Regla para cualquier ronda que mueva un nodo fuera de React: **lo que
+venga después en ese hueco necesita su propia `key`**, o arrastra el estilo del anterior.
+
+### Lo que la autora corrigió mirando la R2 (2026-12-15)
+
+- **El paciente anda DESPACIO y sin pararse**: 15 segundos de punta a punta. De corrido
+  en 7 s la foto no daba tiempo a mirarla; se probó **a tramos, parándose dos segundos**, y
+  lo cortó en el acto (*"no me gusta que se detenga tanto tiempo"*). ⚠ Ya se probaron las
+  tres velocidades: la buena es lenta y continua.
+- **La foto no se sale del pasillo**: antes avanzaba hasta el borde y se cortaba, por eso
+  "las esquinas de un lado salían cuadradas". Ahora para en el centro de cada tramo.
+- **Fuera el monigote 🧍** que iba al lado de la foto, y **fuera "Ya están los tres
+  dentro"**: el aviso de que ya se puede verificar lo da el pasillo, y repetirlo arriba
+  sobra. La banda se queda muda **guardando su hueco**, para que el tablero no salte.
+- **Los iconos de los tramos solo se dibujan mientras camina alguien**: con el pasillo
+  vacío quedaban detrás del aviso.
+- **Los nueve textos se reescribieron** (*"se rompió el brazo y que se quede"* y *"un
+  médico de esa sola cosa"* le sonaban feos). ⚠ Al reescribirlos hay que mantener que cada
+  caso **case con el rótulo de su puerta**, o la ronda se queda sin solución a la vista.
+
+### 🐛 El paseo iba a TIRONES por un Math.round (2026-12-15)
+
+*"Las opciones que se mueven tienen algo que no les deja continuar fluido, se van
+deteniendo; es mínimo pero no se ve bien."* Y era real, aunque parezca imposible con un
+bucle de `requestAnimationFrame` a 60 cuadros por segundo.
+
+**La causa:** el paseo avanza **~12 px lógicos por segundo** (186 px en 15 s) y el bucle
+escribía `translateX(Math.round(x))`. Redondeando a entero, el nodo se queda **quieto
+80 ms** y luego pega un salto de 1 px lógico — ~2 px de pantalla a 1920. Un tirar-y-parar
+constante.
+
+Se quita el redondeo (`toFixed(2)`) y se usa `translate3d`, que además le da capa propia.
+
+⚠ **Ni un `Math.round` en un nodo que se mueve despacio.** Con 200 px/s el redondeo no se
+nota; con 12 px/s es un tic-tac. Lo vigila [`.planning/fluidez-l9t3.js`](.planning/fluidez-l9t3.js),
+que graba la x real **cuadro a cuadro** y cuenta en cuántos no se movió. Calibrada en rojo:
+
+| | cuadros quietos | saltos > 0,9 px |
+|---|---|---|
+| con el `Math.round` | **79,5 %** | 31 |
+| sin él | **0 %** | 0 |
+
+### ⚰ HISTORIA — la R3 era una RUEDA (2026-12-15, SUSTITUIDA)
+
+Se giraba un disco hasta dejar la aguja en la respuesta. La autora la cortó: *"me da
+vibras de que esta ronda está muy aburrida"*. Tenía razón de fondo y no era el adorno:
+una ruleta es **elegir una de seis**, el quiz disfrazado que está prohibido. Eligió la
+lupa sobre dos bocetos, avisada de que el visor se parece a la cámara del Libro 8.
+
+Se deja escrito lo que costó, porque vale para cualquier cosa que gire:
+
+- **`atan2` devuelve −180..180**: al cruzar media vuelta el giro pegaba un salto de 360°.
+  Hay que **acumular deltas normalizados**, no el ángulo absoluto.
+- **La caja de un cuadrado girado 60° crece un 37 %**, así que la ronda se salía del
+  carril una partida de cada tres.
+- Y la **sonda** tenía su propio bug: medía el radio con la caja del elemento **ya
+  girado**, y el ratón se salía del disco. Un fallo del juego y un fallo de la sonda a la
+  vez se leen como "falla a ratos".
+
+### Lo que la autora corrigió mirando la R1 y la R3 (2026-12-15)
+
+- **El enunciado de la R1 ya no dice «ata»** (*"no me gusta esa palabra"*): es
+  **«¿Con qué otros derechos va unida la salud?»**. El dato no cambia — el art. 32 ata la
+  salud a esos siete ámbitos —, cambia cómo se dice.
+- **Los tres carteles de la R3 son de PAPEL**, claros y con la letra oscura, frente a los
+  cuadros del mural, que son oscuros. Con los dos en oscuro ella no distinguía lo que se
+  **pide** de donde se **busca**.
+- **La lupa está atada al mural**: no sube a los carteles ni se sale de lado. Sin acotar,
+  se podía soltar sobre un cartel, que no es un sitio del hospital.
+- **Los cuadros bajaron de 152 a 138 px y la letra subió** (nombre 9,5 → 11, escena
+  9 → 10; en los carteles 9,5 → 11,5). ⚠ Al encoger el mural la ronda se quedó en 408 de
+  462 y hubo que devolverle el alto a los carteles: **la ronda no puede encoger** respecto
+  de las otras dos.
+- **«Esa agenda en blanco» (CONSULTAS) no se refería a nada** y era lenguaje de oficina.
+  Ahora: *"La puerta del doctor del corazón lleva días cerrada"*. ⚠ Sigue **sin nombrar la
+  falla**: si el cuadro dijera "especialistas", la ronda sería cazar la palabra repetida.
+- **Los bocadillos, los tres reescritos**, y siempre por lo mismo: decían el QUÉ, que es
+  del enunciado. *"Toca la puerta…"* (no hay ninguna puerta en pantalla) → **«Toca el
+  lugar que lo puede atender»**; *"Lleva la lupa al sitio donde se nota el problema…"* →
+  **«Arrastra la lupa y suéltala en el sitio que elijas»**.
+
+### QA del tema
+
+Las tres rondas usan **431 · 434 · 428** de 462, y la variedad, medida en **40 recargas**,
+da **40 · 19 · 30** ejercicios distintos, sin repetir nunca el anterior.
+
+⚠ La **R2 tiene techo 27** (3 casos × 3 sitios) y por eso es la más corta. Para subirlo
+hace falta **un caso nuevo por sitio, y cada caso es una ilustración nueva**: no decir que
+la R2 tiene variedad de sobra.
+
+### Las ilustraciones de la R2 (9)
+
+`assets/pac-<caso>.jpg`, cuadradas (1:1), a 36-42 px en la ficha del paciente y en el que
+camina por el pasillo. Los prompts están en
+[`.planning/l9t3-prompts-imagenes.md`](.planning/l9t3-prompts-imagenes.md). Las generó la
+autora el 2026-12-15 (*"sería mejor generar imágenes para cada tipo de paciente"*). Si
+falta un `.jpg`, esa ficha cae a su **emoji** y no se rompe nada; el e2e avisa aparte de
+las 404 de verdad.
+
+⚠ **Ninguna lleva cara de persona**: son primeros planos de un brazo, de una cuna, de una
+máquina o de un objeto. Las nueve se comprobaron por **sha1** (las nueve distintas) **y se
+miraron una por una**, que es la lección que dejó el duplicado de analfabetismo del Libro 4.
+
+⚠ `pac-receta.jpg` trae el frasco rotulado **en inglés** ("COUGH SYRUP") y la receta con
+garabatos en inglés. A 42 px no se lee nada, por eso se deja; si alguna vez se regenera,
+pedirlo sin texto.
+
+Llegaron a **~1,7 MB cada una** (15 MB las nueve) y se redujeron a **256 × 256** con
+[`.planning/reducir-pac.ps1`](.planning/reducir-pac.ps1): **107 KB las nueve juntas**. Los
+originales **no están en el repo**: si alguna vez se necesitan grandes, hay que pedirlos
+otra vez.
+
+⚠ **El monigote 🧍 se quitó** el 2026-12-15 (*"que solo se muestre la imagen"*): por el
+pasillo camina la foto con el texto del caso al lado, y dentro del sitio la foto va
+arriba, a todo el ancho, con el texto debajo. Lo alta que sale depende de **cuántos
+pacientes** haya en ese sitio (104 · 70 · 44 px), para que tres quepan sin que crezca.
+
 ## QA
 
 ```bash
+node .planning/e2e-l9t3.js          # Libro 9 T3: 10/10, fallada, encuadre, revelado, no encoge
+node .planning/variedad-l9t3.js     # Libro 9 T3: recargar no repite el ejercicio anterior (40 tiradas)
+node .planning/fluidez-l9t3.js      # Libro 9 T3 R2: el paseo no va a tirones
 node .planning/e2e-l9t2.js          # Libro 9 T2: 10/10, fallada, revelado visible, no encoge
 node .planning/variedad-l9t2.js     # Libro 9 T2: R2 y R3 no repiten el ejercicio anterior
 node .planning/cartel-l9t2.js       # Libro 9 T2 R3: el revelado cabe con CUALQUIER reparto

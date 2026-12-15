@@ -165,6 +165,7 @@ const LIBROS = [
   { id: "libro-9", label: "Libro 9", temas: [
     { id: "l9-t1", label: "El Estado en la economía", titulo: "La participación del Estado en la economía y la sociedad", desc: "Qué le añade valor a lo que producimos, en qué gasta primero el Estado y quién sostiene la economía" },
     { id: "l9-t2", label: "Problemas económicos", titulo: "Ecuador: problemas económicos y alternativas de solución", desc: "Cuánta pobreza hay y dónde, lo que hizo Corea del Sur y qué se dice mal sobre la economía del país" },
+    { id: "l9-t3", label: "La salud en Ecuador", titulo: "La salud en Ecuador: realidad y necesidades", desc: "Con qué ata la Constitución la salud, quién puede atender a cada paciente y qué necesita de verdad el país" },
   ] },
   { id: "libro-10", label: "Libro 10", temas: [] },
 ];
