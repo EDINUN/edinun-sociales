@@ -19,7 +19,7 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **Libro 7** | 1 | 2º amarillo | ✅ hecho · 10 ⭐ |
 | **Libro 8** | 2 | 3º azul | ✅ hecho · 10 ⭐ cada uno |
 | **Libro 9** | 3 | 4º violeta | ✅ 3 de 3 · 10 ⭐ cada uno |
-| **Libro 10** | 2 | 5º **verde** | ⏳ faltan las páginas |
+| **Libro 10** | 2 | 5º **verde** | ✅ los dos temas · 10 ⭐ cada uno |
 
 > ⚠ **El 5º gradiente (verde) es nuevo.** El estándar solo definía cuatro posiciones
 > porque ningún juego había tenido cinco libros. Sigue el mismo criterio que los otros
@@ -34,6 +34,8 @@ por el ciclo del elenco (`memory/orden-personajes.md`: 9 mod 4 = 1), **no por te
 | **9 · 1. La participación del Estado en la economía** (D.C.D. CS.4.2.15) | `l9-t1` | **13** | ✅ 3 rondas · 10 ⭐ |
 | **9 · 2. Ecuador: problemas económicos y alternativas** (D.C.D. CS.4.2.16) | `l9-t2` | **13** | 🟡 3 rondas · 10 ⭐ · la R1 sin variedad hasta tener las cifras |
 | **9 · 3. La salud en Ecuador: realidad y necesidades** (D.C.D. CS.4.2.19) | `l9-t3` | **13** | ✅ 3 rondas · 10 ⭐ |
+| **10 · 8. Estado y gobierno** (D.C.D. CS.4.3.21) | `l10-t8` | **14** | ✅ 3 rondas · 10 ⭐ |
+| **10 · 2. Países desarrollados y en vías de desarrollo** (D.C.D. CS.4.1.59) | `l10-t2` | **14** | ✅ 3 rondas · 10 ⭐ |
 
 ### ⚠ ESTOS LIBROS YA ESTÁN JUGADOS EN OTROS JUEGOS
 
@@ -65,7 +67,8 @@ El orden de las piezas (lo fija `armar.sh`):
 
 ```
 cabecera · helpers · rondas-l4t3 · mapa-ec · rondas-l7t2 · rondas-l8t1 ·
-rondas-l8t5 · rondas-l9t1 · rondas-l9t2 · rondas-l9t3 · orquestador · despacho · resultados
+rondas-l8t5 · rondas-l9t1 · rondas-l9t2 · rondas-l9t3 · rondas-l10t8 ·
+orquestador · despacho · resultados
 ```
 
 Invariantes del bundle: ningún `.jsx` con `</scr`+`ipt>` literal **ni en un comentario**;
@@ -1308,9 +1311,151 @@ pasillo camina la foto con el texto del caso al lado, y dentro del sitio la foto
 arriba, a todo el ancho, con el texto debajo. Lo alta que sale depende de **cuántos
 pacientes** haya en ese sitio (104 · 70 · 44 px), para que tres quepan sin que crezca.
 
+## Libro 10 · Tema 8 — "Estado y gobierno"
+
+**14 años · `id: l10-t8` · D.C.D. CS.4.3.21 · libro pp. 111-112 · cuaderno pp. 87-88.**
+Primero de los dos del Libro 10. Las tres mecánicas las eligió la autora una a una
+viendo bocetos ASCII (2026-12-16): *"a"* para la R1, *"la opción B también me gusta"*
+para la R2 y *"dale con el despacho de los sellos"* para la R3.
+
+> ⚠ **EN EL LIBRO IMPRESO ESTE TEMA SE ROTULA «TEMA 8» Y SE QUEDA ASÍ**, pero va en el
+> **primer botón** del Libro 10 y su clave es `l10-t8`. El número del libro no aparece
+> en pantalla. No choca con el juego-11, que del Libro 10 tiene Fronteras, Estados
+> nacionales y Dictaduras.
+
+| # | Ronda | Mano | Banco → reparte | ⭐ |
+|---|---|---|---|---|
+| R1 | La mesa del Estado | **arrastrar el tablón** hasta la pata que le toca | 4 elementos → los 4 | 4 |
+| R2 | El relevo | **empujar la ficha** arriba (se queda) o abajo (se va) | 6 + 5 → 3 + 3 | 3 |
+| R3 | El despacho de los cinco sellos | **apretar el sello** sobre el documento | 5 funciones → 2 | 2 |
+
+4 + 3 + 2 = **9 crudas**; el motor escala y una partida perfecta da **10 ⭐**.
+⚠ **La R2 reparte SEIS fichas y vale 3**: una estrella por cada dos aciertos.
+⚠ **La R3 reparte DOS documentos y vale 2**: una estrella por documento.
+
+⚠ **Las tres manos son nuevas en TODO el juego.** Lo ya gastado: arrastrar a un sitio,
+tocar y elegir, girar, estirar, ordenar, trazar un cable, sacar de la mesa, repartir
+con + y −, colgar en la balanza, parar al que pasa y recorrer con la lupa.
+
+### Lo que pone el libro y lo que pone el juego
+
+**Todo el contenido es del libro.** Las definiciones de la R1 son las cuatro del
+cuaderno p. 87 **tal cual**, y los documentos de la R3 son las descripciones literales
+de las cinco funciones (libro p. 111 / cuaderno act. 2). Lo del juego es el envoltorio:
+la mesa, la cinta y el despacho.
+
+⚠ **Las fichas de la R2 llevan escrita en pantalla la palabra que las decide**
+(*anual: se elabora cada año*, *nombradas por este gobierno*). Sin esa línea la ronda se
+resolvería adivinando: el libro dice que el gobierno es pasajero, pero no va cosa por
+cosa (regla 18).
+
+### Decisiones que no hay que volver a abrir
+
+- **Las cuatro patas de la R1 se reparten SIEMPRE** (son cuatro elementos y cuatro
+  patas): la variedad está en el **orden**, y `j9L10T8R1Build` guarda la firma del
+  reparto anterior para no repetirlo. Medido: 38 de 40 recargas distintas.
+- **DOS documentos en la R3, no tres** (la autora, 2026-12-16). Su techo son **10
+  parejas** (todas las de 5 funciones). No decir que tiene variedad de sobra.
+- **El sello se queda A LA VISTA 850 ms antes de que entre el siguiente expediente**
+  (`J9_L10T8_POSADO`). ⚠ Por eso el documento abierto es **estado** (`activo`) y no se
+  deduce de los sellos puestos: dedujéndolo, el papel cambiaba en el mismo instante del
+  sello y el chico nunca veía el suyo caer. Lo pidió la autora: *"cuando selecciono que
+  se vaya el sello a donde dice aquí va el sello y pase al siguiente documento"*.
+- **La tinta del sello es ÁMBAR, no roja.** Un sello rojo antes de ¡VERIFICAR! se lee
+  como *"esto está mal"*, y nada puede juzgar antes de verificar.
+- **LA PATA ES ESTRECHA (60 px) Y EL TEXTO SE QUEDA EN EL TABLÓN.** La primera versión
+  metía la definición entera dentro de la pata, así que la pata medía 103 y cuatro patas
+  de 103 ocupan la fila completa: la mesa parecía una barra con cuatro cajas debajo. La
+  autora lo cortó (*"no parece mesa"*). Ahora la pata solo lleva **el nombre**, hay
+  **voladizo** del mesón a los lados, **suelo** que no gira con la mesa, y la definición
+  se lee en el tablón.
+- **EL TABLÓN COLOCADO NO SE VA DE LA BANDEJA**: se queda en ámbar con la pastilla de a
+  qué pata fue (*→ POBLACIÓN*). Antes desaparecía y la mitad de abajo quedaba en ranuras
+  vacías — *"cuando ya ubico los tablones queda abajo todo vacío y feo"*. Así la bandeja
+  mide **siempre lo mismo y llena**, y además se puede repasar lo elegido.
+- **Al verificar NO se estira nada.** Hubo una versión en que la bandeja desaparecía y
+  las patas crecían hasta 314: la autora la rechazó (*"cuando se verifica se extienden
+  las patas hasta abajo, esto peor, está más feo"*). El revelado va en la pata (✓ / ✗) y
+  en el tablón (*✓ POBLACIÓN* / *✗ iba en TERRITORIO*).
+- **El mesón es NOGAL OSCURO y los tablones PINO CLARO.** Iban del mismo color y no se
+  distinguían (*"el color del mesón no me agrada, hazlo diferente al de los tablones"*).
+- **La COLUMNA entera (113 px) recibe el tablón, no la pata visible (60 px)**: apuntar a
+  60 px es incómodo. La pata que se ve es solo el dibujo.
+- **UN TABLÓN COLOCADO SE PUEDE LLEVAR A OTRA PATA**, y si esa está ocupada **las dos se
+  intercambian** — lo mismo que el Libro 4 · Tema 3. Lo pidió la autora el 2026-12-16
+  (*"si quiero arrastrar entre patas luego de que lo coloqué se debe poder"*). Soltarlo
+  fuera de la mesa lo deja sin colocar. ⚠ Lo vigila `e2e-l10t8.js` yendo y volviendo
+  (así la partida perfecta queda como estaba), **calibrado en rojo**: con el gesto
+  desactivado canta *"arrastrar de pata a pata NO intercambia"*.
+- **La pastilla del tablón colocado va en ÁMBAR SÓLIDO** (`#d79a2b`, letra oscura) y dice
+  *EN POBLACIÓN*. Translúcida sobre el pino claro no se notaba cuál ya estaba puesto.
+- **El botón de sacar NO va en la pata**: en 60 px de ancho era diminuto y feo (*"esas ✕
+  que tenemos en las patas están bien feas"*). Va en la bandeja, al lado de la pastilla,
+  donde hay sitio para que sea un botón de verdad. ⚠ Tocar el tablón entero ya **no**
+  lo saca: se quitaba sin querer al intentar leerlo.
+- **Las franjas de la R2 llevan SEIS ranuras cada una**, llenas o no. Vacías eran dos
+  cajones enormes con un rótulo flotando en medio. Las ranuras son además lo que se
+  enciende en **celeste** mientras el dedo apunta.
+- **La cinta vacía se queda en una banda fina (30 px) y las franjas se reparten lo que
+  suelta**: un rectángulo grande y vacío en medio se ve feo, y el tablero mide igual.
+  Mientras se juega, vacía dice *"ya puedes verificar"* en ámbar — el hueco que se vacía
+  no se queda mudo.
+- **Fuera a propósito:** las fotos del libro (banderas de la ONU y el Palacio de
+  Carondelet: edificios y personas reales), el QR, la encuesta del cuaderno p. 88, la
+  Actividad IA y la coevaluación — todas de respuesta abierta.
+
+### ⚠ El bundle pasó de 500 KB y Babel avisa por consola
+
+Al entrar el Tema 8, el `<script babel>` cruzó los 500 KB y Babel escribe
+`[BABEL] Note: The code generator has deoptimised the styling…`. **No rompe nada** —es
+un aviso de rendimiento del compilador en el navegador—, pero las sondas lo contaban
+como error de consola y ponían en rojo **los seis temas**, no solo el nuevo. Está
+filtrado en los `e2e-*.js`. ⚠ Si algún día el juego va lento al abrir, este aviso es el
+sitio por donde empezar a mirar.
+
+### 🐛 La escala del arrastre se calculaba con 452, no con 470
+
+El contenedor de una ronda ocupa **el carril entero (470)**, no el ancho de sus bloques
+(452). Las dos rondas de arrastre dividían por 452 al pasar de píxeles de pantalla a
+lógicos, así que **el tablón en la mano iba un 4 % desviado** del dedo. Hay una constante
+`J9_L10T8_CARRIL = 470` para que no vuelva a confundirse.
+
+### Tres defectos que solo salieron MIRANDO las capturas
+
+Las sondas estaban en verde en los tres casos:
+
+- **La bandeja de la R1 era media pantalla de cajas vacías** que decían *"tablón
+  colocado"*. Dos intentos más tarde (ranuras mudas, y la bandeja desapareciendo al
+  verificar) la autora siguió sin darlo por bueno: lo que funcionó fue **dejar el tablón
+  dentro de la bandeja** con su pastilla de destino.
+- **La cuarta ficha de la R2 se salía cortada** de la franja: con 146 × 64 no caben dos
+  filas. Pasaron a **140 × 52, tres por fila**, que es lo que hace falta para que las
+  seis quepan en un solo lado.
+- **El sellero de la R3 se partía 2 + 2 + 1**: tres sellos de 146 suman 454 sobre 452 y
+  el flex los bajaba de fila. Con **142** caben los tres.
+- Y uno más, al empujar: **la ficha se cortaba al salir de la cinta**, que recorta por
+  dentro. La cinta pasa a `overflow: visible` mientras dura el arrastre.
+
+### QA del tema
+
+Las tres rondas usan **426 · 408 · 395** de 462, y la variedad, medida en **40
+recargas**, da **39 · 35 · 9** ejercicios distintos, sin repetir nunca el anterior.
+
+### Ilustraciones: ninguna, y es a propósito
+
+Las tres rondas son de **madera, papel y tinta**: lo que hay que leer son frases del
+libro, y una imagen al lado competiría con el texto. La autora ofreció generarlas
+(2026-12-16) y se le dijo que no hacían falta.
+
 ## QA
 
 ```bash
+node .planning/e2e-l10t2.js         # Libro 10 T2: 10/10, fallada, inicial/jugado/revelado caben
+node .planning/variedad-l10t2.js    # Libro 10 T2: recargar no repite el ejercicio anterior
+node .planning/fotos-l10t2.js       # Libro 10 T2: nueve capturas para MIRARLAS
+node .planning/e2e-l10t8.js         # Libro 10 T8: 10/10, fallada, encuadre, revelado, no encoge
+node .planning/variedad-l10t8.js    # Libro 10 T8: recargar no repite el ejercicio anterior
+node .planning/fotos-l10t8.js       # Libro 10 T8: capturas de las tres rondas, para MIRARLAS
 node .planning/e2e-l9t3.js          # Libro 9 T3: 10/10, fallada, encuadre, revelado, no encoge
 node .planning/variedad-l9t3.js     # Libro 9 T3: recargar no repite el ejercicio anterior (40 tiradas)
 node .planning/fluidez-l9t3.js      # Libro 9 T3 R2: el paseo no va a tirones
@@ -1402,3 +1547,112 @@ solo en uno sin que el juego cambie de ritmo a mitad de partida.
 - **Nada de texto debajo del ejercicio.**
 - Salir y reiniciar, siempre con modal.
 - Sin jerga: las cosas se llaman como las llama el chico.
+
+## Libro 10 · Tema 2 — "Países desarrollados y en vías de desarrollo"
+
+**14 años · `id: l10-t2` · D.C.D. CS.4.1.59 · libro pp. 146-148 · cuaderno pp. 113-114.**
+Segundo de los dos del Libro 10 (el primero, `l10-t8` "Estado y gobierno", lo hizo una
+sesión paralela el mismo día). Las tres mecánicas se le enseñaron a la autora como
+bocetos ASCII el 2026-12-16 y respondió **«me gustan todas»**, así que las tres se
+quedaron, una por cada bloque del tema y **en el orden del libro**.
+
+| # | Ronda | Mano | Banco → reparte | ⭐ |
+|---|---|---|---|---|
+| R1 | La grúa del despegue | **apilar** la etapa en su piso | 10 parejas de pisos regalados → 1 | 3 |
+| R2 | Las dos caras de la moneda | **tocar** un rasgo y **tocar** su contrario | 8 pares → 3 | 3 |
+| R3 | La ruta del cargamento | **conducir la grúa** y soltar sobre el muelle | 8 cargamentos → 3 | 3 |
+
+3 + 3 + 3 = **9 crudas**; el motor escala y una partida perfecta da **10 ⭐**.
+
+### ⚠ EL CHOQUE DE MANOS CON EL TEMA 1 (la R3 ya se cambió; la R1 NO)
+
+La regla del juego es que **dentro de un libro no se repite una sola mano**, y el Tema 1
+se estaba construyendo a la vez en otra sesión, así que no se pudo comprobar antes.
+Comprobado al terminar, **chocan**:
+
+| | Tema 1 (`l10-t8`) | Tema 2 (`l10-t2`) |
+|---|---|---|
+| R1 | meter el tablón a presión en la pata | **apilar la etapa en el piso** |
+| R2 | empujar arriba / abajo | tocar un rasgo y su contrario |
+| R3 | estampar el sello | conducir la grúa y soltar |
+
+Desnudas, *meter el tablón*, *apilar la etapa* y *lanzar la caja* eran **la misma mano**:
+agarrar una pieza y soltarla en un sitio.
+
+✅ **La R3 se cambió el 2026-12-16, a eleccion de la autora.** Ya no se transporta la
+caja: **se conduce la grúa**. El cargamento cuelga de un cable, el carro corre por un
+raíl sobre los muelles y al soltar la caja CAE en el que tenga debajo. El respaldo a
+toques (tocar el muelle lleva la grúa hasta él) sigue ahí. Con eso, dentro de este tema
+las tres manos son distintas.
+
+⚠ **LO QUE SIGUE ABIERTO: la R1 de los dos temas.** *Meter el tablón en la pata* y
+*apilar la etapa en el piso* se siguen pareciendo. La autora decidió cambiar solo la R3;
+si alguna vez le suena repetido al jugar los dos temas seguidos, **lo que se cambia es
+esta R1**, no el contenido — como se hizo con la R2 y con la R3.
+
+### Decisiones que no hay que volver a abrir
+
+- **La semiperiferia SE VE pero nunca es la respuesta.** El libro dice que los
+  semiperiféricos "exportan bienes, herramientas y materiales al centro, mientras
+  importan bienes manufacturados de la periferia", y leída al pie de la letra esa frase
+  es confusa (lo normal sería al revés). Antes que jugar una ruta dudosa o corregir al
+  libro, se juega solo periferia ↔ centro. Su muelle lo dice: *"Aquí no atraca ningún
+  cargamento"*. Mismo criterio que el Vice prefecto del Libro 4.
+- **El gráfico de consumo de la p. 148 (×1,4 · ×1,9 · ×2,5 · ×4,1) NO se usa**: no dice
+  qué compara exactamente, así que rotularlo sería inventarlo (regla 10).
+- **El ejercicio 1 del cuaderno queda fuera**: es un test de a/b/c/d/e.
+- **La R2 no es clasificar en dos columnas**, que es lo que la autora rechaza en bloque:
+  pregunta por el **contrario exacto**, y hay rasgos de la misma columna como señuelo.
+- **La cara que enseña cada moneda se sortea.** Si arriba fuese siempre la de
+  "Desarrollados", se resolvería buscando lo negativo, sin leer.
+- **Los ocho cargamentos los pone el juego**, no el libro, y **no afirman ninguna cifra**.
+  Cada caja dice lo que es (*"troncos recién cortados"*, *"coche salido de la cadena de
+  montaje"*) y cada muelle lo que el libro dice de él: se resuelve leyendo (regla 18).
+- **Las tres cajas de la R3 nunca van todas al mismo muelle**: si no, se sueltan las tres
+  en el mismo sitio sin leer ninguna.
+
+### Lo que salió MIRANDO, con las sondas en verde
+
+Las medidas daban todo correcto mientras pasaba esto:
+
+- **El enunciado tapaba el bloque RONDA en la R1.** El contenido sumaba 511 px en un
+  carril de 462 y el flex lo desbordaba por arriba. Se arregló pasando la ciudad de
+  panel propio (102 px) a **fondo CSS de la torre** (0 px de alto). ⚠ Misma lección que
+  el mapa del juego-14: una imagen que solo ambienta va de fondo, no en un `<img>`.
+- **Las definiciones del libro se cortaban con puntos suspensivos**, y la ronda se
+  resuelve leyéndolas. Ahora van en dos líneas en el piso y en tres en la bandeja.
+
+### ⚠ Las dos lagunas que tenía la sonda (valen para cualquier tema)
+
+`e2e-l10t2.js` medía el encuadre **solo con la ronda jugada**, y así no veía ni esto:
+
+1. **El estado INICIAL**, con la bandeja llena, que es más alto: la R2 se salía **18 px**
+   y la R3 **88 px** nada más entrar.
+2. **El revelado**, que al repartirse otra vez crecía: la R2 llegaba a **467 de 462**.
+
+Las dos comprobaciones están ahora en la sonda y **las dos se probaron en rojo** antes de
+darlas por buenas. Si se añade un tema, que las lleve: medir solo el estado de en medio
+deja pasar los dos que la autora caza a ojo.
+
+### La variedad, medida
+
+En 14 recargas (`variedad-l10t2.js`): **10 · 14 · 14** repartos distintos, sin repetir
+nunca el anterior.
+
+⚠ La R1 empezó dando **5 de 14** porque sorteaba los dos pisos regalados por separado.
+Ahora sortea **la pareja entera** de un banco con las diez combinaciones (cap 9) y da las
+diez. Con bancos pequeños, sortear elemento a elemento convierte el reparto en una rueda.
+
+### Las ilustraciones (13)
+
+- **R1 — `assets/dev-1..5.jpg`** (16:9): el **mismo valle desde el mismo sitio** en las
+  cinco etapas, de aldea agraria a ciudad de consumo. Van de fondo de la torre con un
+  velo oscuro encima. A **640 × 360**.
+- **R3 — `assets/carg-*.jpg`** (1:1): café, cacao, cobre y madera (materias primas) y
+  tractor, brazo robot, automóvil y aparatos (ya fabricados). A **256 × 256**.
+
+Las generó la autora el 2026-12-16. Llegaron a 34 MB y se redujeron a **477 KB** con
+[`.planning/reducir-l10t2.ps1`](.planning/reducir-l10t2.ps1). Los originales **no están
+en el repo**. Las trece se comprobaron por **sha1** (las trece distintas) **y se miraron
+una por una**; ninguna lleva cara de persona ni marca comercial. Si falta un `.jpg`, esa
+ficha sale sin imagen y no se rompe nada; el e2e avisa de las 404.

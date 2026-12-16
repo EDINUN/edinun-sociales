@@ -5200,6 +5200,1776 @@ const L9T3_ROUNDS = [
     bubble: ["Arrastra la lupa y", "suéltala en el sitio", "que elijas."].join(String.fromCharCode(10)) },
 ];
 
+// ─────────────────────────────────────────────────────────────────────────────
+// LIBRO 10 · TEMA 8 — "Estado y gobierno"
+// D.C.D. CS.4.3.21 · libro pp. 111-112 · cuaderno pp. 87-88 · 14 años
+//
+// ⚠ EN EL LIBRO IMPRESO ESTE TEMA SE ROTULA "TEMA 8" Y ASI SE QUEDA EN LA
+//   CABECERA, pero va en el PRIMER boton del Libro 10 y su clave es `l10-t8`.
+//   El numero del libro no aparece en ninguna parte de la pantalla.
+//
+// Las tres mecanicas las eligio la autora una a una sobre bocetos ASCII
+// (2026-12-16): "a" para la R1, "la opcion b tambien me gusta" para la R2 y
+// "dale con el despacho de los sellos" para la R3.
+//   R1 EMPUJAR el tablon hacia arriba hasta la pata hueca que lo sostiene
+//   R2 EMPUJAR la ficha ARRIBA (se queda) o ABAJO (se va con el gobierno)
+//   R3 APRETAR el sello de la funcion sobre el documento
+//
+// ⚠ LAS TRES MANOS SON NUEVAS EN TODO EL JUEGO. Lo ya gastado: arrastrar a un
+//   sitio, tocar y elegir, girar, estirar, ordenar, trazar un cable, sacar de
+//   la mesa, repartir con + y −, colgar en la balanza, parar al que pasa y
+//   recorrer con la lupa. Meter a presion, empujar a dos sentidos y estampar
+//   no estaban.
+//
+// ⚠ DE DONDE SALE CADA COSA
+//   R1 — cuaderno p. 87, act. 1: los cuatro elementos del Estado (poblacion,
+//        territorio, gobierno, soberania) con las cuatro definiciones a/b/c/d
+//        TAL CUAL las escribe el cuaderno. No hay nada inventado: la mesa, las
+//        patas y los tablones son el envoltorio, el texto es del libro.
+//   R2 — libro p. 112: "el Estado es permanente y abarca todos los aspectos de
+//        la vida nacional, el gobierno es temporal"; "los gobiernos son
+//        pasajeros y el Estado no". Lo que se QUEDA son los elementos del
+//        Estado (p. 111) y sus instituciones; lo que SE VA son las cosas que
+//        el propio libro ata a un gobierno concreto: el presupuesto ANUAL, los
+//        planes de desarrollo, las politicas publicas que genera, las
+//        autoridades que designa y la consulta que convoca.
+//        ⚠ Cada ficha lleva escrito EN PANTALLA el dato que la decide
+//          ("anual", "nombrados por este gobierno"): la ronda se resuelve
+//          leyendo, sin saberse el tema de antes (regla 18).
+//   R3 — libro p. 111 y cuaderno p. 87, act. 2: las cinco funciones del Estado
+//        con su descripcion LITERAL. El documento no reescribe nada.
+//
+// ⚠ FUERA A PROPOSITO: las fotos del libro (banderas y Carondelet: edificios y
+//   personas reales), el QR, la encuesta del cuaderno p. 88 (respuesta
+//   abierta), la Actividad IA y la coevaluacion.
+
+const J9_L10T8_ENUN = {
+  width: 452, boxSizing: "border-box", padding: "7px 12px", borderRadius: 12,
+  border: "2.5px solid #4fd8ff", background: "rgba(5,25,45,0.55)",
+  fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13.5,
+  color: "#fff", textAlign: "center", lineHeight: 1.15,
+};
+const J9_L10T8_VERDE = "#7df0b4", J9_L10T8_ROJO = "#ff9a9a", J9_L10T8_AMBAR = "#f7d87a",
+  J9_L10T8_CELESTE = "#4fd8ff";
+// El papel y la madera: claros, con letra oscura, para que NUNCA se confundan
+// con los cuadros oscuros del resto del juego (leccion del Libro 9 · Tema 3).
+const J9_L10T8_PAPEL = "#f3ecdc", J9_L10T8_TINTA = "#17313f", J9_L10T8_MADERA = "#c8a16a";
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R1 — LA MESA DEL ESTADO · se EMPUJA el tablon dentro de la pata hueca
+// ═════════════════════════════════════════════════════════════════════════════
+// Los cuatro elementos del Estado, con la definicion LITERAL del cuaderno p. 87.
+const J9_L10T8_ELEMENTOS = [
+  { id: "poblacion", nombre: "POBLACIÓN", e: "👥",
+    def: "Ningún Estado existe sin población e instituciones." },
+  { id: "territorio", nombre: "TERRITORIO", e: "🗺️",
+    def: "Todos los Estados tienen un territorio y fronteras que delimitan su área de soberanía." },
+  { id: "gobierno", nombre: "GOBIERNO", e: "🏛️",
+    def: "Los Estados deben tener instituciones firmes y duraderas que gestionen la vida social, con autoridades que ejerzan la administración basados en las leyes." },
+  { id: "soberania", nombre: "SOBERANÍA", e: "👑",
+    def: "Autonomía para tomar sus propias decisiones sin injerencia de otros Estados." },
+];
+
+const J9_L10T8_R1_KEY = "j9-l10t8-r1";
+// ⚠ EL CARRIL DE LA RONDA MIDE 470, NO 452: el contenedor ocupa el carril
+//   entero, asi que pasar de pixeles de pantalla a logicos se hace con 470.
+//   Dividiendo por 452 el tablon en la mano iba un 4 % desviado.
+const J9_L10T8_CARRIL = 470;
+// ⚠ LA PATA ES ESTRECHA Y EL TEXTO SE QUEDA EN EL TABLON (2026-12-16).
+//   Antes la pata llevaba la definicion entera, asi que tenia que medir 103 de
+//   ancho: cuatro patas de 103 ocupan la fila completa y la mesa parecia una
+//   barra con cuatro cajas debajo. La autora lo corto: "no parece mesa".
+//   Ahora la pata solo lleva el NOMBRE del elemento (60 px), hay voladizo del
+//   meson a los lados, suelo y sombra, y la definicion se lee en el tablon.
+const J9_L10T8_MESA_W = 452, J9_L10T8_MESON_H = 38;
+const J9_L10T8_PATA_W = 60, J9_L10T8_PATA_H = 120, J9_L10T8_COL_W = 113;
+const J9_L10T8_SUELO_H = 10;
+const J9_L10T8_TABLON_H = 46, J9_L10T8_TABLON_GAP = 6;
+// El meson es NOGAL OSCURO y los tablones PINO CLARO: la autora pidio que no
+// fueran del mismo color ("el color del meson no me agrada, hazlo diferente").
+const J9_L10T8_NOGAL = "linear-gradient(180deg,#6b4a2a,#3f2a16)";
+const J9_L10T8_PINO = "linear-gradient(180deg,#e9d0a6,#cda876)";
+
+// Los cuatro elementos se reparten SIEMPRE (son cuatro y son cuatro patas): la
+// variedad esta en el orden de las patas y de los tablones. Se guarda la firma
+// del reparto anterior para no repetirlo al recargar.
+function j9L10T8R1Build() {
+  let prev = "";
+  try { prev = localStorage.getItem(J9_L10T8_R1_KEY) || ""; } catch (e) {}
+  let patas = J9_L10T8_ELEMENTOS, tablones = J9_L10T8_ELEMENTOS, firma = "";
+  for (let i = 0; i < 30; i++) {
+    patas = j9Shuffle(J9_L10T8_ELEMENTOS);
+    tablones = j9Shuffle(J9_L10T8_ELEMENTOS);
+    firma = patas.map((p) => p.id).join(",") + "|" + tablones.map((t) => t.id).join(",");
+    if (firma !== prev) break;
+  }
+  try { localStorage.setItem(J9_L10T8_R1_KEY, firma); } catch (e) {}
+  return { patas: patas, tablones: tablones };
+}
+
+function L10T8R1Mesa({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L10T8R1Build);
+  const [puestos, setPuestos] = useStateG({});     // { idPata: idTablon }
+  const [verificado, setVerificado] = useStateG(false);
+  const [llevando, setLlevando] = useStateG(null); // tablon en la mano
+  const [origen, setOrigen] = useStateG(null);     // de que pata salio, si salio de una
+  const [punta, setPunta] = useStateG(null);       // donde esta la mano, en local
+  const [sobre, setSobre] = useStateG(null);       // pata bajo la mano
+  const cajaRef = useRefG(null);
+  const pataRef = useRefG({});
+
+  const colocados = Object.keys(puestos).map((k) => puestos[k]);
+  const lleno = colocados.length >= 4;
+  const aciertos = Object.keys(puestos).filter((k) => puestos[k] === k).length;
+  const pataDe = (idTablon) => Object.keys(puestos).filter((k) => puestos[k] === idTablon)[0] || null;
+  const nom = (id) => J9_L10T8_ELEMENTOS.filter((x) => x.id === id)[0].nombre;
+
+  useEffectG(() => { listo(verificado || lleno ? null : "aún faltan patas por calzar"); }, [puestos, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && colocados.length > 0, fn: () => setPuestos({}) });
+  }, [puestos, verificado]);
+
+  function aLocal(e) {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    if (!r || !r.width) return null;
+    const k = r.width / J9_L10T8_CARRIL;
+    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+  }
+  function bajar(e, id) {
+    if (verificado || pataDe(id)) return;
+    e.preventDefault();
+    setLlevando(id);
+    const p = aLocal(e); if (p) setPunta(p);
+  }
+  function sacar(idPata) {
+    if (verificado) return;
+    setPuestos((p) => { const c = Object.assign({}, p); delete c[idPata]; return c; });
+  }
+  // ⚠ UN TABLON COLOCADO SE PUEDE LLEVAR A OTRA PATA (la autora, 2026-12-16).
+  //   Sale de su pata en cuanto se agarra; si se suelta fuera, se queda sin
+  //   colocar, y si cae en una pata ocupada, LAS DOS SE INTERCAMBIAN (es lo
+  //   que ya hace el Libro 4 · Tema 3).
+  function bajarDePata(e, idPata) {
+    if (verificado || !puestos[idPata]) return;
+    e.preventDefault(); e.stopPropagation();
+    const tab = puestos[idPata];
+    setLlevando(tab); setOrigen(idPata);
+    sacar(idPata);
+    const p = aLocal(e); if (p) setPunta(p);
+  }
+
+  useEffectG(() => {
+    function cual(e) {
+      const ids = Object.keys(pataRef.current);
+      for (let i = 0; i < ids.length; i++) {
+        const h = pataRef.current[ids[i]];
+        if (!h) continue;
+        const r = h.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return ids[i];
+      }
+      return null;
+    }
+    function mover(e) {
+      if (!llevando) return;
+      const p = aLocal(e); if (p) setPunta(p);
+      const id = cual(e);
+      // La pata ocupada tambien se enciende: ahi se intercambian.
+      setSobre(id || null);
+    }
+    function soltar(e) {
+      if (!llevando) return;
+      const id = cual(e);
+      const tablon = llevando, org = origen;
+      setLlevando(null); setOrigen(null); setPunta(null); setSobre(null);
+      if (!id) return;                       // fuera de la mesa: se queda suelto
+      setPuestos((p) => {
+        const c = Object.assign({}, p);
+        const ocupaba = c[id];
+        c[id] = tablon;
+        if (ocupaba && org && ocupaba !== tablon) c[org] = ocupaba;
+        return c;
+      });
+    }
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+    return () => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+    };
+  }, [llevando, origen, puestos, verificado]);
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const n = Object.keys(puestos).filter((k) => puestos[k] === k).length;
+    setTimeout(() => {
+      onSolve(n === 4, {
+        emoji: "🪑", a: "¿Sobre qué cuatro cosas se sostiene un Estado?",
+        userAnswer: datos.patas.map((p) => nom(p.id) + " ← " + (puestos[p.id] ? nom(puestos[p.id]) : "sin calzar")).join(" · "),
+        correctAnswer: "Cada definición bajo su propio elemento",
+      }, n);
+    }, 1500);
+  }
+  verifyRef.current = verificar;
+
+  // La mesa esta coja mientras le FALTEN tablones; en cuanto estan los cuatro se
+  // endereza, acierte o no (lo pidio la autora: "cuando ya coloco las opciones debe
+  // verse recto"). Al verificar se vence hacia la primera pata mal calzada.
+  // (!) Enderezarse no es un veredicto: dice "ya no falta ninguno", no "estan bien".
+  const calzadas = datos.patas.filter((p) => puestos[p.id]).length;
+  let giro = calzadas === 4 ? 0 : -1.4;
+  if (verificado) giro = aciertos === 4 ? 0 : (datos.patas.findIndex((p) => puestos[p.id] !== p.id) < 2 ? -2.2 : 2.2);
+
+  return (
+    <div ref={cajaRef} style={{ position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, userSelect: "none" }}>
+      <style>{"@keyframes j9l10t8Coja{0%{transform:rotate(-1.4deg)}50%{transform:rotate(-0.6deg)}100%{transform:rotate(-1.4deg)}}"}</style>
+      <div data-qa="enunciado" style={J9_L10T8_ENUN}>¿Sobre qué cuatro cosas se sostiene un Estado?</div>
+
+      {/* LA MESA — meson con voladizo, cuatro patas estrechas y su suelo. */}
+      <div style={{ width: J9_L10T8_MESA_W, position: "relative" }}>
+        <div data-qa="mesa" data-derecha={verificado && aciertos === 4 ? "1" : "0"}
+          style={{
+            transformOrigin: "50% 100%", transform: "rotate(" + giro + "deg)",
+            transition: verificado ? "transform 900ms cubic-bezier(.34,1.3,.64,1)" : "none",
+            animation: verificado ? "none" : "j9l10t8Coja 2.6s ease-in-out infinite",
+          }}>
+          {/* El meson: nogal oscuro, con el canto mas oscuro por debajo. */}
+          <div style={{
+            height: J9_L10T8_MESON_H, borderRadius: "7px 7px 3px 3px", boxSizing: "border-box",
+            background: J9_L10T8_NOGAL, borderTop: "2px solid #8a6134",
+            borderBottom: "6px solid #2a1a0c",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            boxShadow: "0 5px 14px rgba(0,0,0,0.5)",
+          }}>
+            <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 17, letterSpacing: 6, color: "#f0dcb8" }}>EL ESTADO</span>
+          </div>
+          {/* Las cuatro patas. ⚠ La COLUMNA entera (113 px) es la que recibe el
+              tablon: la pata que se ve mide 60 y apuntar a 60 px es incomodo. */}
+          <div style={{ display: "flex" }}>
+            {datos.patas.map((p) => {
+              const dentro = puestos[p.id];
+              const bien = verificado && dentro === p.id;
+              const mal = verificado && dentro && dentro !== p.id;
+              const borde = bien ? J9_L10T8_VERDE : mal ? J9_L10T8_ROJO
+                : sobre === p.id ? J9_L10T8_CELESTE : dentro ? J9_L10T8_AMBAR : "rgba(255,255,255,0.3)";
+              return (
+                <div key={p.id} ref={(el) => { pataRef.current[p.id] = el; }} data-qa="pata" data-pata={p.id}
+                  data-dentro={dentro || ""}
+                  onPointerDown={(e) => bajarDePata(e, p.id)}
+                  style={{
+                    width: J9_L10T8_COL_W, height: J9_L10T8_PATA_H, display: "flex", justifyContent: "center",
+                    touchAction: "none", cursor: !verificado && dentro ? "grab" : "default",
+                  }}>
+                  <div style={{
+                    position: "relative", width: J9_L10T8_PATA_W, height: "100%", boxSizing: "border-box",
+                    borderRadius: "0 0 5px 5px", border: "2px solid " + borde, borderTop: "none",
+                    background: dentro ? J9_L10T8_PINO : "rgba(0,0,0,0.42)",
+                    boxShadow: sobre === p.id ? "0 0 0 3px rgba(79,216,255,0.45)" : "none",
+                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
+                    padding: "3px 2px",
+                  }}>
+                    <span style={{ fontSize: 14, lineHeight: 1, opacity: dentro ? 0.9 : 0.75 }}>{p.e}</span>
+                    <span style={{
+                      fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 8.5,
+                      color: dentro ? "#4a2f12" : "#fff", lineHeight: 1.05, textAlign: "center",
+                    }}>{p.nombre}</span>
+                    {bien ? (
+                      <span data-qa="bien" style={{ fontSize: 13, fontWeight: 900, color: "#1f9d57", lineHeight: 1 }}>✓</span>
+                    ) : mal ? (
+                      <span data-qa="revelado" style={{ fontSize: 13, fontWeight: 900, color: "#b32d1e", lineHeight: 1 }}>✗</span>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {/* EL SUELO no gira con la mesa: el suelo es el suelo. */}
+        <div style={{
+          height: J9_L10T8_SUELO_H, borderRadius: 3, marginTop: 2,
+          background: "linear-gradient(180deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15))",
+          borderTop: "1.5px solid rgba(255,255,255,0.14)",
+        }} />
+      </div>
+
+      {/* LA BANDEJA. ⚠ EL TABLON COLOCADO NO SE VA DE AQUI: se queda en ambar
+          con la pastilla de a que pata fue. Antes desaparecia y la mitad de
+          abajo quedaba en ranuras vacias — "queda abajo todo vacío y feo"
+          (la autora, 2026-12-16). Asi la bandeja mide siempre lo mismo, llena,
+          y ademas se puede repasar lo elegido antes de verificar. */}
+      <div data-qa="bandeja" style={{ width: J9_L10T8_MESA_W, display: "flex", flexDirection: "column", gap: J9_L10T8_TABLON_GAP }}>
+        {datos.tablones.map((t) => {
+          const suPata = pataDe(t.id);
+          const bien = verificado && suPata === t.id;
+          const mal = verificado && suPata && suPata !== t.id;
+          return (
+            <div key={t.id} data-qa="tablon" data-tablon={t.id} data-puesto={suPata || ""}
+              onPointerDown={(e) => bajar(e, t.id)}
+              style={{
+                height: J9_L10T8_TABLON_H, borderRadius: 7, boxSizing: "border-box",
+                background: J9_L10T8_PINO,
+                border: "2px solid " + (bien ? J9_L10T8_VERDE : mal ? J9_L10T8_ROJO : suPata ? J9_L10T8_AMBAR : "#8a6134"),
+                padding: "3px 8px", display: "flex", alignItems: "center", gap: 8,
+                cursor: verificado ? "default" : suPata ? "pointer" : "grab", touchAction: "none",
+                opacity: llevando === t.id ? 0.35 : 1,
+                boxShadow: "0 2px 5px rgba(0,0,0,0.4)",
+              }}>
+              <span style={{ flex: 1, textAlign: "center", fontSize: 10.5, fontWeight: 800, color: "#3b2510", lineHeight: 1.14 }}>{t.def}</span>
+              {suPata ? (
+                bien ? (
+                  <span data-qa="bien" style={{ flex: "0 0 104px", textAlign: "center", padding: "3px 4px", borderRadius: 5, background: "rgba(31,157,87,0.18)", border: "1.5px solid #1f9d57", fontSize: 8.5, fontWeight: 900, color: "#15733f", lineHeight: 1.05 }}>
+                    {"✓ " + nom(t.id)}
+                  </span>
+                ) : mal ? (
+                  <span data-qa="revelado" style={{ flex: "0 0 104px", textAlign: "center", padding: "3px 4px", borderRadius: 5, background: "rgba(179,45,30,0.12)", border: "1.5px solid #b32d1e", fontSize: 8.5, fontWeight: 900, color: "#b32d1e", lineHeight: 1.05 }}>
+                    {"✗ iba en " + nom(t.id)}
+                  </span>
+                ) : (
+                  <span style={{ flex: "0 0 104px", display: "flex", alignItems: "center", gap: 5 }}>
+                    <span data-qa="puesto" style={{
+                      flex: 1, textAlign: "center", padding: "4px 4px", borderRadius: 999,
+                      background: "#d79a2b", border: "1.5px solid #8a6134",
+                      fontSize: 8.5, fontWeight: 900, color: "#2a1d06", lineHeight: 1.05,
+                      boxShadow: "0 1px 3px rgba(0,0,0,0.35)",
+                    }}>{"EN " + nom(suPata)}</span>
+                    <span data-qa="quitar" title="Sacar el tablón de la pata"
+                      onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); sacar(suPata); }}
+                      style={{
+                        flex: "0 0 19px", height: 19, borderRadius: "50%",
+                        background: "#3f2a16", border: "1.5px solid #8a6134", color: "#f0dcb8",
+                        fontSize: 10, fontWeight: 900, lineHeight: "16px", textAlign: "center",
+                        cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,0.35)",
+                      }}>✕</span>
+                  </span>
+                )
+              ) : (
+                <span style={{ flex: "0 0 104px", textAlign: "center", fontSize: 8.5, fontWeight: 800, color: "rgba(59,37,16,0.45)", lineHeight: 1.05 }}>
+                  {verificado ? "no se usó" : "sin colocar"}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* El tablon en la mano, en coordenadas LOCALES: escala con el lienzo. */}
+      {llevando && punta ? (
+        <div data-qa="en-mano" style={{
+          position: "absolute", left: punta.x - J9_L10T8_MESA_W / 2, top: punta.y - J9_L10T8_TABLON_H / 2,
+          width: J9_L10T8_MESA_W, height: J9_L10T8_TABLON_H, borderRadius: 7, boxSizing: "border-box",
+          background: "linear-gradient(180deg,#f3dfbc,#dcbd8c)", border: "2px solid " + J9_L10T8_CELESTE,
+          padding: "3px 10px", display: "flex", alignItems: "center", justifyContent: "center",
+          textAlign: "center", fontSize: 10.5, fontWeight: 800, color: "#3b2510", lineHeight: 1.14,
+          pointerEvents: "none", zIndex: 6, boxShadow: "0 6px 16px rgba(0,0,0,0.55)",
+        }}>{J9_L10T8_ELEMENTOS.filter((x) => x.id === llevando)[0].def}</div>
+      ) : null}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R2 — EL RELEVO · se EMPUJA arriba (se queda) o abajo (se va)
+// ═════════════════════════════════════════════════════════════════════════════
+// ⚠ Cada ficha lleva EN PANTALLA la palabra que la decide. Sin esa linea la
+//   ronda se resolveria adivinando, y eso esta prohibido (regla 18).
+const J9_L10T8_QUEDAN = [
+  { id: "territorio", nombre: "El territorio", e: "🗺️", pista: "y las fronteras del país" },
+  { id: "poblacion", nombre: "La población", e: "👥", pista: "la gente que vive en el país" },
+  { id: "soberania", nombre: "La soberanía", e: "👑", pista: "decidir sin injerencia de otros Estados" },
+  { id: "instituciones", nombre: "Las instituciones del Estado", e: "🏛️", pista: "firmes y duraderas" },
+  { id: "constitucion", nombre: "La Constitución y las leyes", e: "📜", pista: "lo que todos deben cumplir" },
+  { id: "funciones", nombre: "Las cinco funciones del Estado", e: "⚖️", pista: "Ejecutiva, Legislativa, Judicial…" },
+];
+const J9_L10T8_SE_VAN = [
+  { id: "presupuesto", nombre: "El presupuesto", e: "💰", pista: "anual: se elabora cada año" },
+  { id: "autoridades", nombre: "Las autoridades designadas", e: "👔", pista: "nombradas por este gobierno" },
+  { id: "plan", nombre: "El plan de desarrollo", e: "📋", pista: "las metas que fijó este gobierno" },
+  { id: "politicas", nombre: "Las políticas públicas", e: "📝", pista: "las que genera este gobierno" },
+  { id: "consulta", nombre: "La consulta convocada", e: "🗳️", pista: "la convocó este gobierno" },
+];
+
+const J9_L10T8_R2_KEY_Q = "j9-l10t8-r2q", J9_L10T8_R2_KEY_V = "j9-l10t8-r2v";
+const J9_L10T8_R2_W = 452, J9_L10T8_FRANJA_H = 138, J9_L10T8_CINTA_H = 84;
+// ⚠ TRES POR FILA Y DOS FILAS: una franja tiene que poder quedarse con LAS
+//   SEIS fichas (el chico puede mandarlas todas arriba). Con 146 x 64 la
+//   cuarta se salia por abajo, cortada por la mitad.
+const J9_L10T8_FICHA_W = 140, J9_L10T8_FICHA_H = 52;
+// La cinta vacia se queda en una banda fina y las franjas se reparten lo que
+// suelta: un rectangulo grande y vacio en medio se ve feo.
+const J9_L10T8_CINTA_MIN = 30;
+
+function j9L10T8R2Build() {
+  // 6 → 3 con cap 2 (deja 4 candidatos: nunca exactamente los 3 que se reparten).
+  const iq = j9PickIdx(J9_L10T8_QUEDAN, 3, J9_L10T8_R2_KEY_Q);
+  j9Commit(J9_L10T8_R2_KEY_Q, iq, 2);
+  // 5 → 3 con cap 1 (deja 4 candidatos).
+  const iv = j9PickIdx(J9_L10T8_SE_VAN, 3, J9_L10T8_R2_KEY_V);
+  j9Commit(J9_L10T8_R2_KEY_V, iv, 1);
+  const q = iq.map((i) => Object.assign({}, J9_L10T8_QUEDAN[i], { queda: true }));
+  const v = iv.map((i) => Object.assign({}, J9_L10T8_SE_VAN[i], { queda: false }));
+  return j9Shuffle(q.concat(v));
+}
+
+function L10T8R2Relevo({ onSolve, verifyRef, onClear, listo }) {
+  const [orden] = useStateG(j9L10T8R2Build);
+  const [puestos, setPuestos] = useStateG({});     // { id: "arriba" | "abajo" }
+  const [verificado, setVerificado] = useStateG(false);
+  const [arrastre, setArrastre] = useStateG(null); // { id, dy }
+  const [mira, setMira] = useStateG(null);         // "arriba" | "abajo"
+  const cajaRef = useRefG(null);
+
+  const pendientes = orden.filter((f) => !puestos[f.id]);
+  const actual = pendientes.length ? pendientes[0] : null;
+  const lleno = pendientes.length === 0;
+  const ficha = (id) => orden.filter((f) => f.id === id)[0];
+  const aciertos = orden.filter((f) => puestos[f.id] === (f.queda ? "arriba" : "abajo")).length;
+
+  useEffectG(() => { listo(verificado || lleno ? null : "aún quedan cosas en la cinta"); }, [puestos, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && Object.keys(puestos).length > 0, fn: () => setPuestos({}) });
+  }, [puestos, verificado]);
+
+  function escala() {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    return r && r.width ? r.width / J9_L10T8_CARRIL : 1;
+  }
+  function bajar(e) {
+    if (verificado || !actual) return;
+    e.preventDefault();
+    setArrastre({ id: actual.id, y0: e.clientY, dy: 0 });
+  }
+  function colocar(id, donde) {
+    if (verificado) return;
+    setPuestos((p) => Object.assign({}, p, { [id]: donde }));
+  }
+
+  useEffectG(() => {
+    if (!arrastre) return;
+    function mover(e) {
+      const dy = (e.clientY - arrastre.y0) / escala();
+      setArrastre((a) => (a ? Object.assign({}, a, { dy: dy }) : a));
+      setMira(dy < -26 ? "arriba" : dy > 26 ? "abajo" : null);
+    }
+    function soltar() {
+      const dy = arrastre.dy;
+      const id = arrastre.id;
+      setArrastre(null); setMira(null);
+      if (dy < -26) colocar(id, "arriba");
+      else if (dy > 26) colocar(id, "abajo");
+    }
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+    return () => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+    };
+  }, [arrastre, verificado]);
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const n = orden.filter((f) => puestos[f.id] === (f.queda ? "arriba" : "abajo")).length;
+    setTimeout(() => {
+      onSolve(n === 6, {
+        emoji: "🚚", a: "¿Qué sigue en pie cuando cambia el gobierno?",
+        userAnswer: orden.map((f) => f.nombre + ": " + (puestos[f.id] === "arriba" ? "se queda" : "se va")).join(" · "),
+        correctAnswer: "Se quedan: " + orden.filter((f) => f.queda).map((f) => f.nombre).join(", ")
+          + ". Se van: " + orden.filter((f) => !f.queda).map((f) => f.nombre).join(", "),
+      }, Math.floor(n / 2));
+    }, 1600);
+  }
+  verifyRef.current = verificar;
+
+  function Ficha(f, donde) {
+    const bien = verificado && puestos[f.id] === (f.queda ? "arriba" : "abajo");
+    const mal = verificado && !bien;
+    const borde = bien ? J9_L10T8_VERDE : mal ? J9_L10T8_ROJO : J9_L10T8_AMBAR;
+    const fondo = bien ? "rgba(31,157,87,0.3)" : mal ? "rgba(192,57,43,0.3)" : "rgba(215,154,43,0.2)";
+    return (
+      <div key={f.id} data-qa="ficha-puesta" data-ficha={f.id} data-donde={donde}
+        onClick={() => { if (!verificado) colocar(f.id, donde === "arriba" ? "abajo" : "arriba"); }}
+        title={verificado ? "" : "Tócala para mandarla al otro lado"}
+        style={{
+          width: J9_L10T8_FICHA_W, height: J9_L10T8_FICHA_H, boxSizing: "border-box", borderRadius: 10,
+          border: "2px solid " + borde, background: fondo, padding: "3px 5px",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1,
+          textAlign: "center", cursor: verificado ? "default" : "pointer",
+        }}>
+        <span style={{ fontSize: 11, lineHeight: 1 }}>{f.e}</span>
+        <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, color: "#fff", lineHeight: 1.06 }}>{f.nombre}</span>
+        {verificado ? (
+          bien ? <span data-qa="bien" style={{ fontSize: 10, fontWeight: 900, color: J9_L10T8_VERDE, lineHeight: 1 }}>✓</span>
+            : <span data-qa="revelado" style={{ fontSize: 8, fontWeight: 900, color: J9_L10T8_ROJO, lineHeight: 1.05 }}>{f.queda ? "se quedaba" : "se iba"}</span>
+        ) : (
+          <span style={{ fontSize: 7.8, fontWeight: 700, color: "rgba(255,255,255,0.7)", lineHeight: 1.05 }}>{f.pista}</span>
+        )}
+      </div>
+    );
+  }
+
+  // La cinta se queda en banda fina cuando ya no pasa nada por ella, y las dos
+  // franjas se reparten lo que suelta: el tablero mide siempre igual.
+  const cintaH = (!actual || verificado) ? J9_L10T8_CINTA_MIN : J9_L10T8_CINTA_H;
+  const franjaH = J9_L10T8_FRANJA_H + Math.round((J9_L10T8_CINTA_H - cintaH) / 2);
+
+  // Seis sitios por franja: todas las fichas pueden acabar en el mismo lado.
+  function Ranuras(dentro, donde, apunta) {
+    const sitios = [];
+    for (let i = 0; i < 6; i++) sitios.push(dentro[i] || null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, justifyContent: "center" }}>
+        {sitios.map((f, i) => (f ? Ficha(f, donde) : (
+          <div key={"r" + i} data-qa="ranura" style={{
+            width: J9_L10T8_FICHA_W, height: J9_L10T8_FICHA_H, boxSizing: "border-box",
+            borderRadius: 10, border: "1.5px dashed " + (apunta ? J9_L10T8_CELESTE : "rgba(255,255,255,0.17)"),
+            background: apunta ? "rgba(79,216,255,0.1)" : "rgba(0,0,0,0.16)",
+          }} />
+        )))}
+      </div>
+    );
+  }
+
+  function Franja(donde) {
+    const arriba = donde === "arriba";
+    const dentro = orden.filter((f) => puestos[f.id] === donde);
+    const apunta = mira === donde;
+    return (
+      <div data-qa={arriba ? "se-queda" : "se-va"} style={{
+        width: J9_L10T8_R2_W, height: franjaH, boxSizing: "border-box", borderRadius: 12,
+        border: "2px " + (apunta ? "solid " + J9_L10T8_CELESTE : "dashed rgba(255,255,255,0.3)"),
+        background: apunta ? "rgba(79,216,255,0.14)" : "rgba(0,0,0,0.3)",
+        padding: "4px 7px", display: "flex", flexDirection: "column",
+        justifyContent: "center", gap: 4, overflow: "hidden",
+      }}>
+        {arriba ? null : Ranuras(dentro, donde, apunta)}
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+          fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11,
+          letterSpacing: 2, color: arriba ? J9_L10T8_CELESTE : J9_L10T8_AMBAR,
+        }}>
+          <span>{arriba ? "↑ SE QUEDA EN EL PAÍS" : "🚚 SE VA CON EL GOBIERNO ↓"}</span>
+        </div>
+        {arriba ? Ranuras(dentro, donde, apunta) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={cajaRef} style={{ position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, userSelect: "none" }}>
+      <div data-qa="enunciado" style={Object.assign({}, J9_L10T8_ENUN, { marginBottom: 2 })}>
+        ¿Qué sigue en pie cuando cambia el gobierno?
+      </div>
+      {Franja("arriba")}
+
+      {/* LA CINTA. Pasa una cosa cada vez; cuando no queda ninguna se ve vacia
+          pero NO desaparece, para que el tablero no cambie de alto. */}
+      <div data-qa="cinta" style={{
+        width: J9_L10T8_R2_W, height: cintaH, boxSizing: "border-box", borderRadius: 10,
+        border: "1.5px solid rgba(255,255,255,0.22)", background: "rgba(0,0,0,0.38)",
+        position: "relative", display: "flex", alignItems: "center", justifyContent: "center",
+        overflow: arrastre ? "visible" : "hidden", zIndex: arrastre ? 5 : 0,
+      }}>
+        <div style={{ position: "absolute", left: 8, right: 8, bottom: 6, height: 2, background: "rgba(255,255,255,0.12)" }} />
+        {actual && !verificado ? (
+          <div data-qa="en-cinta" data-ficha={actual.id} onPointerDown={bajar}
+            style={{
+              width: 250, boxSizing: "border-box", borderRadius: 11, padding: "5px 9px",
+              border: "2.5px solid " + (mira ? J9_L10T8_CELESTE : "rgba(255,255,255,0.5)"),
+              background: "rgba(5,25,45,0.9)", textAlign: "center",
+              transform: "translateY(" + (arrastre ? arrastre.dy : 0) + "px)",
+              cursor: "grab", touchAction: "none", position: "relative", zIndex: 6,
+              boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+            }}>
+            <div style={{ fontSize: 17, lineHeight: 1 }}>{actual.e}</div>
+            <div style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 12, color: "#fff", lineHeight: 1.1 }}>{actual.nombre}</div>
+            <div style={{ fontSize: 9, fontWeight: 700, color: J9_L10T8_AMBAR, lineHeight: 1.1 }}>{actual.pista}</div>
+          </div>
+        ) : (
+          <span data-qa="cinta-vacia" style={{ fontSize: 10, fontWeight: 800, color: verificado ? "rgba(255,255,255,0.4)" : J9_L10T8_AMBAR }}>
+            {verificado ? "el relevo ya pasó" : "ya puedes verificar"}
+          </span>
+        )}
+        {!verificado && actual ? (
+          <span data-qa="manito" style={{ position: "absolute", right: 16, fontSize: 22, lineHeight: 1, opacity: 0.85 }}>↕</span>
+        ) : null}
+      </div>
+
+      {Franja("abajo")}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R3 — EL DESPACHO DE LOS CINCO SELLOS · se APRIETA el sello sobre el documento
+// ═════════════════════════════════════════════════════════════════════════════
+// Las cinco funciones del Estado, con su descripcion LITERAL (libro p. 111 y
+// cuaderno p. 87, act. 2).
+const J9_L10T8_FUNCIONES = [
+  { id: "ejecutiva", nombre: "EJECUTIVA", corto: "Ejecutiva",
+    texto: "Administra el Estado, se ocupa del cumplimiento de la Constitución y las leyes, y genera políticas públicas." },
+  { id: "legislativa", nombre: "LEGISLATIVA", corto: "Legislativa",
+    texto: "Aprueba, reforma o deroga leyes; controla y fiscaliza al Ejecutivo." },
+  { id: "judicial", nombre: "JUDICIAL", corto: "Judicial",
+    texto: "Administra justicia, vela por el cumplimiento de la Constitución y las leyes, y sanciona a quienes las violan." },
+  { id: "electoral", nombre: "ELECTORAL", corto: "Electoral",
+    texto: "Organiza los procesos electorales y regula el funcionamiento de los partidos y movimientos políticos." },
+  { id: "transparencia", nombre: "TRANSPARENCIA Y CONTROL SOCIAL", corto: "Transparencia",
+    texto: "Promueve la participación y el control del uso de los bienes públicos." },
+];
+
+const J9_L10T8_R3_KEY = "j9-l10t8-r3";
+// ⚠ DOS documentos, no tres: lo pidio la autora el 2026-12-16. Con dos, la
+//   ronda vale 2 crudas y el tema reparte 4 + 3 + 2 = 9; el motor escala y la
+//   partida perfecta sigue dando 10 ⭐ clavadas.
+const J9_L10T8_DOCS = 2;
+// Lo que tarda el sello en quedarse a la vista antes de entrar el siguiente
+// expediente. Sin esta espera el documento cambiaba en el mismo instante y el
+// chico no llegaba a ver su propio sello.
+const J9_L10T8_POSADO = 850;
+const J9_L10T8_R3_W = 452, J9_L10T8_DOC_H = 214, J9_L10T8_SELLO_H = 52;
+
+function j9L10T8R3Build() {
+  // 5 → 3 con cap 1 (deja 4 candidatos; nunca exactamente los 3 del reparto).
+  // 5 → 2 con cap 2 (deja 3 candidatos; nunca exactamente los 2 del reparto).
+  const idx = j9PickIdx(J9_L10T8_FUNCIONES, J9_L10T8_DOCS, J9_L10T8_R3_KEY);
+  j9Commit(J9_L10T8_R3_KEY, idx, 2);
+  return idx.map((i) => J9_L10T8_FUNCIONES[i]);
+}
+
+function L10T8R3Sellos({ onSolve, verifyRef, onClear, listo }) {
+  const [docs] = useStateG(j9L10T8R3Build);
+  const [sellos, setSellos] = useStateG({});       // { nºdocumento: idFuncion }
+  const [verificado, setVerificado] = useStateG(false);
+  const [golpe, setGolpe] = useStateG(0);          // para la animacion del sello
+  // ⚠ El documento abierto es ESTADO, no se deduce de los sellos puestos: si
+  //   se dedujera, pasaria al siguiente en el mismo instante del sello y el
+  //   chico nunca veria el suyo caer en su sitio.
+  const [activo, setActivo] = useStateG(0);
+  const pasando = useRefG(null);
+
+  const puestos = Object.keys(sellos).length;
+  const lleno = puestos >= J9_L10T8_DOCS;
+  const aciertos = docs.filter((d, i) => sellos[i] === d.id).length;
+  const fun = (id) => J9_L10T8_FUNCIONES.filter((f) => f.id === id)[0];
+
+  useEffectG(() => { listo(verificado || lleno ? null : "aún faltan documentos por sellar"); }, [sellos, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && puestos > 0, fn: () => { setSellos({}); setActivo(0); } });
+  }, [sellos, verificado]);
+
+  function estampar(id) {
+    if (verificado || sellos[activo] || pasando.current) return;
+    setSellos((s) => Object.assign({}, s, { [activo]: id }));
+    setGolpe((g) => g + 1);
+    // El sello se queda a la vista y recien despues entra el siguiente.
+    if (activo < J9_L10T8_DOCS - 1) {
+      pasando.current = setTimeout(() => {
+        pasando.current = null;
+        setActivo((a) => Math.min(a + 1, J9_L10T8_DOCS - 1));
+      }, J9_L10T8_POSADO);
+    }
+  }
+  function borrar(i) {
+    if (verificado) return;
+    if (pasando.current) { clearTimeout(pasando.current); pasando.current = null; }
+    setSellos((s) => { const c = Object.assign({}, s); delete c[i]; return c; });
+    setActivo(i);
+  }
+  useEffectG(() => () => { if (pasando.current) clearTimeout(pasando.current); }, []);
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    const n = docs.filter((d, i) => sellos[i] === d.id).length;
+    setTimeout(() => {
+      onSolve(n === J9_L10T8_DOCS, {
+        emoji: "🗂️", a: "¿Qué función del Estado hace este trabajo?",
+        userAnswer: docs.map((d, i) => (sellos[i] ? fun(sellos[i]).corto : "sin sellar")).join(" · "),
+        correctAnswer: docs.map((d) => d.corto).join(" · "),
+      }, n);
+    }, 1500);
+  }
+  verifyRef.current = verificar;
+
+  const doc = docs[activo];
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, userSelect: "none" }}>
+      <style>{"@keyframes j9l10t8Golpe{0%{transform:rotate(-7deg) scale(2.1);opacity:0}55%{transform:rotate(-7deg) scale(0.93);opacity:1}100%{transform:rotate(-7deg) scale(1);opacity:1}}"}</style>
+      <div data-qa="enunciado" style={J9_L10T8_ENUN}>¿Qué función del Estado hace este trabajo?</div>
+
+      {!verificado ? (
+        <div data-qa="contador" style={{
+          width: J9_L10T8_R3_W, textAlign: "center", fontFamily: "var(--ed-font-display)",
+          fontWeight: 800, fontSize: 11, color: J9_L10T8_AMBAR,
+        }}>{"documento " + (activo + 1) + " de " + J9_L10T8_DOCS}</div>
+      ) : (
+        <div data-qa="contador" style={{
+          width: J9_L10T8_R3_W, textAlign: "center", fontFamily: "var(--ed-font-display)",
+          fontWeight: 800, fontSize: 11, color: "rgba(255,255,255,0.65)",
+        }}>{"los " + (J9_L10T8_DOCS === 2 ? "dos" : J9_L10T8_DOCS) + " documentos, de vuelta del despacho"}</div>
+      )}
+
+      {!verificado ? (
+        /* UN documento a la vez, grande y legible. */
+        <div data-qa="documento" data-doc={doc.id} style={{
+          position: "relative", width: J9_L10T8_R3_W, height: J9_L10T8_DOC_H, boxSizing: "border-box",
+          borderRadius: 6, background: J9_L10T8_PAPEL, border: "2px solid rgba(0,0,0,0.25)",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.45)", padding: "16px 22px",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10,
+        }}>
+          <div style={{
+            position: "absolute", top: 10, left: 14, fontSize: 9, fontWeight: 800,
+            letterSpacing: 2, color: "rgba(23,49,63,0.5)",
+          }}>EXPEDIENTE</div>
+          <div style={{
+            fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 18,
+            color: J9_L10T8_TINTA, lineHeight: 1.3, textAlign: "center",
+          }}>{"«" + doc.texto + "»"}</div>
+          {sellos[activo] ? (
+            <div key={golpe} data-qa="marca" onClick={() => borrar(activo)} title="Borrar el sello"
+              style={{
+                position: "absolute", right: 20, bottom: 16, padding: "5px 12px",
+                border: "3px double #8a5a1e", borderRadius: 5, color: "#8a5a1e",
+                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 12.5,
+                letterSpacing: 1, transform: "rotate(-7deg)", cursor: "pointer",
+                animation: "j9l10t8Golpe 320ms cubic-bezier(.3,1.5,.6,1)",
+                background: "rgba(215,154,43,0.14)", textAlign: "center", maxWidth: 210, lineHeight: 1.05,
+              }}>{fun(sellos[activo]).nombre}</div>
+          ) : (
+            <div data-qa="hueco-sello" style={{
+              position: "absolute", right: 20, bottom: 16, width: 150, height: 40,
+              border: "2px dashed rgba(23,49,63,0.28)", borderRadius: 5,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 9, fontWeight: 800, color: "rgba(23,49,63,0.45)",
+            }}>aquí va el sello</div>
+          )}
+        </div>
+      ) : (
+        /* AL REVELAR: los tres vuelven, en la MISMA caja y con el mismo alto. */
+        <div data-qa="documento" style={{ width: J9_L10T8_R3_W, height: J9_L10T8_DOC_H, display: "flex", gap: 7 }}>
+          {docs.map((d, i) => {
+            const bien = sellos[i] === d.id;
+            return (
+              <div key={d.id} data-qa="doc-revelado" data-doc={d.id} data-bien={bien ? "1" : "0"}
+                style={{
+                  flex: 1, boxSizing: "border-box", borderRadius: 6, background: J9_L10T8_PAPEL,
+                  border: "2.5px solid " + (bien ? "#1f9d57" : "#b32d1e"), padding: "8px 8px",
+                  display: "flex", flexDirection: "column", alignItems: "center",
+                  justifyContent: "center", gap: 8,
+                  boxShadow: "0 3px 9px rgba(0,0,0,0.4)",
+                }}>
+                <div style={{
+                  fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 10,
+                  letterSpacing: 1, color: bien ? "#1f9d57" : "#b32d1e",
+                }}>{bien ? "✓ TRAMITADO" : "✗ DEVUELTO"}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: J9_L10T8_TINTA, lineHeight: 1.22, textAlign: "center" }}>
+                  {"«" + d.texto + "»"}
+                </div>
+                <div data-qa="revelado" style={{
+                  width: "100%", boxSizing: "border-box", padding: "3px 4px", borderRadius: 4,
+                  border: "2px double " + (bien ? "#1f9d57" : "#b32d1e"),
+                  color: bien ? "#1f9d57" : "#b32d1e", textAlign: "center",
+                  fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 10.5, lineHeight: 1.1,
+                  transform: "rotate(-3deg)", maxWidth: 180,
+                }}>{sellos[i] ? fun(sellos[i]).nombre : "SIN SELLAR"}</div>
+                {!bien ? (
+                  <div style={{ fontSize: 10, fontWeight: 800, color: "#1f9d57", textAlign: "center", lineHeight: 1.1 }}>
+                    {"iba el de " + d.corto}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* EL SELLERO. Se queda puesto al revelar (la ronda no encoge), apagado. */}
+      <div data-qa="sellero" style={{ width: J9_L10T8_R3_W, display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+        {J9_L10T8_FUNCIONES.map((f, i) => {
+          // ⚠ 142 x 3 + 8 x 2 = 442 y caben tres en la fila. Con 146 sumaban
+          //   454 sobre 452 y el flex los partia en 2 + 2 + 1.
+          const usado = !verificado && sellos[activo] === f.id;
+          return (
+            <div key={f.id} data-qa="sello" data-sello={f.id}
+              onClick={() => estampar(f.id)}
+              style={{
+                width: i === 4 ? 292 : 142, height: J9_L10T8_SELLO_H, boxSizing: "border-box",
+                borderRadius: 7, border: "3px double " + (usado ? J9_L10T8_CELESTE : "rgba(255,255,255,0.45)"),
+                background: usado ? "rgba(79,216,255,0.16)" : "rgba(0,0,0,0.4)",
+                display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+                padding: "2px 6px", cursor: verificado || sellos[activo] ? "default" : "pointer",
+                opacity: verificado ? 0.4 : sellos[activo] && sellos[activo] !== f.id ? 0.45 : 1,
+                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11,
+                letterSpacing: 0.6, color: "#fff", lineHeight: 1.05,
+              }}>{f.nombre}</div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4 + 3 + 2 = 9 crudas; el motor escala y la partida perfecta da 10 ⭐.
+// ⚠ La R2 reparte SEIS fichas y vale 3: una estrella por cada dos aciertos.
+// ⚠ La R3 reparte DOS documentos y vale 2: una estrella por documento.
+const L10T8_ROUNDS = [
+  { C: L10T8R1Mesa, max: 4, verify: true, lento: true,
+    bubble: ["Arrastra cada tablón", "hasta una pata de", "la mesa."].join(String.fromCharCode(10)) },
+  { C: L10T8R2Relevo, max: 3, verify: true, lento: true,
+    bubble: ["Empuja arriba lo que", "se queda y abajo lo", "que se va."].join(String.fromCharCode(10)) },
+  { C: L10T8R3Sellos, max: 2, verify: true, lento: true,
+    bubble: ["Toca el sello que", "va en el documento."].join(String.fromCharCode(10)) },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LIBRO 10 · TEMA 2 — "Países desarrollados y en vías de desarrollo"
+// D.C.D. CS.4.1.59 · libro pp. 146-148 · cuaderno pp. 113-114 · 14 años
+//
+// Las tres mecanicas las eligio la autora el 2026-12-16 sobre bocetos ASCII:
+// se le enseñaron tres para la R1 y dijo "me gustan todas", asi que las tres
+// se quedaron, una por cada bloque del tema y EN EL ORDEN DEL LIBRO.
+//   R1 APILAR     la etapa en su piso de la torre        (p. 146)
+//   R2 TOCAR DOS  un rasgo y su contrario                (p. 147)
+//   R3 LANZAR     el cargamento por el carril a su muelle (p. 148)
+//
+// ⚠ POR QUE LA R2 NO SE ARRASTRA. En el boceto la moneda tambien se arrastraba
+//   a un hueco, o sea EXACTAMENTE la mano de la R1 con otro dibujo. Se le dijo
+//   a la autora antes de construir y acepto cambiarle la mano, no el contenido:
+//   aqui se toca un rasgo y luego se toca su contrario. Si alguien la "mejora"
+//   volviendola a arrastre, el tema se queda con dos rondas que se juegan igual.
+//
+// ⚠ LAS MANOS DEL TEMA 1 DEL LIBRO 10 NO SE CONOCIAN al escribir esto: lo hacia
+//   una sesion paralela el mismo dia. Dentro de un libro no se repite una sola
+//   mano. HAY QUE COMPROBARLO: si el Tema 1 gasta apilar, tocar-dos o lanzar,
+//   lo que se cambia es una de estas tres.
+//
+// ⚠ DE DONDE SALE CADA COSA
+//   R1 — p. 146: "La economia britanica divide este proceso en cinco etapas".
+//        Los cinco nombres y sus definiciones son TEXTUALES de esa pagina.
+//   R2 — p. 147, tabla "Caracteristicas de los paises desarrollados y en vias
+//        de desarrollo": ocho filas, cada una con su par enfrentado. Los
+//        dieciseis textos son TEXTUALES. La idea de las dos caras es de la
+//        propia pagina 147 (Peter Taylor: desarrollo y subdesarrollo "son dos
+//        manifestaciones de una misma moneda").
+//   R3 — p. 148, teoria del centro-periferia: el centro son paises
+//        desarrollados, con mayor capacidad militar e integrados al mercado
+//        global (EE. UU., Japon, Alemania); la periferia es menos
+//        industrializada, produce materias primas, productos agricolas y mano
+//        de obra barata (Asia, Africa y America Latina); la semiperiferia son
+//        Brasil o Sudafrica.
+//        ⚠ LOS OCHO CARGAMENTOS LOS PONE EL JUEGO, no el libro: son ejemplos
+//          corrientes (cafe, cacao, cobre, madera / tractor, robot, coche,
+//          aparatos) y NO AFIRMAN NINGUNA CIFRA. Se le avisó a la autora antes
+//          de construir. Cada muelle lleva escrito lo que el libro dice de el,
+//          asi que la ronda se resuelve LEYENDO la pantalla (regla 18).
+//
+// ⚠ LA SEMIPERIFERIA SE VE PERO NUNCA ES LA RESPUESTA, a proposito. El libro
+//   dice que los semiperifericos "exportan bienes, herramientas y materiales al
+//   centro, mientras importan bienes manufacturados de la periferia", y esa
+//   frase leida al pie de la letra es confusa (lo normal seria al reves). Antes
+//   que jugar una ruta dudosa o corregir al libro, se juega solo
+//   periferia <-> centro, que la pagina si describe con claridad. Es el mismo
+//   criterio del Vice prefecto del Libro 4: esta en la pantalla porque existe,
+//   pero no se le inventa un papel.
+//
+// ⚠ FUERA A PROPOSITO:
+//   - El grafico de consumo de la p. 148 (x1,4 · x1,9 · x2,5 · x4,1). No dice
+//     que compara exactamente, asi que no se le pone rotulo: seria inventarlo.
+//   - El ejercicio 1 del cuaderno (p. 113): es un test de a/b/c/d/e, el quiz
+//     que la autora tiene prohibido.
+//   - El ejercicio 3 (respuesta abierta) y las marcas comerciales de la p. 146.
+//   - Las personas reales: ninguna imagen lleva cara reconocible.
+
+const J9_L10T2_ENUN = {
+  width: 452, boxSizing: "border-box", padding: "7px 12px", borderRadius: 12,
+  border: "2.5px solid #4fd8ff", background: "rgba(5,25,45,0.55)",
+  fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13.5,
+  color: "#fff", textAlign: "center", lineHeight: 1.15,
+};
+const J9_L10T2_CARRIL = {
+  width: "100%", height: "100%", display: "flex", flexDirection: "column",
+  alignItems: "center", justifyContent: "center", gap: 7, userSelect: "none",
+};
+
+// Hace volar un nodo desde donde lo solto el dedo hasta su sitio definitivo.
+// ⚠ La transicion CSS no arranca con React (el nodo acaba de nacer): hay que
+//   usar element.animate(), como en el resto del juego.
+function j9L10T2Volar(el, desde, escala) {
+  if (!el || !desde) return;
+  const r = el.getBoundingClientRect();
+  const dx = (desde.left - r.left) / (escala || 1);
+  const dy = (desde.top - r.top) / (escala || 1);
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  try {
+    el.animate(
+      [{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }],
+      { duration: 180, easing: "ease-out" }
+    );
+  } catch (err) {}
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R1 · LA GRUA DEL DESPEGUE — apilar la etapa en su piso
+// ═════════════════════════════════════════════════════════════════════════════
+// Las cinco etapas de la p. 146, con sus definiciones TEXTUALES. El orden del
+// arreglo ES el orden bueno: el indice 0 es el piso 1.
+const J9_L10T2_ETAPAS = [
+  { id: "tradicional", n: "Sociedad tradicional", img: "dev-1.jpg",
+    que: "economía de autosuficiencia." },
+  { id: "impulso", n: "Impulso inicial", img: "dev-2.jpg",
+    que: "incremento del capital financiero humano, aumento de productividad agraria, cambios sociales y políticos." },
+  { id: "despegue", n: "Fase de despegue", img: "dev-3.jpg",
+    que: "expansión de las fuerzas productivas, mejoras tecnológicas, desplazamiento de la mano de obra rural a la industria." },
+  { id: "madurez", n: "Fase de madurez", img: "dev-4.jpg",
+    que: "expansión de las mejoras técnicas al conjunto del sistema productivo." },
+  { id: "consumo", n: "Sociedad de consumo", img: "dev-5.jpg",
+    que: "el sector terciario de la economía se convierte en dominante junto a las industrias de bienes y equipos; la población accede a mayores niveles de consumo." },
+];
+// Se regalan DOS pisos y se juegan los otros TRES.
+// ⚠ SE SORTEA LA PAREJA ENTERA, no dos pisos sueltos. Sorteando cada piso por
+//   su cuenta con cap 2 salian solo 5 tableros distintos en 14 recargas
+//   (medido con variedad-l10t2.js); con las diez parejas como banco y cap 9
+//   salen las diez y no se repite nunca la anterior.
+const J9_L10T2_PAREJAS = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
+
+function j9L10T2R1Build() {
+  const k = j9PickIdx(J9_L10T2_PAREJAS, 1, "j9L10T2R1")[0];
+  j9Commit("j9L10T2R1", [k], 9);
+  const dados = {};
+  J9_L10T2_PAREJAS[k].forEach((i) => { dados[i] = true; });
+  const sueltas = J9_L10T2_ETAPAS.map((e, i) => i).filter((i) => !dados[i]);
+  return { dados: dados, bandeja: j9Shuffle(sueltas) };
+}
+
+function L10T2R1Torre({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L10T2R1Build);
+  // puesto[piso] = indice de etapa que el chico ha puesto ahi (o null)
+  const [puesto, setPuesto] = useStateG({});
+  const [mano, setMano] = useStateG(null);     // respaldo a toques
+  const [llevando, setLlevando] = useStateG(null);
+  const [dedo, setDedo] = useStateG({ x: 0, y: 0 });
+  const [sobre, setSobre] = useStateG(null);   // piso bajo el dedo (celeste)
+  const [verificado, setVerificado] = useStateG(false);
+  const cajaRef = useRefG(null);
+  const arrRef = useRefG(null);
+  const voloRef = useRefG(null);
+
+  function escala() {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    return r && r.width ? r.width / 452 : 1;
+  }
+  // Las fichas que siguen en la bandeja
+  const enBandeja = datos.bandeja.filter((i) => {
+    for (const p in puesto) if (puesto[p] === i) return false;
+    return true;
+  });
+  const colocadas = Object.keys(puesto).filter((p) => puesto[p] !== null && puesto[p] !== undefined).length;
+
+  useEffectG(() => {
+    listo(verificado || colocadas === datos.bandeja.length ? null : "coloca las " + datos.bandeja.length + " etapas");
+  }, [colocadas, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && colocadas > 0, fn: () => { setPuesto({}); setMano(null); } });
+  }, [colocadas, verificado]);
+
+  // ⚠ LA ESCENA GRANDE NO ES UN VEREDICTO. Enseña la etapa de la ficha colocada
+  //   mas arriba, acierte o no: es lo que esa ficha DICE, no si esta bien. Si
+  //   enseñara la etapa alcanzada "si vas bien", cantaria la respuesta antes de
+  //   ¡VERIFICAR!, que esta prohibido.
+  let escena = 0;
+  for (let p = 0; p < 5; p++) {
+    // ⚠ === undefined, nunca !x: la etapa 0 existe y un `!0` la daria por vacia.
+    const i = datos.dados[p] ? p : (puesto[p] === undefined || puesto[p] === null ? null : puesto[p]);
+    if (i !== null) escena = i;
+  }
+
+  function pisoBajoElDedo(e) {
+    const nodos = cajaRef.current ? cajaRef.current.querySelectorAll("[data-piso]") : [];
+    for (let k = 0; k < nodos.length; k++) {
+      const r = nodos[k].getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        return parseInt(nodos[k].getAttribute("data-piso"), 10);
+      }
+    }
+    return null;
+  }
+  function colocar(etapaIdx, piso) {
+    if (datos.dados[piso]) return;
+    setPuesto((p) => {
+      const n = {};
+      // una etapa solo puede estar en un sitio
+      for (const k in p) if (p[k] !== etapaIdx) n[k] = p[k];
+      n[piso] = etapaIdx;
+      return n;
+    });
+    setMano(null);
+  }
+  function bajar(e, etapaIdx) {
+    if (verificado) return;
+    if (e.preventDefault) e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    arrRef.current = { i: etapaIdx, x0: e.clientX, y0: e.clientY, movido: false,
+      rect: e.currentTarget.getBoundingClientRect() };
+    setLlevando(etapaIdx); setDedo({ x: 0, y: 0 });
+  }
+  function mover(e) {
+    const a = arrRef.current;
+    if (!a || verificado) return;
+    if (Math.abs(e.clientX - a.x0) > 5 || Math.abs(e.clientY - a.y0) > 5) a.movido = true;
+    const k = escala() || 1;
+    setDedo({ x: (e.clientX - a.x0) / k, y: (e.clientY - a.y0) / k });
+    setSobre(a.movido ? pisoBajoElDedo(e) : null);
+  }
+  function soltar(e) {
+    const a = arrRef.current;
+    if (!a || verificado) { arrRef.current = null; setLlevando(null); setSobre(null); return; }
+    const piso = pisoBajoElDedo(e);
+    arrRef.current = null; setLlevando(null); setSobre(null); setDedo({ x: 0, y: 0 });
+    if (!a.movido) {
+      // Respaldo a toques: la ficha queda en la mano y el siguiente toque en un
+      // piso la mete. Tocarla otra vez la suelta.
+      setMano((m) => (m === a.i ? null : a.i));
+      return;
+    }
+    if (piso === null || datos.dados[piso]) return;
+    voloRef.current = { i: a.i, piso: piso, rect: a.rect };
+    colocar(a.i, piso);
+  }
+  React.useLayoutEffect(() => {
+    const v = voloRef.current;
+    if (!v) return;
+    voloRef.current = null;
+    const el = cajaRef.current && cajaRef.current.querySelector('[data-ficha-en="' + v.piso + '"]');
+    j9L10T2Volar(el, v.rect, escala());
+  }, [puesto]);
+
+  function tocarPiso(piso) {
+    if (verificado || datos.dados[piso]) return;
+    if (mano !== null) { colocar(mano, piso); return; }
+    // Quitar lo colocado: regla 19, todo lo que se pone se puede sacar.
+    if (puesto[piso] !== null && puesto[piso] !== undefined) {
+      setPuesto((p) => { const n = {}; for (const k in p) if (String(k) !== String(piso)) n[k] = p[k]; return n; });
+    }
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    let aciertos = 0;
+    const detalle = [];
+    for (let p = 0; p < 5; p++) {
+      if (datos.dados[p]) continue;
+      const i = puesto[p];
+      const bien = i === p;
+      if (bien) aciertos++;
+      detalle.push((p + 1) + ": " + (i === null || i === undefined ? "vacío" : J9_L10T2_ETAPAS[i].n) + (bien ? " ✓" : " ✗"));
+    }
+    setTimeout(() => {
+      onSolve(aciertos === datos.bandeja.length, {
+        pregunta: "¿En qué orden se sube por el camino del desarrollo?",
+        respuesta: detalle.join(" · "),
+        correcta: J9_L10T2_ETAPAS.map((e, i) => (i + 1) + ": " + e.n).join(" · "),
+      }, aciertos);
+    }, 40);
+  }
+  useEffectG(() => { verifyRef.current = verificar; });
+
+  // ⚠ Cuando la bandeja se vacia (y al verificar, que desaparece), LOS PISOS
+  //   CRECEN lo que ella suelta: si no, la ronda se queda en 353 de 462 y un
+  //   tablero medio vacio ya lo ha rechazado la autora otras veces.
+  const PISO_H = (enBandeja.length && !verificado) ? 42 : 66;
+  return (
+    <div style={J9_L10T2_CARRIL} ref={cajaRef}
+      onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+      <div data-qa="enunciado" style={J9_L10T2_ENUN}>¿En qué orden se sube por el camino del desarrollo?</div>
+
+      {/* LA TORRE, SOBRE LA CIUDAD — el piso 5 arriba, el 1 abajo.
+          ⚠ La ciudad va de FONDO CSS, no en un <img> aparte: como panel propio
+            sumaba 102 px y la ronda se salia del carril por arriba (le tapaba
+            el bloque RONDA). De fondo no ocupa alto ninguno. Es la misma
+            leccion del mapa del juego-14.
+          ⚠ Y NO ES UN VEREDICTO: enseña la etapa de la ficha puesta mas arriba,
+            acierte o no, que es lo que esa ficha DICE. */}
+      <div data-qa="escena" data-etapa={J9_L10T2_ETAPAS[escena].id} style={{
+        width: 452, boxSizing: "border-box", padding: 7, borderRadius: 12,
+        display: "flex", flexDirection: "column", gap: 3,
+        border: "2px solid rgba(196,210,255,0.5)",
+        backgroundImage: "linear-gradient(rgba(6,12,30,0.74), rgba(6,12,30,0.74)), url(assets/" + J9_L10T2_ETAPAS[escena].img + ")",
+        backgroundSize: "cover", backgroundPosition: "center",
+      }}>
+        <div style={{
+          fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5,
+          color: "#fce9a8", textAlign: "center", letterSpacing: "0.03em",
+          textShadow: "0 1px 4px rgba(0,0,0,0.9)",
+        }}>{J9_L10T2_ETAPAS[escena].n}</div>
+        {[4, 3, 2, 1, 0].map((p) => {
+          const regalado = !!datos.dados[p];
+          const i = regalado ? p : puesto[p];
+          const lleno = i !== null && i !== undefined;
+          const bien = verificado && !regalado && i === p;
+          const mal = verificado && !regalado && lleno && i !== p;
+          const vacio = verificado && !regalado && !lleno;
+          const destino = sobre === p && !regalado;
+          return (
+            <div key={p} data-piso={regalado ? null : p} data-qa="piso" data-n={p + 1}
+              onPointerDown={(e) => { if (e.preventDefault) e.preventDefault(); }}
+              onClick={() => tocarPiso(p)}
+              style={{
+                height: PISO_H, boxSizing: "border-box", borderRadius: 9,
+                display: "flex", alignItems: "center", gap: 8, padding: "0 9px",
+                cursor: regalado || verificado ? "default" : "pointer",
+                border: destino ? "2.5px solid #4fd8ff"
+                  : bien ? "2px solid #2ecc8f"
+                    : mal ? "2px solid #ff6b6b"
+                      : vacio ? "2px solid #f2c260"
+                        : regalado ? "2px solid rgba(196,210,255,0.45)"
+                          : lleno ? "2px solid #f2c260"
+                            : "2px dashed rgba(196,210,255,0.55)",
+                background: destino ? "rgba(79,216,255,0.28)"
+                  : bien ? "rgba(46,204,143,0.26)"
+                    : mal ? "rgba(255,107,107,0.24)"
+                      : regalado ? "rgba(96,116,178,0.5)"
+                        : lleno ? "rgba(242,194,96,0.22)"
+                          : "rgba(10,18,40,0.45)",
+              }}>
+              <div style={{
+                width: 17, flex: "0 0 auto", textAlign: "center",
+                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 12,
+                color: regalado ? "rgba(255,255,255,0.65)" : "#fce9a8",
+              }}>{p + 1}</div>
+              {lleno ? (
+                <div data-ficha-en={regalado ? null : p} data-qa="enpiso" data-id={J9_L10T2_ETAPAS[i].id}
+                  style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 1 }}>
+                  <span style={{
+                    fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11,
+                    color: "#fff", whiteSpace: "nowrap",
+                  }}>{J9_L10T2_ETAPAS[i].n}</span>
+                  <span style={{ fontSize: 8.2, lineHeight: 1.15, color: "rgba(255,255,255,0.8)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{J9_L10T2_ETAPAS[i].que}</span>
+                </div>
+              ) : (
+                <div style={{
+                  flex: "1 1 auto", fontSize: 10, fontStyle: "italic",
+                  color: verificado ? "#f7d87a" : "rgba(196,210,255,0.6)",
+                }}>{verificado ? "aquí iba " + J9_L10T2_ETAPAS[p].n : "—"}</div>
+              )}
+              {/* Al revelar, el piso equivocado dice cual iba. El acertado solo
+                  lleva su ✓: solo habla lo que necesita explicacion. */}
+              {bien ? <span data-qa="bien" style={{ position: "relative", fontSize: 13, color: "#2ecc8f", fontWeight: 900 }}>✓</span> : null}
+              {mal ? (
+                <span data-qa="revelado" style={{
+                  position: "relative", flex: "0 0 auto", padding: "1px 7px", borderRadius: 7,
+                  border: "1.5px solid #2ecc8f", background: "rgba(46,204,143,0.3)",
+                  fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5,
+                  color: "#fff", whiteSpace: "nowrap",
+                }}>{"aquí va " + J9_L10T2_ETAPAS[p].n}</span>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* LA BANDEJA — se encoge cuando se vacia, pero no se calla (avisa) */}
+      {verificado ? null : enBandeja.length ? (
+        <div data-qa="bandeja" style={{
+          width: 452, boxSizing: "border-box", borderRadius: 10, padding: "5px 6px",
+          border: "2px dashed rgba(242,194,96,0.55)", background: "rgba(0,0,0,0.25)",
+          display: "flex", flexDirection: "column", gap: 4,
+        }}>
+          {enBandeja.map((i) => {
+            const voy = llevando === i;
+            const enMano = mano === i;
+            return (
+              <div key={i} data-qa="ficha" data-id={J9_L10T2_ETAPAS[i].id}
+                onPointerDown={(e) => bajar(e, i)}
+                style={{
+                  height: 42, boxSizing: "border-box", borderRadius: 8, padding: "3px 8px",
+                  display: "flex", flexDirection: "column", justifyContent: "center", gap: 1, cursor: "grab",
+                  border: voy ? "2.5px solid #4fd8ff" : enMano ? "2.5px solid #f2c260" : "2px solid rgba(196,210,255,0.6)",
+                  background: voy ? "rgba(79,216,255,0.3)" : enMano ? "rgba(242,194,96,0.35)" : "rgba(96,116,178,0.72)",
+                  transform: voy ? "translate(" + dedo.x + "px," + dedo.y + "px)" : "none",
+                  transition: "none",
+                  boxShadow: voy ? "0 6px 18px rgba(0,0,0,0.45)" : "none",
+                  zIndex: voy ? 5 : 1, position: "relative",
+                }}>
+                <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11, color: "#fff", whiteSpace: "nowrap" }}>{J9_L10T2_ETAPAS[i].n}</span>
+                <span style={{ fontSize: 8.2, lineHeight: 1.15, color: "rgba(255,255,255,0.8)", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{J9_L10T2_ETAPAS[i].que}</span>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div data-qa="aviso" style={{
+          padding: "3px 14px", borderRadius: 999,
+          border: "1.5px solid rgba(247,216,122,0.65)", background: "rgba(215,154,43,0.22)",
+          fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#f7d87a",
+        }}>Ya puedes verificar</div>
+      )}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R2 · LAS DOS CARAS DE LA MONEDA — tocar un rasgo y tocar su contrario
+// ═════════════════════════════════════════════════════════════════════════════
+// Los ocho pares de la tabla de la p. 147, TEXTUALES. `a` es la columna de
+// "Desarrollados" y `b` la de "Vías de desarrollo".
+//
+// ⚠ NO ES CLASIFICAR EN DOS GRUPOS, que es lo que la autora rechaza en bloque.
+//   La pregunta no es "¿de qué columna es esto?" sino "¿cuál es su contrario?":
+//   "Buena infraestructura" solo casa con "Infraestructura limitada y
+//   deficiente", aunque haya otros tres rasgos de la misma columna en pantalla.
+//
+// ⚠ LA CARA QUE SE VE SE SORTEA. Si la de arriba fuese siempre la de
+//   "Desarrollados", a la segunda partida se resuelve sin leer: bastaría con
+//   buscar lo negativo.
+const J9_L10T2_PARES = [
+  { id: "ingreso", a: "Ingreso per cápita elevado.", b: "Ingreso per cápita bajo." },
+  { id: "educacion", a: "Alto nivel educativo.", b: "Deficiencias en el sistema educativo." },
+  { id: "salud", a: "Sistema de salud eficiente y adecuado.", b: "Deficiencias en el sistema de salud." },
+  { id: "politica", a: "Estabilidad política.", b: "Inestabilidad política, convulsión social." },
+  { id: "infra", a: "Buena infraestructura.", b: "Infraestructura limitada y deficiente." },
+  { id: "pobreza", a: "Índices bajos de pobreza.", b: "Altos niveles de desigualdad y pobreza." },
+  { id: "vida", a: "Buen nivel de vida de su población.", b: "Baja calidad de vida de la mayoría de la población." },
+  { id: "economia", a: "Diversificación en la economía.", b: "Dependencia económica." },
+];
+const J9_L10T2_JUEGAN = 3;
+
+function j9L10T2R2Build() {
+  // 3 pares que se juegan. Cap 4: deja 4 candidatos para 3 huecos (nunca
+  // exactamente los 3 que se reparten, que volveria el trio fijo).
+  const idx = j9PickIdx(J9_L10T2_PARES, J9_L10T2_JUEGAN, "j9L10T2R2");
+  j9Commit("j9L10T2R2", idx, 4);
+  const usados = {};
+  idx.forEach((i) => { usados[i] = true; });
+  // Cada moneda enseña una de sus dos caras, sorteada.
+  const monedas = idx.map((i) => {
+    const alDerecho = Math.random() < 0.5;
+    return { par: i, cara: alDerecho ? "a" : "b", reverso: alDerecho ? "b" : "a" };
+  });
+  // Señuelos: una cara cualquiera de tres pares que NO se juegan.
+  const resto = J9_L10T2_PARES.map((p, i) => i).filter((i) => !usados[i]);
+  const senuelos = j9Shuffle(resto).slice(0, 3).map((i) => ({
+    par: i, lado: Math.random() < 0.5 ? "a" : "b",
+  }));
+  const sueltas = j9Shuffle(
+    monedas.map((m) => ({ par: m.par, lado: m.reverso, bueno: true }))
+      .concat(senuelos.map((s) => ({ par: s.par, lado: s.lado, bueno: false })))
+  );
+  return { monedas: monedas, sueltas: sueltas };
+}
+function j9L10T2Texto(c) { return J9_L10T2_PARES[c.par][c.lado]; }
+function j9L10T2Clave(c) { return c.par + "-" + c.lado; }
+
+function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L10T2R2Build);
+  // puesto[k] = clave de la suelta que el chico ha puesto en la moneda k
+  const [puesto, setPuesto] = useStateG({});
+  const [mano, setMano] = useStateG(null); // {tipo:"suelta"|"moneda", v}
+  const [verificado, setVerificado] = useStateG(false);
+
+  const puestas = Object.keys(puesto).length;
+  useEffectG(() => {
+    listo(verificado || puestas === datos.monedas.length ? null : "aún faltan reversos por poner");
+  }, [puestas, verificado]);
+  useEffectG(() => {
+    onClear({ puede: !verificado && puestas > 0, fn: () => { setPuesto({}); setMano(null); } });
+  }, [puestas, verificado]);
+
+  function libre(clave) {
+    for (const k in puesto) if (puesto[k] === clave) return false;
+    return true;
+  }
+  function enlazar(k, clave) {
+    setPuesto((p) => {
+      const n = {};
+      for (const j in p) if (p[j] !== clave) n[j] = p[j];
+      n[k] = clave;
+      return n;
+    });
+    setMano(null);
+  }
+  function tocarSuelta(clave) {
+    if (verificado) return;
+    if (mano && mano.tipo === "moneda") { enlazar(mano.v, clave); return; }
+    setMano((m) => (m && m.tipo === "suelta" && m.v === clave ? null : { tipo: "suelta", v: clave }));
+  }
+  function tocarMoneda(k) {
+    if (verificado) return;
+    // Lo colocado se quita tocandolo: regla 19.
+    if (puesto[k] !== undefined && (!mano || mano.tipo !== "suelta")) {
+      setPuesto((p) => { const n = {}; for (const j in p) if (String(j) !== String(k)) n[j] = p[j]; return n; });
+      return;
+    }
+    if (mano && mano.tipo === "suelta") { enlazar(k, mano.v); return; }
+    setMano((m) => (m && m.tipo === "moneda" && m.v === k ? null : { tipo: "moneda", v: k }));
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    let aciertos = 0;
+    const detalle = [];
+    datos.monedas.forEach((m, k) => {
+      const clave = puesto[k];
+      const buena = j9L10T2Clave({ par: m.par, lado: m.reverso });
+      if (clave === buena) aciertos++;
+      detalle.push(J9_L10T2_PARES[m.par][m.cara] + " → " + (clave === undefined ? "vacío" : J9_L10T2_PARES[clave.split("-")[0]][clave.split("-")[1]]));
+    });
+    setTimeout(() => {
+      onSolve(aciertos === datos.monedas.length, {
+        pregunta: "¿Cuál es el contrario de cada rasgo?",
+        respuesta: detalle.join(" · "),
+        correcta: datos.monedas.map((m) => J9_L10T2_PARES[m.par][m.cara] + " → " + J9_L10T2_PARES[m.par][m.reverso]).join(" · "),
+      }, aciertos);
+    }, 40);
+  }
+  useEffectG(() => { verifyRef.current = verificar; });
+
+  const sueltasLibres = datos.sueltas.filter((c) => libre(j9L10T2Clave(c)));
+  // ⚠ Al verificar desaparece la bandeja: las monedas CRECEN lo que suelta, para
+  //   que la ronda mida lo mismo antes y despues (regla "la ronda no encoge").
+  const ALTO = verificado ? 118 : 84;
+
+  return (
+    <div style={J9_L10T2_CARRIL}>
+      <div data-qa="enunciado" style={J9_L10T2_ENUN}>¿Cuál es el contrario de cada rasgo?</div>
+
+      <div style={{ width: 452, display: "flex", flexDirection: "column", gap: 6 }}>
+        {datos.monedas.map((m, k) => {
+          const clave = puesto[k];
+          const buena = j9L10T2Clave({ par: m.par, lado: m.reverso });
+          const bien = verificado && clave === buena;
+          const mal = verificado && clave !== undefined && clave !== buena;
+          const vacio = verificado && clave === undefined;
+          const elegida = mano && mano.tipo === "moneda" && mano.v === k;
+          return (
+            <div key={k} data-qa="moneda" data-par={J9_L10T2_PARES[m.par].id}
+              onClick={() => tocarMoneda(k)}
+              style={{
+                height: ALTO, boxSizing: "border-box", borderRadius: 12,
+                display: "flex", alignItems: "stretch", overflow: "hidden",
+                cursor: verificado ? "default" : "pointer",
+                border: elegida ? "2.5px solid #f2c260"
+                  : bien ? "2px solid #2ecc8f"
+                    : mal ? "2px solid #ff6b6b"
+                      : vacio ? "2px solid #f2c260"
+                        : "2px solid rgba(196,210,255,0.55)",
+                background: "rgba(10,18,40,0.45)",
+              }}>
+              {/* LA CARA QUE SE VE */}
+              <div style={{
+                flex: "1 1 0", minWidth: 0, padding: "5px 9px", display: "flex",
+                alignItems: "center", justifyContent: "center", textAlign: "center",
+                background: "rgba(96,116,178,0.6)",
+                fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5,
+                lineHeight: 1.2, color: "#fff",
+              }}>{J9_L10T2_PARES[m.par][m.cara]}</div>
+              {/* EL CANTO */}
+              <div style={{
+                flex: "0 0 auto", width: 26, display: "flex", alignItems: "center",
+                justifyContent: "center", background: "rgba(0,0,0,0.3)",
+                fontSize: 13, color: "rgba(255,255,255,0.65)",
+              }}>⇄</div>
+              {/* EL REVERSO */}
+              <div style={{
+                flex: "1 1 0", minWidth: 0, padding: "5px 9px", display: "flex",
+                flexDirection: "column", alignItems: "center", justifyContent: "center",
+                gap: 3, textAlign: "center",
+                background: bien ? "rgba(46,204,143,0.26)"
+                  : mal ? "rgba(255,107,107,0.24)"
+                    : clave !== undefined ? "rgba(242,194,96,0.22)" : "rgba(5,12,28,0.5)",
+              }}>
+                <div style={{
+                  fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5,
+                  lineHeight: 1.2,
+                  color: clave === undefined ? "rgba(196,210,255,0.6)" : "#fff",
+                  fontStyle: clave === undefined ? "italic" : "normal",
+                }}>{clave === undefined ? "toca aquí su contrario" : J9_L10T2_PARES[clave.split("-")[0]][clave.split("-")[1]]}</div>
+                {/* Solo habla lo que necesita explicacion: el acertado lleva su ✓
+                    y nada mas; el que falta va en AMBAR, que olvidarse no es
+                    equivocarse. */}
+                {bien ? <span data-qa="bien" style={{ fontSize: 12, color: "#2ecc8f", fontWeight: 900 }}>✓</span> : null}
+                {mal || vacio ? (
+                  <span data-qa="revelado" style={{
+                    padding: "1px 7px", borderRadius: 7,
+                    border: vacio ? "1.5px solid #f2c260" : "1.5px solid #2ecc8f",
+                    background: vacio ? "rgba(242,194,96,0.28)" : "rgba(46,204,143,0.3)",
+                    fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5,
+                    lineHeight: 1.15, color: "#fff",
+                  }}>{(vacio ? "te faltó: " : "va: ") + J9_L10T2_PARES[m.par][m.reverso]}</span>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {verificado ? null : sueltasLibres.length ? (
+        <div data-qa="bandeja" style={{
+          width: 452, boxSizing: "border-box", borderRadius: 10, padding: "5px 6px",
+          border: "2px dashed rgba(242,194,96,0.55)", background: "rgba(0,0,0,0.25)",
+          display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5,
+        }}>
+          {sueltasLibres.map((c) => {
+            const clave = j9L10T2Clave(c);
+            const enMano = mano && mano.tipo === "suelta" && mano.v === clave;
+            return (
+              <div key={clave} data-qa="suelta" data-clave={clave}
+                onClick={(e) => { e.stopPropagation(); tocarSuelta(clave); }}
+                style={{
+                  minHeight: 40, boxSizing: "border-box", borderRadius: 8, padding: "4px 7px",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  textAlign: "center", cursor: "pointer",
+                  border: enMano ? "2.5px solid #f2c260" : "2px solid rgba(196,210,255,0.6)",
+                  background: enMano ? "rgba(242,194,96,0.35)" : "rgba(96,116,178,0.72)",
+                  fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9.5,
+                  lineHeight: 1.15, color: "#fff",
+                }}>{j9L10T2Texto(c)}</div>
+            );
+          })}
+        </div>
+      ) : (
+        <div data-qa="aviso" style={{
+          padding: "3px 14px", borderRadius: 999,
+          border: "1.5px solid rgba(247,216,122,0.65)", background: "rgba(215,154,43,0.22)",
+          fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#f7d87a",
+        }}>Ya puedes verificar</div>
+      )}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// R3 · LA RUTA DEL CARGAMENTO — lanzar la caja por el carril a su muelle
+// ═════════════════════════════════════════════════════════════════════════════
+// La teoria del centro-periferia de la p. 148. Lo que va escrito en cada muelle
+// es lo que dice esa pagina; los ocho cargamentos los pone el juego.
+//
+// ⚠ NO SE PREGUNTA "¿de que grupo es esto?" sino "¿a que muelle LLEGA?". Para
+//   saberlo hay que mirar si la caja es materia prima (sale de la periferia y
+//   llega al centro) o un bien ya fabricado (al reves). Las dos cosas estan
+//   escritas en la propia caja y en los muelles: se resuelve leyendo (regla 18).
+const J9_L10T2_MUELLES = [
+  { id: "periferia", n: "PERIFERIA", paises: "Asia, África y América Latina",
+    que: "Menos industrializados. Producen materias primas, productos agrícolas y mano de obra barata." },
+  { id: "semi", n: "SEMIPERIFERIA", paises: "Brasil, Sudáfrica", juega: false,
+    que: "Aquí no atraca ningún cargamento." },
+  { id: "centro", n: "CENTRO", paises: "EE. UU., Japón, Alemania",
+    que: "Países desarrollados, con mayor capacidad militar e integrados al mercado global." },
+];
+// `hacia` es el muelle que RECIBE la caja.
+const J9_L10T2_CARGA = [
+  { id: "cafe", n: "Café en grano", img: "carg-cafe.jpg", emoji: "☕",
+    que: "granos sin procesar, recién cosechados", hacia: "centro" },
+  { id: "cacao", n: "Cacao", img: "carg-cacao.jpg", emoji: "🫘",
+    que: "mazorcas y granos sin procesar", hacia: "centro" },
+  { id: "cobre", n: "Mineral de cobre", img: "carg-cobre.jpg", emoji: "🪨",
+    que: "roca recién sacada de la mina", hacia: "centro" },
+  { id: "madera", n: "Madera", img: "carg-madera.jpg", emoji: "🪵",
+    que: "troncos recién cortados", hacia: "centro" },
+  { id: "tractor", n: "Tractor", img: "carg-tractor.jpg", emoji: "🚜",
+    que: "máquina agrícola fabricada en serie", hacia: "periferia" },
+  { id: "maquina", n: "Brazo robot", img: "carg-maquina.jpg", emoji: "🦾",
+    que: "maquinaria terminada para una fábrica", hacia: "periferia" },
+  { id: "auto", n: "Automóvil", img: "carg-auto.jpg", emoji: "🚗",
+    que: "coche salido de la cadena de montaje", hacia: "periferia" },
+  { id: "electro", n: "Aparatos", img: "carg-electro.jpg", emoji: "💻",
+    que: "electrónica ya fabricada y montada", hacia: "periferia" },
+];
+
+function j9L10T2R3Build() {
+  // Cap 4: deja 4 candidatos para 3 cajas.
+  let idx = j9PickIdx(J9_L10T2_CARGA, 3, "j9L10T2R3");
+  // ⚠ LAS TRES NUNCA VAN AL MISMO SITIO. Con las tres del mismo sentido la
+  //   ronda se resuelve sin leer ninguna: se sueltan todas en el mismo muelle.
+  const dest = idx.map((i) => J9_L10T2_CARGA[i].hacia);
+  if (dest[0] === dest[1] && dest[1] === dest[2]) {
+    const otros = J9_L10T2_CARGA.map((c, i) => i).filter((i) => J9_L10T2_CARGA[i].hacia !== dest[0]);
+    idx = idx.slice(0, 2).concat(j9Shuffle(otros).slice(0, 1));
+  }
+  j9Commit("j9L10T2R3", idx, 4);
+  return { cajas: j9Shuffle(idx) };
+}
+
+function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
+  const [datos] = useStateG(j9L10T2R3Build);
+  const [puesto, setPuesto] = useStateG({});   // idx de caja -> id de muelle
+  const [x, setX] = useStateG(226);            // el carro, en px logicos (0..452)
+  const [agarrada, setAgarrada] = useStateG(false);
+  const [verificado, setVerificado] = useStateG(false);
+  const cajaRef = useRefG(null);
+  const railRef = useRefG(null);
+  const arrRef = useRefG(null);
+  const voloRef = useRefG(null);
+
+  function escala() {
+    const r = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    return r && r.width ? r.width / 452 : 1;
+  }
+  // Las que aun no se han soltado, en orden. La primera es la que cuelga.
+  const enCola = datos.cajas.filter((i) => puesto[i] === undefined);
+  const colgada = enCola.length ? enCola[0] : null;
+
+  useEffectG(() => {
+    listo(verificado || enCola.length === 0 ? null : "aún quedan cargamentos por enviar");
+  }, [enCola.length, verificado]);
+  useEffectG(() => {
+    onClear({
+      puede: !verificado && enCola.length < datos.cajas.length,
+      fn: () => { setPuesto({}); setX(226); },
+    });
+  }, [enCola.length, verificado]);
+
+  // Sobre que muelle esta el gancho (por su x logica, no por el dedo).
+  function muelleBajoElGancho(px) {
+    const base = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    if (!base) return null;
+    const esc = escala() || 1;
+    const absX = base.left + px * esc;
+    const nodos = cajaRef.current.querySelectorAll("[data-muelle]");
+    for (let k = 0; k < nodos.length; k++) {
+      const r = nodos[k].getBoundingClientRect();
+      if (absX >= r.left && absX <= r.right) return nodos[k].getAttribute("data-muelle");
+    }
+    return null;
+  }
+  function soltarEn(muelle) {
+    if (colgada === null || !muelle || muelle === "semi") return;
+    const g = cajaRef.current && cajaRef.current.querySelector('[data-qa="colgada"]');
+    voloRef.current = { i: colgada, rect: g ? g.getBoundingClientRect() : null };
+    setPuesto((p) => { const n = {}; for (const k in p) n[k] = p[k]; n[colgada] = muelle; return n; });
+  }
+  // ⚠ El cargamento CAE desde donde estaba el gancho: la caja no se teletransporta
+  //   al muelle. Con element.animate, que la transicion CSS no arranca sola.
+  React.useLayoutEffect(() => {
+    const v = voloRef.current;
+    if (!v) return;
+    voloRef.current = null;
+    const el = cajaRef.current && cajaRef.current.querySelector('[data-atracada="' + v.i + '"]');
+    j9L10T2Volar(el, v.rect, escala());
+  }, [puesto]);
+
+  function bajar(e) {
+    if (verificado || colgada === null) return;
+    if (e.preventDefault) e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    arrRef.current = { x0: e.clientX, inicio: x };
+    setAgarrada(true);
+  }
+  function mover(e) {
+    const a = arrRef.current;
+    if (!a || verificado) return;
+    const esc = escala() || 1;
+    const nx = a.inicio + (e.clientX - a.x0) / esc;
+    setX(Math.max(28, Math.min(424, nx)));
+  }
+  function soltar() {
+    if (!arrRef.current) return;
+    arrRef.current = null;
+    setAgarrada(false);
+    soltarEn(muelleBajoElGancho(x));
+  }
+  // Respaldo: tocar un muelle lleva la grua hasta el y suelta alli.
+  function tocarMuelle(id) {
+    if (verificado || id === "semi" || colgada === null) return;
+    const base = cajaRef.current && cajaRef.current.getBoundingClientRect();
+    const n = cajaRef.current && cajaRef.current.querySelector('[data-muelle="' + id + '"]');
+    if (base && n) {
+      const r = n.getBoundingClientRect();
+      setX(((r.left + r.width / 2) - base.left) / (escala() || 1));
+    }
+    soltarEn(id);
+  }
+  function tocarAtracada(i, e) {
+    if (e) e.stopPropagation();
+    if (verificado) return;
+    setPuesto((p) => { const n = {}; for (const k in p) if (String(k) !== String(i)) n[k] = p[k]; return n; });
+  }
+
+  function verificar() {
+    if (verificado) return;
+    setVerificado(true);
+    let aciertos = 0;
+    const detalle = [];
+    datos.cajas.forEach((i) => {
+      const c = J9_L10T2_CARGA[i];
+      if (puesto[i] === c.hacia) aciertos++;
+      detalle.push(c.n + " → " + (puesto[i] === undefined ? "sin enviar" : puesto[i]));
+    });
+    setTimeout(() => {
+      onSolve(aciertos === datos.cajas.length, {
+        pregunta: "¿A qué muelle llega cada cargamento?",
+        respuesta: detalle.join(" · "),
+        correcta: datos.cajas.map((i) => J9_L10T2_CARGA[i].n + " → " + J9_L10T2_CARGA[i].hacia).join(" · "),
+      }, aciertos);
+    }, 40);
+  }
+  useEffectG(() => { verifyRef.current = verificar; });
+
+  // ⚠ Cuando ya no cuelga nada, los muelles CRECEN lo que suelta la grua: si no,
+  //   la ronda se queda medio vacia al final.
+  const ALTO_M = verificado ? 410 : (colgada === null ? 296 : 236);
+  const sobre = agarrada ? muelleBajoElGancho(x) : null;
+
+  function cajasDe(muelleId) {
+    return datos.cajas.filter((i) => {
+      if (verificado && puesto[i] === undefined) return J9_L10T2_CARGA[i].hacia === muelleId;
+      return puesto[i] === muelleId;
+    });
+  }
+
+  return (
+    <div style={J9_L10T2_CARRIL} ref={cajaRef}
+      onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+      <div data-qa="enunciado" style={J9_L10T2_ENUN}>¿A qué muelle llega cada cargamento?</div>
+
+      {/* LA GRUA — el carro corre por el rail y el cargamento cuelga del cable.
+          ⚠ NO SE ARRASTRA LA CAJA: se conduce la grua. Lo pidio la autora el
+            2026-12-16, porque agarrar una pieza y soltarla en un sitio ya es la
+            R1 de este tema y la R1 del Tema 1 del mismo libro. */}
+      {verificado ? null : (
+        <div ref={railRef} style={{ width: 452, height: 96, position: "relative" }}>
+          <div data-qa="rail" style={{
+            position: "absolute", left: 0, right: 0, top: 6, height: 7, borderRadius: 4,
+            background: "linear-gradient(180deg, #7b8db5, #3c4a6b)",
+            border: "1px solid rgba(255,255,255,0.25)",
+          }} />
+          <div data-qa="carro" onPointerDown={bajar}
+            style={{
+              position: "absolute", left: x, top: 0, transform: "translateX(-50%)",
+              display: "flex", flexDirection: "column", alignItems: "center",
+              cursor: colgada === null ? "default" : "grab", touchAction: "none",
+            }}>
+            <div style={{
+              width: 46, height: 19, borderRadius: 5,
+              border: agarrada ? "2.5px solid #4fd8ff" : "2px solid rgba(242,194,96,0.9)",
+              background: agarrada ? "rgba(79,216,255,0.35)" : "rgba(96,116,178,0.9)",
+              boxShadow: "0 3px 8px rgba(0,0,0,0.45)",
+            }} />
+            <div style={{ width: 2, height: 13, background: "rgba(220,230,255,0.75)" }} />
+            {colgada === null ? null : (
+              <div data-qa="colgada" data-id={J9_L10T2_CARGA[colgada].id}
+                style={{
+                  width: 132, boxSizing: "border-box", borderRadius: 9, padding: "3px 5px",
+                  display: "flex", alignItems: "center", gap: 5,
+                  border: sobre && sobre !== "semi" ? "2.5px solid #4fd8ff" : "2px solid rgba(196,210,255,0.7)",
+                  background: sobre && sobre !== "semi" ? "rgba(79,216,255,0.3)" : "rgba(96,116,178,0.82)",
+                  boxShadow: "0 5px 14px rgba(0,0,0,0.45)",
+                }}>
+                <img src={"assets/" + J9_L10T2_CARGA[colgada].img} alt=""
+                  style={{ width: 38, height: 38, borderRadius: 6, objectFit: "cover", flex: "0 0 auto", display: "block" }}
+                  onError={(ev) => { ev.target.style.display = "none"; }} />
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: "block", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5, color: "#fff", lineHeight: 1.1 }}>{J9_L10T2_CARGA[colgada].n}</span>
+                  <span style={{ display: "block", fontSize: 8, color: "rgba(255,255,255,0.85)", lineHeight: 1.15 }}>{J9_L10T2_CARGA[colgada].que}</span>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div style={{ width: 452, display: "flex", gap: 6, alignItems: "stretch" }}>
+        {J9_L10T2_MUELLES.map((m) => {
+          const juega = m.juega !== false;
+          const destino = sobre === m.id && juega && !verificado;
+          const dentro = cajasDe(m.id);
+          return (
+            <div key={m.id} data-muelle={juega ? m.id : null} data-qa="muelle" data-id={m.id}
+              onClick={() => tocarMuelle(m.id)}
+              style={{
+                flex: juega ? "1 1 0" : "0 0 auto", width: juega ? "auto" : 96,
+                height: ALTO_M, boxSizing: "border-box", borderRadius: 12, padding: "6px 7px",
+                display: "flex", flexDirection: "column", gap: 4,
+                cursor: juega && !verificado ? "pointer" : "default",
+                border: destino ? "2.5px solid #4fd8ff" : juega ? "2px solid rgba(196,210,255,0.6)" : "2px dashed rgba(255,255,255,0.22)",
+                background: destino ? "rgba(79,216,255,0.26)" : juega ? "rgba(10,18,40,0.5)" : "rgba(0,0,0,0.3)",
+                opacity: juega ? 1 : 0.55,
+              }}>
+              <div style={{
+                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: juega ? 11.5 : 9.5,
+                color: "#fce9a8", textAlign: "center", letterSpacing: "0.04em",
+              }}>{m.n}</div>
+              <div style={{ fontSize: 8.5, color: "rgba(255,255,255,0.8)", textAlign: "center", lineHeight: 1.15 }}>{m.paises}</div>
+              <div style={{ fontSize: 8, color: "rgba(196,210,255,0.85)", textAlign: "center", lineHeight: 1.2, fontStyle: "italic" }}>{m.que}</div>
+              <div style={{ flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 4, justifyContent: "flex-end", minHeight: 0 }}>
+                {dentro.map((i) => {
+                  const c = J9_L10T2_CARGA[i];
+                  const sinEnviar = verificado && puesto[i] === undefined;
+                  const bien = verificado && puesto[i] === c.hacia;
+                  const mal = verificado && puesto[i] !== undefined && puesto[i] !== c.hacia;
+                  return (
+                    <div key={i} data-atracada={i} data-qa="atracada" data-id={c.id}
+                      onClick={(e) => tocarAtracada(i, e)}
+                      style={{
+                        borderRadius: 8, padding: "2px 5px", display: "flex", alignItems: "center", gap: 5,
+                        flex: "0 1 auto", minHeight: 30, maxHeight: 74,
+                        cursor: verificado ? "default" : "pointer",
+                        border: bien ? "2px solid #2ecc8f" : mal ? "2px solid #ff6b6b" : sinEnviar ? "2px solid #f2c260" : "2px solid rgba(242,194,96,0.8)",
+                        background: bien ? "rgba(46,204,143,0.26)" : mal ? "rgba(255,107,107,0.24)" : sinEnviar ? "rgba(242,194,96,0.2)" : "rgba(242,194,96,0.18)",
+                      }}>
+                      <img src={"assets/" + c.img} alt=""
+                        style={{ width: 22, height: 22, borderRadius: 5, objectFit: "cover", flex: "0 0 auto", display: "block" }}
+                        onError={(ev) => { ev.target.style.display = "none"; }} />
+                      <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, color: "#fff", lineHeight: 1.1 }}>{c.n}</span>
+                      {bien ? <span data-qa="bien" style={{ marginLeft: "auto", fontSize: 11, color: "#2ecc8f", fontWeight: 900 }}>✓</span> : null}
+                      {mal ? <span data-qa="revelado" style={{ marginLeft: "auto", fontSize: 8, fontWeight: 900, color: "#fff", padding: "0 5px", borderRadius: 6, border: "1.5px solid #2ecc8f", background: "rgba(46,204,143,0.3)", whiteSpace: "nowrap" }}>{"va a " + (c.hacia === "centro" ? "CENTRO" : "PERIFERIA")}</span> : null}
+                      {sinEnviar ? <span data-qa="revelado" style={{ marginLeft: "auto", fontSize: 8, fontWeight: 900, color: "#fff", padding: "0 5px", borderRadius: 6, border: "1.5px solid #f2c260", background: "rgba(242,194,96,0.3)", whiteSpace: "nowrap" }}>te faltó</span> : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* LO QUE ESPERA TURNO — y, cuando no queda nada, el aviso */}
+      {verificado ? null : enCola.length > 1 ? (
+        <div data-qa="espera" style={{
+          width: 452, boxSizing: "border-box", borderRadius: 10, padding: "4px 6px",
+          border: "2px dashed rgba(242,194,96,0.45)", background: "rgba(0,0,0,0.22)",
+          display: "flex", gap: 6, justifyContent: "center", alignItems: "center", minHeight: 42,
+        }}>
+          <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, color: "rgba(247,216,122,0.9)" }}>esperan turno:</span>
+          {enCola.slice(1).map((i) => (
+            <div key={i} data-qa="enespera" data-id={J9_L10T2_CARGA[i].id}
+              style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 6px", borderRadius: 7, border: "1.5px solid rgba(196,210,255,0.45)", background: "rgba(96,116,178,0.5)" }}>
+              <img src={"assets/" + J9_L10T2_CARGA[i].img} alt=""
+                style={{ width: 22, height: 22, borderRadius: 5, objectFit: "cover", display: "block" }}
+                onError={(ev) => { ev.target.style.display = "none"; }} />
+              <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 8.5, color: "rgba(255,255,255,0.9)" }}>{J9_L10T2_CARGA[i].n}</span>
+            </div>
+          ))}
+        </div>
+      ) : enCola.length === 0 ? (
+        <div data-qa="aviso" style={{
+          padding: "3px 14px", borderRadius: 999,
+          border: "1.5px solid rgba(247,216,122,0.65)", background: "rgba(215,154,43,0.22)",
+          fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5, color: "#f7d87a",
+        }}>Ya puedes verificar</div>
+      ) : (
+        <div style={{ minHeight: 42 }} />
+      )}
+    </div>
+  );
+}
+// 3 + 3 + 3 = 9 crudas; el motor escala y una partida perfecta da 10 ⭐.
+const L10T2_ROUNDS = [
+  { C: L10T2R1Torre, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra cada etapa", "al piso que le toca."].join(String.fromCharCode(10)) },
+  { C: L10T2R2Moneda, max: 3, verify: true, lento: true,
+    bubble: ["Toca un rasgo y", "luego toca su", "contrario."].join(String.fromCharCode(10)) },
+  { C: L10T2R3Ruta, max: 3, verify: true, lento: true,
+    bubble: ["Arrastra la grúa", "sobre el muelle", "y suéltala."].join(String.fromCharCode(10)) },
+];
+
 function J9Game({ app, setApp, go, rounds }) {
   const char = CHARACTERS.find((c) => c.id === app.character) || CHARACTERS[0];
   const catLabel = app.currentCatLabel || CAT_LABEL;
@@ -5392,7 +7162,7 @@ function J9Game({ app, setApp, go, rounds }) {
 // los demas libros salen apagados en el Home ("Próximamente", estandar §8). Al
 // estrenar un tema se añade aqui su arreglo y se enciende su libro en screens.jsx.
 // Una categoria desconocida cae en el primer tema, en vez de romperse.
-const J9_ROUNDS_POR_TEMA = { "l4-t3": L4T3_ROUNDS, "l7-t2": L7T2_ROUNDS, "l8-t1": L8T1_ROUNDS, "l8-t5": L8T5_ROUNDS, "l9-t1": L9T1_ROUNDS, "l9-t2": L9T2_ROUNDS, "l9-t3": L9T3_ROUNDS };
+const J9_ROUNDS_POR_TEMA = { "l4-t3": L4T3_ROUNDS, "l7-t2": L7T2_ROUNDS, "l8-t1": L8T1_ROUNDS, "l8-t5": L8T5_ROUNDS, "l9-t1": L9T1_ROUNDS, "l9-t2": L9T2_ROUNDS, "l9-t3": L9T3_ROUNDS, "l10-t8": L10T8_ROUNDS, "l10-t2": L10T2_ROUNDS };
 function GameScreen({ app, setApp, go }) {
   const cat = app.currentCategory || "l4-t3";
   const rounds = J9_ROUNDS_POR_TEMA[cat] || L4T3_ROUNDS;

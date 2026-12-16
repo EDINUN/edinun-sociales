@@ -143,7 +143,7 @@ async function ronda3(page) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errores = [];
   page.on("pageerror", (e) => errores.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error" && m.text().indexOf("counter.php") < 0) errores.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && m.text().indexOf("counter.php") < 0 && m.text().indexOf("[BABEL]") < 0) errores.push(m.text()); });
   await page.goto(URL);
 
   await page.click("button:has-text('Libro 7')");

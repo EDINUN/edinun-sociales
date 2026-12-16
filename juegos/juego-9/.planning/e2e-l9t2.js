@@ -83,7 +83,7 @@ async function partida(p, bien) {
       if (/assets\/kr-[a-z]+\.jpg$/.test(u)) { faltan.push(u.split("/").pop()); return; }
       errores.push("404 " + u);
     });
-    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && t.indexOf("counter.php") === -1 && t.indexOf("Failed to load resource") === -1) errores.push(t); });
+    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && t.indexOf("counter.php") === -1 && t.indexOf("Failed to load resource") === -1 && t.indexOf("[BABEL]") === -1) errores.push(t); });
     p.on("pageerror", (e) => errores.push("PAGEERROR " + e.message));
     console.log(bien ? "PARTIDA PERFECTA" : "PARTIDA FALLADA");
     const r = await partida(p, bien);

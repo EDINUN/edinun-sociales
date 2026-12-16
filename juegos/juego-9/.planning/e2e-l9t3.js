@@ -244,7 +244,7 @@ async function partida(p, bien) {
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
     const errores = [];
     p.on("requestfailed", (q) => { const u = q.url(); if (u.indexOf("counter.php") >= 0) return; errores.push("404 " + u); });
-    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && t.indexOf("counter.php") === -1 && t.indexOf("Failed to load resource") === -1) errores.push(t); });
+    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && t.indexOf("counter.php") === -1 && t.indexOf("Failed to load resource") === -1 && t.indexOf("[BABEL]") === -1) errores.push(t); });
     p.on("pageerror", (e) => errores.push("PAGEERROR " + e.message));
     console.log(bien ? "PARTIDA PERFECTA" : "PARTIDA FALLADA");
     const r = await partida(p, bien);

@@ -167,7 +167,10 @@ const LIBROS = [
     { id: "l9-t2", label: "Problemas económicos", titulo: "Ecuador: problemas económicos y alternativas de solución", desc: "Cuánta pobreza hay y dónde, lo que hizo Corea del Sur y qué se dice mal sobre la economía del país" },
     { id: "l9-t3", label: "La salud en Ecuador", titulo: "La salud en Ecuador: realidad y necesidades", desc: "Con qué ata la Constitución la salud, quién puede atender a cada paciente y qué necesita de verdad el país" },
   ] },
-  { id: "libro-10", label: "Libro 10", temas: [] },
+  { id: "libro-10", label: "Libro 10", temas: [
+    { id: "l10-t8", label: "Estado y gobierno", titulo: "Estado y gobierno", desc: "Sobre qué se sostiene un Estado, qué se queda cuando cambia el gobierno y qué función hace cada trabajo" },
+    { id: "l10-t2", label: "Países y desarrollo", titulo: "Países desarrollados y en vías de desarrollo", desc: "El camino en cinco etapas, en qué se diferencia un país de otro y qué viaja de unos a otros" },
+  ] },
 ];
 
 // Personaje guía por defecto de cada libro (preseleccionado en CharacterScreen; el

@@ -125,7 +125,7 @@ async function partida(p, bien) {
   for (const bien of [true, false]) {
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
     const errores = [];
-    p.on("console", (m) => { if (m.type() === "error" && m.text().indexOf("counter.php") === -1) errores.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && m.text().indexOf("counter.php") === -1 && m.text().indexOf("[BABEL]") === -1) errores.push(m.text()); });
     p.on("pageerror", (e) => errores.push("PAGEERROR " + e.message));
     console.log(bien ? "PARTIDA PERFECTA" : "PARTIDA FALLADA");
     const nota = await partida(p, bien);
