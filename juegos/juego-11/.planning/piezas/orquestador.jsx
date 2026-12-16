@@ -52,7 +52,7 @@ function J11Game({ app, setApp, go, rounds }) {
     //   fallando. Lenta: 4 s y 5,6 s.
     const lento = !!(ROUNDS[round] && ROUNDS[round].lento);
     const showFbAt = lento ? (isCorrect ? 1200 : 2600) : (isCorrect ? 900 : 2400);
-    const advanceAt = showFbAt + (lento ? (isCorrect ? 2800 : 3000) : (isCorrect ? 1100 : 1000));
+    const advanceAt = showFbAt + (lento ? 2000 : (isCorrect ? 1100 : 1000));
     // ⚠ En "¡UPS!" NUNCA se muestran estrellas, aunque la ronda haya dado algunas.
     setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {

@@ -1365,6 +1365,28 @@ otro elemento con texto propio. Probado en rojo: con la pastilla flotando canta 
 392 · 408 · 390 de 462. La R3 arrancó en 346 y hubo que agrandarle la rueda: un
 tablero medio vacío la autora ya lo ha rechazado otras veces (centrado ≠ lleno).
 
+## El cartel de resultado dura 2 s (2026-12-16)
+
+*"Siento que la pantalla en donde sale ups se está demorando mucho."* Se midió: no se
+había alargado nada — esos tiempos están igual desde que nació el juego-9. Lo que pasa es
+que **las 21 rondas del juego son `lento: true`**, y en modo lento el cartel duraba 2,8 s
+acertando y 3,0 s fallando.
+
+Ahora **el cartel dura 2 s** en las rondas lentas, acierte o falle.
+
+| | Hasta que sale el cartel | Cartel | Total |
+|---|:--:|:--:|:--:|
+| ¡EXCELENTE! | 1,2 s | **2,0 s** | 3,2 s |
+| ¡UPS! | 2,6 s | **2,0 s** | 4,6 s |
+
+⚠ **Lo de ANTES del cartel no se tocó, a propósito.** Esos 2,6 s son el rato en que se
+mira el revelado — la barra verde de la R1 del T2, la palabra que iba de su R3, el ✓ de
+cada sitio del T3 —, que es lo que la ronda tiene que explicar. Si alguna vez vuelve a
+parecer largo, ahí es donde hay que mirar, no en el cartel.
+
+⚠ Vive en `orquestador.jsx`, así que vale para **los siete temas**: no se puede bajar
+solo en uno sin que el juego cambie de ritmo a mitad de partida.
+
 ## Invariantes EDINUN que manda este juego
 
 - Fallar **no baja** el progreso ya ganado.

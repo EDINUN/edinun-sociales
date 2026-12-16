@@ -934,3 +934,22 @@ Misisipi** y el **Orinoco sobre el Atlántico**.
 `counter.php` (idéntico en todos los juegos) cuenta visitas globales; cae a `localStorage`
 si el servidor no ejecuta PHP. No personalizar. `visits.txt` está gitignoreado — borrarlo
 antes de subir a producción.
+
+## El cartel de resultado dura 2 s (2026-12-16)
+
+Lo pidió la autora: *"siento que la pantalla en donde sale ups se está demorando mucho"*.
+En las rondas marcadas `lento: true` el cartel (¡EXCELENTE! / ¡UPS!) duraba **2,8 s**
+acertando y **3,0 s** fallando; ahora dura **2 s** en los dos casos.
+
+| | Hasta que sale el cartel | Cartel | Total |
+|---|:--:|:--:|:--:|
+| ¡EXCELENTE! | 1,2 s | **2,0 s** | 3,2 s |
+| ¡UPS! | 2,6 s | **2,0 s** | 4,6 s |
+
+⚠ **Lo de ANTES del cartel NO se tocó, a propósito.** Esos 2,6 s son el rato en que se
+mira el revelado, que es lo que la ronda tiene que explicar. Si vuelve a parecer largo,
+ahí es donde hay que mirar, no en el cartel.
+
+⚠ Se aplicó a la vez en **juego-9, juego-11 y juego-12**, que son los tres que tienen
+rondas lentas. Los demás juegos del repo ya enseñaban el cartel **1,0-1,4 s**: bajarlos
+"a 2 s" los haría MÁS lentos, así que se quedaron como estaban.

@@ -53,10 +53,13 @@ function J9Game({ app, setApp, go, rounds }) {
     // ⚠ El revelado dura MÁS SOLO EN LAS RONDAS QUE LO PIDEN, con  en su
     //   entrada del arreglo de rondas. Lo decidió así la autora el 2026-11-24: subirlo a
     //   todas alargaba partidas que ya estaban bien. Normal: 2 s acertando y 3,4 s
-    //   fallando. Lenta: 4 s y 5,6 s.
+    //   fallando. Lenta: 3,2 s y 4,6 s.
+    // ⚠ El CARTEL (¡EXCELENTE! / ¡UPS!) dura 2 s en las rondas lentas: lo pidió la autora
+    //   el 2026-12-16 porque se le hacía largo. Lo de ANTES del cartel NO se tocó: es el
+    //   rato en que se mira el revelado, que es lo que la ronda tiene que explicar.
     const lento = !!(ROUNDS[round] && ROUNDS[round].lento);
     const showFbAt = lento ? (isCorrect ? 1200 : 2600) : (isCorrect ? 900 : 2400);
-    const advanceAt = showFbAt + (lento ? (isCorrect ? 2800 : 3000) : (isCorrect ? 1100 : 1000));
+    const advanceAt = showFbAt + (lento ? 2000 : (isCorrect ? 1100 : 1000));
     // ⚠ En "¡UPS!" NUNCA se muestran estrellas, aunque la ronda haya dado algunas.
     setTimeout(() => { setFeedback(isCorrect ? "ok" : "err"); setFeedbackMsg(isCorrect ? `+${g10} ⭐` : ANIMOS[round % ANIMOS.length]); }, showFbAt);
     setTimeout(() => {
