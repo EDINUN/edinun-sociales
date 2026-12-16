@@ -935,6 +935,11 @@ y el banco de la R1 deberían ser esos quince: cada partida sortearía uno. **Ha
 gráfico, pero en la captura que mandó la autora no se leen con seguridad, y **no se
 inventa ni una cifra** en material escolar (regla 10).
 
+✅ **LA AUTORA LO DA POR BUENO ASÍ (2026-12-16).** Se le explicó qué significa —esa
+ronda sale igual todas las partidas— y respondió *"así está bien, tranqui"*. **No volver
+a sacárselo como pendiente.** Si algún día aparecen las cifras, se añaden filas a
+`J9_L9T2_ANOS` y la variedad se enciende sola; hasta entonces, no es un defecto abierto.
+
 **Mientras haya un solo año, la R1 no tiene variedad**: sale siempre el mismo ejercicio.
 Esto **no lo arregla ninguna mecánica** — se le dijo a la autora al cambiar las agujas por
 el barrio.
