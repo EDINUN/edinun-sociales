@@ -5432,8 +5432,13 @@ function L10T8R1Mesa({ onSolve, verifyRef, onClear, listo }) {
         <div data-qa="mesa" data-derecha={verificado && aciertos === 4 ? "1" : "0"}
           style={{
             transformOrigin: "50% 100%", transform: "rotate(" + giro + "deg)",
-            transition: verificado ? "transform 900ms cubic-bezier(.34,1.3,.64,1)" : "none",
-            animation: verificado ? "none" : "j9l10t8Coja 2.6s ease-in-out infinite",
+            // (!) LA ANIMACION MANDA SOBRE EL transform DE AQUI ARRIBA. Mientras
+            //     j9l10t8Coja este puesta, el `giro` no pinta nada: una animacion
+            //     gana a un estilo en linea. Por eso la mesa se quedaba chueca con
+            //     los cuatro tablones puestos aunque `giro` ya valiera 0. Si se
+            //     vuelve a tocar el giro, apagar antes la animacion.
+            transition: (verificado || calzadas === 4) ? "transform 900ms cubic-bezier(.34,1.3,.64,1)" : "none",
+            animation: (verificado || calzadas === 4) ? "none" : "j9l10t8Coja 2.6s ease-in-out infinite",
           }}>
           {/* El meson: nogal oscuro, con el canto mas oscuro por debajo. */}
           <div style={{

@@ -117,7 +117,32 @@ async function jugarR1(p, bien) {
     }, quiero);
     if (dentro !== patas[i]) { console.log("  ✗ R1: el tablon no entro en la pata (" + quiero + " tiene '" + dentro + "')"); process.exitCode = 1; }
   }
+  await recta(p);
   if (bien) await intercambio(p, patas);
+}
+
+// ⚠ CON LOS CUATRO TABLONES PUESTOS LA MESA SE ENDEREZA, acierte o no (la
+//   autora, 2026-12-16: "ya puse las opciones y aun aparece chueco"). No es un
+//   veredicto: dice "ya no falta ninguno".
+//   El fallo que esto vigila es sutil: la animacion de cojera GANA al transform
+//   en linea, asi que el angulo puede estar bien calculado y la mesa seguir
+//   torcida. Por eso se mide el transform REAL, no la variable.
+//   Calibrado en rojo con la animacion siempre puesta: cantaba -1.40 grados.
+async function recta(p) {
+  await p.waitForTimeout(1100);
+  const g = await p.evaluate(() => {
+    const m = document.querySelector("[data-qa=mesa]");
+    if (!m) return null;
+    const t = getComputedStyle(m).transform;
+    if (!t || t === "none") return 0;
+    const n = t.slice(t.indexOf("(") + 1, -1).split(",").map(Number);
+    return Math.atan2(n[1], n[0]) * 180 / Math.PI;
+  });
+  if (g === null) { console.log("  ✗ R1: no encuentro la mesa"); process.exitCode = 1; return; }
+  if (Math.abs(g) > 0.2) {
+    console.log("  ✗ R1: con los cuatro puestos la mesa sigue chueca (" + g.toFixed(2) + " grados)");
+    process.exitCode = 1;
+  } else console.log("  ✓ con los cuatro tablones la mesa queda recta");
 }
 
 // ⚠ UN TABLON COLOCADO SE LLEVA A OTRA PATA, y si esa esta ocupada LAS DOS SE

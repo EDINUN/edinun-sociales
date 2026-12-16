@@ -1436,6 +1436,26 @@ Las sondas estaban en verde en los tres casos:
 - Y uno más, al empujar: **la ficha se cortaba al salir de la cinta**, que recorta por
   dentro. La cinta pasa a `overflow: visible` mientras dura el arrastre.
 
+### 🐛 La mesa se quedaba CHUECA con los cuatro tablones puestos (2026-12-16)
+
+La autora pidió que la mesa **se enderece en cuanto están los cuatro tablones**, acierte
+o no, y que solo vuelva a vencerse al ¡VERIFICAR! si alguno está mal calzado. Se escribió
+`giro = calzadas === 4 ? 0 : -1.4` … y la mesa siguió torcida: *"ya puse las opciones y
+aún aparece chueco"*.
+
+**La causa:** la mesa lleva además la animación `j9l10t8Coja`, y **una animación CSS gana
+al `transform` en línea**. El ángulo estaba bien calculado y no pintaba nada. Ahora la
+animación se apaga también cuando `calzadas === 4`, y la transición la lleva a recto.
+
+⚠ **Si se vuelve a tocar el giro de la mesa, apagar antes la animación.** Un ángulo
+correcto no se ve si hay un `animation` encima.
+
+⚠ Enderezarse **no es un veredicto**: dice *"ya no falta ninguno"*, no *"están bien"*.
+
+⚠ Lo vigila `e2e-l10t8.js` midiendo el **transform real** del `[data-qa=mesa]`, no la
+variable — ese era justo el fallo. Calibrado en rojo con la animación siempre puesta:
+cantaba **−1,38°**; el umbral es 0,2°.
+
 ### QA del tema
 
 Las tres rondas usan **426 · 408 · 395** de 462, y la variedad, medida en **40
