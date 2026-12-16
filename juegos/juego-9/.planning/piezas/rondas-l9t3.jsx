@@ -866,9 +866,9 @@ function L9T3R3Lupa({ onSolve, verifyRef, onClear, listo }) {
 // 4 + 3 + 3 = 10 crudas: la partida perfecta da 10 ⭐ clavadas, sin escalar.
 const L9T3_ROUNDS = [
   { C: L9T3R1Hilo, max: 4, verify: true, lento: true,
-    bubble: ["Arrastra desde la", "salud hasta la", "tarjeta que va."].join(String.fromCharCode(10)) },
+    bubble: ["Arrastra desde la", "salud hasta la", "tarjeta que", "corresponde."].join(String.fromCharCode(10)) },
   { C: L9T3R2Pasillo, max: 3, verify: true, lento: true,
-    bubble: ["Toca el lugar que lo", "puede atender."].join(String.fromCharCode(10)) },
+    bubble: ["Toca el lugar", "donde lo pueden", "atender."].join(String.fromCharCode(10)) },
   { C: L9T3R3Lupa, max: 3, verify: true, lento: true,
     bubble: ["Arrastra la lupa y", "suéltala en el sitio", "que elijas."].join(String.fromCharCode(10)) },
 ];
