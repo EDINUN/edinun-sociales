@@ -197,6 +197,25 @@ async function partida(p, bien, etiqueta) {
   const n10 = nota ? parseInt(nota, 10) : -1;
   ok(bien ? nota === "10 / 10" : (n10 >= 0 && n10 <= 3),
     "la nota es " + nota + (bien ? " (perfecta)" : " (fallada, se espera 0-3)"));
+  // ⚠ EL REPORTE NO PUEDE SALIR EN BLANCO. El e2e miraba la nota y se olvidaba
+  //   de la tabla: el tema mandaba pregunta/respuesta/correcta y el reporte lee
+  //   emoji/a/userAnswer/correctAnswer, asi que las tres columnas salian vacias
+  //   y nadie se entero hasta que la autora lo vio (2026-12-17).
+  //   ⚠ Solo la PRIMERA tabla: la segunda es el reporte imprimible, que repite
+  //     las mismas filas y hacia contar seis.
+  const filas = await p.evaluate(() => {
+    const t = document.querySelector("table tbody");
+    if (!t) return [];
+    return [...t.querySelectorAll("tr")].map((tr) =>
+      [...tr.children].map((td) => td.textContent.trim()));
+  });
+  ok(filas.length === 3, "el reporte trae las 3 filas (trae " + filas.length + ")");
+  filas.forEach((f2, i) => {
+    ok(f2[1] && f2[1].length > 3, "fila " + (i + 1) + " dice la pregunta: «" + (f2[1] || "") .slice(0, 34) + "»");
+    ok(f2[2] && f2[2].length > 0, "fila " + (i + 1) + " dice lo que toco");
+    ok(f2[3] && f2[3].length > 0, "fila " + (i + 1) + " dice la correcta");
+  });
+
   ok(errores.length === 0, "consola limpia" + (errores.length ? ": " + errores.slice(0, 2).join(" | ") : ""));
   ok(faltan.length === 0, "sin 404" + (faltan.length ? ": " + Array.from(new Set(faltan)).join(", ") : ""));
   return medidas;

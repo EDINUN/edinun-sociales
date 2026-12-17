@@ -6285,9 +6285,12 @@ function L10T2R1Torre({ onSolve, verifyRef, onClear, listo }) {
     }
     setTimeout(() => {
       onSolve(aciertos === datos.bandeja.length, {
-        pregunta: "¿En qué orden se sube por el camino del desarrollo?",
-        respuesta: detalle.join(" · "),
-        correcta: J9_L10T2_ETAPAS.map((e, i) => (i + 1) + ": " + e.n).join(" · "),
+        // ⚠ LOS NOMBRES LOS MANDA EL REPORTE, no yo. La tabla de resultados
+        //   lee emoji/a/userAnswer/correctAnswer; con pregunta/respuesta/correcta
+        //   las tres columnas salian EN BLANCO (lo vio la autora el 2026-12-17).
+        emoji: "🏗️", a: "¿En qué orden se sube por el camino del desarrollo?",
+        userAnswer: detalle.join(" · "),
+        correctAnswer: J9_L10T2_ETAPAS.map((e, i) => (i + 1) + ": " + e.n).join(" · "),
       }, aciertos);
     }, 40);
   }
@@ -6557,9 +6560,9 @@ function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
     });
     setTimeout(() => {
       onSolve(aciertos === datos.monedas.length, {
-        pregunta: "¿Cuál es el contrario de cada rasgo?",
-        respuesta: detalle.join(" · "),
-        correcta: datos.monedas.map((m) => J9_L10T2_PARES[m.par][m.cara] + " → " + J9_L10T2_PARES[m.par][m.reverso]).join(" · "),
+        emoji: "⇄", a: "¿Cuál es el contrario de cada rasgo?",
+        userAnswer: detalle.join(" · "),
+        correctAnswer: datos.monedas.map((m) => J9_L10T2_PARES[m.par][m.cara] + " → " + J9_L10T2_PARES[m.par][m.reverso]).join(" · "),
       }, aciertos);
     }, 40);
   }
@@ -6855,9 +6858,9 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
     });
     setTimeout(() => {
       onSolve(aciertos === datos.cajas.length, {
-        pregunta: "¿A qué muelle llega cada cargamento?",
-        respuesta: detalle.join(" · "),
-        correcta: datos.cajas.map((i) => J9_L10T2_CARGA[i].n + " → " + J9_L10T2_CARGA[i].hacia).join(" · "),
+        emoji: "🚢", a: "¿A qué muelle llega cada cargamento?",
+        userAnswer: detalle.join(" · "),
+        correctAnswer: datos.cajas.map((i) => J9_L10T2_CARGA[i].n + " → " + J9_L10T2_CARGA[i].hacia).join(" · "),
       }, aciertos);
     }, 40);
   }
