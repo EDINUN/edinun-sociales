@@ -63,9 +63,17 @@ const J9_L10T2_ENUN = {
   fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 13.5,
   color: "#fff", textAlign: "center", lineHeight: 1.15,
 };
+// ⚠ EL paddingTop NO ES DECORATIVO. El carril del juego arranca en top 60 y el
+//   bloque RONDA del HUD (top 52) acaba sobre el 67: hay 7 px de solape
+//   estructural que solo se ve cuando una ronda llena el carril, como estas.
+//   La autora lo cazo a ojo el 2026-12-16 en la R2. Medido con
+//   solape-ronda-l10t2.js: R1 inicial -1.3 px, R3 inicial -3.8 px.
+//   Estos 14 px bajan el techo del contenido a y=74, que es donde el estandar
+//   pone el bloque RONDA cuando hay pastillas. Si se quitan, vuelve el solape.
 const J9_L10T2_CARRIL = {
   width: "100%", height: "100%", display: "flex", flexDirection: "column",
   alignItems: "center", justifyContent: "center", gap: 7, userSelect: "none",
+  paddingTop: 14, boxSizing: "border-box",
 };
 
 // Hace volar un nodo desde donde lo solto el dedo hasta su sitio definitivo.
@@ -254,7 +262,9 @@ function L10T2R1Torre({ onSolve, verifyRef, onClear, listo }) {
   // ⚠ Cuando la bandeja se vacia (y al verificar, que desaparece), LOS PISOS
   //   CRECEN lo que ella suelta: si no, la ronda se queda en 353 de 462 y un
   //   tablero medio vacio ya lo ha rechazado la autora otras veces.
-  const PISO_H = (enBandeja.length && !verificado) ? 42 : 66;
+  // ⚠ 40, no 42: con 42 el estado inicial dejaba 5.8 px bajo RONDA y se veia
+  //   pegado. Cinco pisos, asi que cada px cuenta por cinco.
+  const PISO_H = (enBandeja.length && !verificado) ? 40 : 66;
   return (
     <div style={J9_L10T2_CARRIL} ref={cajaRef}
       onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
@@ -409,6 +419,25 @@ const J9_L10T2_PARES = [
   { id: "vida", a: "Buen nivel de vida de su población.", b: "Baja calidad de vida de la mayoría de la población." },
   { id: "economia", a: "Diversificación en la economía.", b: "Dependencia económica." },
 ];
+// ⚠ COLOR E ICONO POR TEMA, Y SOLO EN LA CARA QUE SE VE. La autora pidio color
+//   el 2026-12-16 ("esa ronda esta muy apagada"). El color va por TEMA (dinero,
+//   escuela, salud...), nunca por lado de la moneda.
+//   ⚠ Y LA BANDEJA SE QUEDA NEUTRA A PROPOSITO: si las sueltas llevaran el
+//     mismo color que su moneda, la ronda se resolveria juntando colores sin
+//     leer una sola palabra, que es justo lo que esta ronda pide hacer.
+//   Los dos lados de un par comparten tema, asi que el color tampoco dice cual
+//   de las dos caras es la "buena": solo de que habla la fila.
+const J9_L10T2_TEMA = {
+  ingreso:   { ico: "💰", c: "#f2c260" },
+  educacion: { ico: "📚", c: "#7fd4ff" },
+  salud:     { ico: "🏥", c: "#5fe0b0" },
+  politica:  { ico: "🏛", c: "#c9a6ff" },
+  infra:     { ico: "🛣", c: "#ffa98b" },
+  pobreza:   { ico: "📉", c: "#ff9bb8" },
+  vida:      { ico: "🏡", c: "#9fe06a" },
+  economia:  { ico: "🏭", c: "#8fb0ff" },
+};
+
 const J9_L10T2_JUEGAN = 3;
 
 function j9L10T2R2Build() {
@@ -505,7 +534,11 @@ function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
   const sueltasLibres = datos.sueltas.filter((c) => libre(j9L10T2Clave(c)));
   // ⚠ Al verificar desaparece la bandeja: las monedas CRECEN lo que suelta, para
   //   que la ronda mida lo mismo antes y despues (regla "la ronda no encoge").
-  const ALTO = verificado ? 118 : 84;
+  // ⚠ 77, no 84: son TRES monedas, asi que cada pixel cuenta por tres. Con 84
+  //   la ronda sumaba 456 px para 448 de carril y el enunciado se montaba sobre
+  //   el bloque RONDA — es lo que la autora fotografio el 2026-12-16. Medido
+  //   con solape-ronda-l10t2.js, que es la sonda que mira el HUD de verdad.
+  const ALTO = verificado ? 118 : 77;
 
   return (
     <div style={J9_L10T2_CARRIL}>
@@ -519,6 +552,7 @@ function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
           const mal = verificado && clave !== undefined && clave !== buena;
           const vacio = verificado && clave === undefined;
           const elegida = mano && mano.tipo === "moneda" && mano.v === k;
+          const T = J9_L10T2_TEMA[J9_L10T2_PARES[m.par].id] || { ico: "•", c: "#9fb4e8" };
           return (
             <div key={k} data-qa="moneda" data-par={J9_L10T2_PARES[m.par].id}
               onClick={() => tocarMoneda(k)}
@@ -530,22 +564,28 @@ function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
                   : bien ? "2px solid #2ecc8f"
                     : mal ? "2px solid #ff6b6b"
                       : vacio ? "2px solid #f2c260"
-                        : "2px solid rgba(196,210,255,0.55)",
+                        : "2px solid " + T.c,
                 background: "rgba(10,18,40,0.45)",
+                boxShadow: verificado ? "none" : "0 3px 12px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06)",
               }}>
               {/* LA CARA QUE SE VE */}
               <div style={{
-                flex: "1 1 0", minWidth: 0, padding: "5px 9px", display: "flex",
-                alignItems: "center", justifyContent: "center", textAlign: "center",
-                background: "rgba(96,116,178,0.6)",
+                flex: "1 1 0", minWidth: 0, padding: "5px 9px 5px 6px", display: "flex",
+                alignItems: "center", justifyContent: "flex-start", gap: 7, textAlign: "left",
+                borderLeft: "5px solid " + T.c,
+                background: "linear-gradient(100deg, " + T.c + "30, rgba(96,116,178,0.5) 70%)",
                 fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5,
                 lineHeight: 1.2, color: "#fff",
-              }}>{J9_L10T2_PARES[m.par][m.cara]}</div>
+              }}>
+                <span style={{ fontSize: 21, flex: "0 0 auto", filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.6))" }}>{T.ico}</span>
+                <span style={{ minWidth: 0 }}>{J9_L10T2_PARES[m.par][m.cara]}</span>
+              </div>
               {/* EL CANTO */}
               <div style={{
-                flex: "0 0 auto", width: 26, display: "flex", alignItems: "center",
-                justifyContent: "center", background: "rgba(0,0,0,0.3)",
-                fontSize: 13, color: "rgba(255,255,255,0.65)",
+                flex: "0 0 auto", width: 28, display: "flex", alignItems: "center",
+                justifyContent: "center", background: "rgba(0,0,0,0.34)",
+                fontSize: 16, fontWeight: 900, color: T.c,
+                textShadow: "0 0 10px " + T.c + "80",
               }}>⇄</div>
               {/* EL REVERSO */}
               <div style={{
@@ -554,7 +594,8 @@ function L10T2R2Moneda({ onSolve, verifyRef, onClear, listo }) {
                 gap: 3, textAlign: "center",
                 background: bien ? "rgba(46,204,143,0.26)"
                   : mal ? "rgba(255,107,107,0.24)"
-                    : clave !== undefined ? "rgba(242,194,96,0.22)" : "rgba(5,12,28,0.5)",
+                    : clave !== undefined ? "rgba(242,194,96,0.22)"
+                      : "repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 7px, rgba(255,255,255,0.015) 7px 14px), rgba(16,30,62,0.75)",
               }}>
                 <div style={{
                   fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10.5,
@@ -757,9 +798,14 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
     }
     soltarEn(id);
   }
+  // ⚠ SI ALGO CUELGA, EL TOQUE ES PARA ENVIARLO. Desde que las cajas atracadas
+  //   llevan la foto grande (2026-12-16) ocupan casi todo el muelle, asi que el
+  //   dedo que iba al muelle cae encima de una caja ya puesta — y sacaba esa en
+  //   vez de soltar la que colgaba. Quitar solo tiene sentido con la grua vacia.
   function tocarAtracada(i, e) {
-    if (e) e.stopPropagation();
     if (verificado) return;
+    if (colgada !== null) return;   // deja pasar el toque al muelle
+    if (e) e.stopPropagation();
     setPuesto((p) => { const n = {}; for (const k in p) if (String(k) !== String(i)) n[k] = p[k]; return n; });
   }
 
@@ -785,7 +831,17 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
 
   // ⚠ Cuando ya no cuelga nada, los muelles CRECEN lo que suelta la grua: si no,
   //   la ronda se queda medio vacia al final.
-  const ALTO_M = verificado ? 410 : (colgada === null ? 296 : 236);
+  // ⚠ ALTO DEL MUELLE. La autora lo caza a ojo: con 288 el muelle era un
+  //   hueco vacio casi toda la ronda y las fotos se veian diminutas dentro.
+  //   Ahora las cajas atracadas miden 52-86 y la foto 44, asi que el muelle se
+  //   ajusta a lo que de verdad cabe dentro: como mucho tres cajas mas su
+  //   cabecera de tres lineas.
+  //   ⚠ El de "verificado" sigue siendo el mas alto a proposito: al verificar
+  //     desaparecen la grua y la cola, y si el muelle no creciera la ronda
+  //     ENCOGERIA (regla: al revelar la ronda no encoge).
+    // Con la grua cargada el rail se lleva 114, asi que al muelle le quedan 216;
+  // caben sus tres lineas de cabecera y hasta tres cajas de 52.
+  const ALTO_M = verificado ? 372 : (colgada === null ? 290 : 216);
   const sobre = agarrada ? muelleBajoElGancho(x) : null;
 
   function cajasDe(muelleId) {
@@ -805,7 +861,13 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
             2026-12-16, porque agarrar una pieza y soltarla en un sitio ya es la
             R1 de este tema y la R1 del Tema 1 del mismo libro. */}
       {verificado ? null : (
-        <div ref={railRef} style={{ width: 452, height: 96, position: "relative" }}>
+        /* ⚠ EL ALTO DEL RAIL TIENE QUE SER SINCERO. El carro y su carga van en
+             position:absolute, asi que SOBRESALEN del rail sin que el hueco se
+             entere: bajarlo de 96 a 78 no quito un solo pixel de la ronda (lo
+             midio solape-ronda-l10t2.js: seguia en 456 de 448). Aqui vale lo
+             que de verdad ocupa — carro 19 + cable 13 + carga ~80 — y cuando no
+             cuelga nada se queda en la via sola. */
+        <div ref={railRef} style={{ width: 452, height: colgada === null ? 34 : 114, position: "relative" }}>
           <div data-qa="rail" style={{
             position: "absolute", left: 0, right: 0, top: 6, height: 7, borderRadius: 4,
             background: "linear-gradient(180deg, #7b8db5, #3c4a6b)",
@@ -817,28 +879,46 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
               display: "flex", flexDirection: "column", alignItems: "center",
               cursor: colgada === null ? "default" : "grab", touchAction: "none",
             }}>
+            {/* ⚠ EL CARRO TIENE QUE PARECER AGARRABLE. Funciona (lo prueba
+                  arrastre-l10t2.js), pero era un rectangulo liso y la autora no
+                  vio que se cogia. Lleva asa, estrias y, cuando carga algo, un
+                  halo dorado que llama al dedo. Apagado cuando no cuelga nada,
+                  que entonces no hay nada que llevar. */}
             <div style={{
-              width: 46, height: 19, borderRadius: 5,
-              border: agarrada ? "2.5px solid #4fd8ff" : "2px solid rgba(242,194,96,0.9)",
-              background: agarrada ? "rgba(79,216,255,0.35)" : "rgba(96,116,178,0.9)",
-              boxShadow: "0 3px 8px rgba(0,0,0,0.45)",
-            }} />
+              width: 54, height: 22, borderRadius: 6,
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 3,
+              border: agarrada ? "2.5px solid #4fd8ff"
+                : colgada === null ? "2px solid rgba(160,175,205,0.55)" : "2px solid #f2c260",
+              background: agarrada ? "rgba(79,216,255,0.35)"
+                : colgada === null ? "rgba(96,116,178,0.5)" : "rgba(116,138,200,0.95)",
+              boxShadow: agarrada ? "0 0 14px rgba(79,216,255,0.75)"
+                : colgada === null ? "0 2px 6px rgba(0,0,0,0.4)"
+                  : "0 3px 10px rgba(0,0,0,0.5), 0 0 12px rgba(242,194,96,0.5)",
+              opacity: colgada === null ? 0.55 : 1,
+            }}>
+              {[0, 1, 2].map((n) => (
+                <span key={n} style={{
+                  width: 3, height: 11, borderRadius: 2,
+                  background: colgada === null ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.75)",
+                }} />
+              ))}
+            </div>
             <div style={{ width: 2, height: 13, background: "rgba(220,230,255,0.75)" }} />
             {colgada === null ? null : (
               <div data-qa="colgada" data-id={J9_L10T2_CARGA[colgada].id}
                 style={{
-                  width: 132, boxSizing: "border-box", borderRadius: 9, padding: "3px 5px",
+                  width: 178, boxSizing: "border-box", borderRadius: 10, padding: "5px 7px",
                   display: "flex", alignItems: "center", gap: 5,
                   border: sobre && sobre !== "semi" ? "2.5px solid #4fd8ff" : "2px solid rgba(196,210,255,0.7)",
                   background: sobre && sobre !== "semi" ? "rgba(79,216,255,0.3)" : "rgba(96,116,178,0.82)",
                   boxShadow: "0 5px 14px rgba(0,0,0,0.45)",
                 }}>
                 <img src={"assets/" + J9_L10T2_CARGA[colgada].img} alt=""
-                  style={{ width: 38, height: 38, borderRadius: 6, objectFit: "cover", flex: "0 0 auto", display: "block" }}
+                  style={{ width: 64, height: 64, borderRadius: 8, objectFit: "cover", flex: "0 0 auto", display: "block" }}
                   onError={(ev) => { ev.target.style.display = "none"; }} />
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: "block", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 9.5, color: "#fff", lineHeight: 1.1 }}>{J9_L10T2_CARGA[colgada].n}</span>
-                  <span style={{ display: "block", fontSize: 8, color: "rgba(255,255,255,0.85)", lineHeight: 1.15 }}>{J9_L10T2_CARGA[colgada].que}</span>
+                  <span style={{ display: "block", fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: 11.5, color: "#fff", lineHeight: 1.15 }}>{J9_L10T2_CARGA[colgada].n}</span>
+                  <span style={{ display: "block", fontSize: 9, color: "rgba(255,255,255,0.88)", lineHeight: 1.2 }}>{J9_L10T2_CARGA[colgada].que}</span>
                 </span>
               </div>
             )}
@@ -864,11 +944,11 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
                 opacity: juega ? 1 : 0.55,
               }}>
               <div style={{
-                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: juega ? 11.5 : 9.5,
+                fontFamily: "var(--ed-font-display)", fontWeight: 900, fontSize: juega ? 13 : 10.5,
                 color: "#fce9a8", textAlign: "center", letterSpacing: "0.04em",
               }}>{m.n}</div>
-              <div style={{ fontSize: 8.5, color: "rgba(255,255,255,0.8)", textAlign: "center", lineHeight: 1.15 }}>{m.paises}</div>
-              <div style={{ fontSize: 8, color: "rgba(196,210,255,0.85)", textAlign: "center", lineHeight: 1.2, fontStyle: "italic" }}>{m.que}</div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.85)", textAlign: "center", lineHeight: 1.2 }}>{m.paises}</div>
+              <div style={{ fontSize: 9.5, color: "rgba(196,210,255,0.9)", textAlign: "center", lineHeight: 1.25, fontStyle: "italic" }}>{m.que}</div>
               <div style={{ flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 4, justifyContent: "flex-end", minHeight: 0 }}>
                 {dentro.map((i) => {
                   const c = J9_L10T2_CARGA[i];
@@ -879,19 +959,26 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
                     <div key={i} data-atracada={i} data-qa="atracada" data-id={c.id}
                       onClick={(e) => tocarAtracada(i, e)}
                       style={{
-                        borderRadius: 8, padding: "2px 5px", display: "flex", alignItems: "center", gap: 5,
-                        flex: "0 1 auto", minHeight: 30, maxHeight: 74,
+                        // ⚠ EN COLUMNA, NO EN FILA. Lo pidio la autora el 2026-12-16:
+                        //   con la foto al lado del nombre se queda en 44 px de ancho
+                        //   y no se ve lo que es. Puesta debajo ocupa el ancho entero
+                        //   del muelle y se reconoce de un vistazo.
+                        borderRadius: 9, padding: "4px 5px", display: "flex",
+                        flexDirection: "column", alignItems: "stretch", gap: 3,
+                        flex: "1 1 auto", minHeight: 62, maxHeight: 150, overflow: "hidden",
                         cursor: verificado ? "default" : "pointer",
                         border: bien ? "2px solid #2ecc8f" : mal ? "2px solid #ff6b6b" : sinEnviar ? "2px solid #f2c260" : "2px solid rgba(242,194,96,0.8)",
                         background: bien ? "rgba(46,204,143,0.26)" : mal ? "rgba(255,107,107,0.24)" : sinEnviar ? "rgba(242,194,96,0.2)" : "rgba(242,194,96,0.18)",
                       }}>
-                      <img src={"assets/" + c.img} alt=""
-                        style={{ width: 22, height: 22, borderRadius: 5, objectFit: "cover", flex: "0 0 auto", display: "block" }}
-                        onError={(ev) => { ev.target.style.display = "none"; }} />
-                      <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, color: "#fff", lineHeight: 1.1 }}>{c.n}</span>
-                      {bien ? <span data-qa="bien" style={{ marginLeft: "auto", fontSize: 11, color: "#2ecc8f", fontWeight: 900 }}>✓</span> : null}
+                      <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                        <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 11, color: "#fff", lineHeight: 1.15, minWidth: 0 }}>{c.n}</span>
+                      {bien ? <span data-qa="bien" style={{ marginLeft: "auto", fontSize: 13, color: "#2ecc8f", fontWeight: 900 }}>✓</span> : null}
                       {mal ? <span data-qa="revelado" style={{ marginLeft: "auto", fontSize: 8, fontWeight: 900, color: "#fff", padding: "0 5px", borderRadius: 6, border: "1.5px solid #2ecc8f", background: "rgba(46,204,143,0.3)", whiteSpace: "nowrap" }}>{"va a " + (c.hacia === "centro" ? "CENTRO" : "PERIFERIA")}</span> : null}
                       {sinEnviar ? <span data-qa="revelado" style={{ marginLeft: "auto", fontSize: 8, fontWeight: 900, color: "#fff", padding: "0 5px", borderRadius: 6, border: "1.5px solid #f2c260", background: "rgba(242,194,96,0.3)", whiteSpace: "nowrap" }}>te faltó</span> : null}
+                      </div>
+                      <img src={"assets/" + c.img} alt=""
+                        style={{ width: "100%", flex: "1 1 auto", minHeight: 36, borderRadius: 6, objectFit: "cover", display: "block" }}
+                        onError={(ev) => { ev.target.style.display = "none"; }} />
                     </div>
                   );
                 })}
@@ -906,16 +993,16 @@ function L10T2R3Ruta({ onSolve, verifyRef, onClear, listo }) {
         <div data-qa="espera" style={{
           width: 452, boxSizing: "border-box", borderRadius: 10, padding: "4px 6px",
           border: "2px dashed rgba(242,194,96,0.45)", background: "rgba(0,0,0,0.22)",
-          display: "flex", gap: 6, justifyContent: "center", alignItems: "center", minHeight: 42,
+          display: "flex", gap: 8, justifyContent: "center", alignItems: "center", minHeight: 58,
         }}>
           <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 9, color: "rgba(247,216,122,0.9)" }}>esperan turno:</span>
           {enCola.slice(1).map((i) => (
             <div key={i} data-qa="enespera" data-id={J9_L10T2_CARGA[i].id}
               style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 6px", borderRadius: 7, border: "1.5px solid rgba(196,210,255,0.45)", background: "rgba(96,116,178,0.5)" }}>
               <img src={"assets/" + J9_L10T2_CARGA[i].img} alt=""
-                style={{ width: 22, height: 22, borderRadius: 5, objectFit: "cover", display: "block" }}
+                style={{ width: 40, height: 40, borderRadius: 7, objectFit: "cover", display: "block" }}
                 onError={(ev) => { ev.target.style.display = "none"; }} />
-              <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 8.5, color: "rgba(255,255,255,0.9)" }}>{J9_L10T2_CARGA[i].n}</span>
+              <span style={{ fontFamily: "var(--ed-font-display)", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.95)" }}>{J9_L10T2_CARGA[i].n}</span>
             </div>
           ))}
         </div>

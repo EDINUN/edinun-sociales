@@ -112,8 +112,13 @@ async function jugarR1(p, bien) {
     await p.waitForTimeout(140);
   }
 }
+// ⚠ LA CARA DE LA MONEDA EMPIEZA POR SU EMOJI DE TEMA desde que la ronda
+//   tiene color (2026-12-16), asi que comparar desde el primer caracter ya no
+//   vale: hay que saltarse lo que no sea letra.
+const sinIcono = (t) => t.replace(/^[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ¿¡]+/, "");
+
 async function jugarR2(p, bien) {
-  const monedas = await textos(p, "[data-qa=moneda]");
+  const monedas = (await textos(p, "[data-qa=moneda]")).map(sinIcono);
   for (let k = 0; k < monedas.length; k++) {
     const par = PARES.find((pr) => monedas[k].indexOf(pr[0]) === 0 || monedas[k].indexOf(pr[1]) === 0);
     if (!par) { console.log("  x  no reconozco la moneda: " + monedas[k].slice(0, 40)); fallos++; return; }
